@@ -275,7 +275,7 @@ export function AdminStudents() {
                 </tr>
               );
             })}
-            {!st.loading && shown.length === 0 && <tr><td colSpan={5} className="p-muted">No students yet. Parents add students when they register for a program.</td></tr>}
+            {!st.loading && shown.length === 0 && <tr><td colSpan={5} className="p-muted">No students yet. Each parent account registers one student at sign-up.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -514,14 +514,26 @@ export function AdminAnnouncements() {
   const ba = useTable<Batch>('batches', 'sort', true);
   const an = useTable<Announcement>('announcements');
   const [err, setErr] = useState('');
+  const [note, setNote] = useState('');
   async function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const v = fd(e);
-    const { error } = await supabase.from('announcements').insert({ batch_id: orNull(v.batch_id), title: v.title.trim(), body: v.body.trim() });
+    const { data, error } = await supabase.from('announcements').insert({ batch_id: orNull(v.batch_id), title: v.title.trim(), body: v.body.trim() }).select('id').single();
     if (error) return setErr(error.message);
     setErr('');
     form.reset();
+    await an.reload();
+    await sendEmail(data.id);
+  }
+  async function sendEmail(id: string) {
+    setNote('Emailing families…');
+    const { data, error } = await supabase.functions.invoke('announcement-email', { body: { id } });
+    if (error) {
+      let m = 'Posted, but the email could not be sent.';
+      try { const j = await (error as { context?: Response }).context?.json(); if (j?.code === 'not_configured') m = 'Posted. Email is not switched on yet (add the RESEND_API_KEY secret in Supabase).'; else if (j?.error) m = `Posted, but the email failed: ${j.error}`; } catch { /* keep default */ }
+      setNote(m);
+    } else setNote(`Posted and emailed to ${data?.sent ?? 0} ${data?.sent === 1 ? 'family' : 'families'}.`);
     await an.reload();
   }
   return (
@@ -533,15 +545,16 @@ export function AdminAnnouncements() {
         <label className="p-field">Who sees it<BatchSelect batches={ba.rows} all="Every parent with an account" /></label>
         <label className="p-field full">Message<textarea name="body" required maxLength={3000} /></label>
         {err && <p className="notice-err full">{err}</p>}
-        <div><button className="p-btn">Post</button></div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><button className="p-btn">Post and email</button>{note && <span className="p-muted">{note}</span>}</div>
       </form>
       <div style={{ display: 'grid', gap: 10 }}>
         {an.rows.map((a) => (
           <div key={a.id} className="p-card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
             <div style={{ flex: 1 }}>
-              <strong style={{ fontWeight: 600 }}>{a.title}</strong> <span className="p-muted" style={{ fontSize: 12 }}>· {a.batch_id ? ba.rows.find((b) => b.id === a.batch_id)?.name : 'Everyone'} · {day(a.created_at)}</span>
+              <strong style={{ fontWeight: 600 }}>{a.title}</strong> <span className="p-muted" style={{ fontSize: 12 }}>· {a.batch_id ? ba.rows.find((b) => b.id === a.batch_id)?.name : 'Everyone'} · {day(a.created_at)} · {a.emailed_at ? `Emailed to ${a.emailed_count ?? 0}` : 'Not emailed'}</span>
               <p className="p-muted" style={{ marginTop: 6 }}>{a.body}</p>
             </div>
+            {!a.emailed_at && <button className="p-btn light sm" onClick={() => sendEmail(a.id)}>Email now</button>}
             <button className="p-btn light sm" onClick={async () => { if (confirm('Delete this announcement?')) { await supabase.from('announcements').delete().eq('id', a.id); await an.reload(); } }}>Delete</button>
           </div>
         ))}

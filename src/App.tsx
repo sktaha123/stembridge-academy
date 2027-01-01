@@ -34,6 +34,7 @@ const Materials = lazy(() => dash().then((m) => ({ default: m.Materials })));
 const Payments = lazy(() => dash().then((m) => ({ default: m.Payments })));
 const Messages = lazy(() => dash().then((m) => ({ default: m.Messages })));
 const Profile = lazy(() => dash().then((m) => ({ default: m.Profile })));
+const Announcements = lazy(() => dash().then((m) => ({ default: m.Announcements })));
 const adm = () => import('./portal/Admin');
 const AdminLayout = lazy(() => adm().then((m) => ({ default: m.AdminLayout })));
 const AdminToday = lazy(() => adm().then((m) => ({ default: m.AdminToday })));
@@ -80,6 +81,7 @@ export default function App() {
             <Route path="progress" element={<Progress />} />
             <Route path="materials" element={<Materials />} />
             <Route path="payments" element={<Payments />} />
+            <Route path="announcements" element={<Announcements />} />
             <Route path="messages" element={<Messages />} />
             <Route path="profile" element={<Profile />} />
           </Route>

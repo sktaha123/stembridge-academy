@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { PROGRAM_NAMES, dateTime, day, inr, type Announcement, type ClassSession, type Enquiry, type EnquiryMessage, type Material, type ProgressReport, type Student } from '../lib/db';
+import { PROGRAM_NAMES, dateTime, day, inr, type Announcement, type ClassSession, type Enquiry, type EnquiryMessage, type Material, type ProgressReport } from '../lib/db';
 import { useAuth } from '../auth/AuthProvider';
 import PortalShell, { PTop, StatusTag } from './PortalShell';
 import { useFamily } from './useFamily';
@@ -17,7 +17,6 @@ type Fam = ReturnType<typeof useFamily> & {
   unread: number;
 };
 const useFam = () => useOutletContext<Fam>();
-const TONES = ['so', 'sp', 'sb', 'sc'];
 
 export function DashboardLayout() {
   const fam = useFamily();
@@ -63,6 +62,7 @@ export function DashboardLayout() {
         { to: '/dashboard/progress', label: 'Progress' },
         { to: '/dashboard/materials', label: 'Materials' },
         { to: '/dashboard/payments', label: 'Payments' },
+        { to: '/dashboard/announcements', label: 'Announcements' },
         { to: '/dashboard/messages', label: 'Messages', badge: unread },
         { to: '/dashboard/profile', label: 'Profile' },
       ]}
@@ -72,20 +72,6 @@ export function DashboardLayout() {
   );
 }
 
-function StudentSwitch() {
-  const { students, sel, setSel } = useFam();
-  if (students.length < 2) return null;
-  return (
-    <div className="p-switch" role="tablist" aria-label="Student">
-      {students.map((s, i) => (
-        <button key={s.id} role="tab" aria-selected={s.id === sel} className={`p-chip${s.id === sel ? ' on' : ''}`} onClick={() => setSel(s.id)}>
-          <span className={`dot ${TONES[i % 4]}`} aria-hidden="true" />{s.full_name} <span style={{ opacity: 0.6, fontWeight: 400 }}>{s.grade}</span>
-        </button>
-      ))}
-      <Link to="/dashboard/profile" className="p-chip" style={{ paddingLeft: 16 }}>+ Add student</Link>
-    </div>
-  );
-}
 
 /** Batches the selected student is enrolled (paid) in. */
 function useSelected() {
@@ -130,7 +116,6 @@ export function Overview() {
   return (
     <>
       <PTop eyebrow={hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,'} title={profile?.full_name ?? ''} />
-      <StudentSwitch />
       {f.enrolled.length === 0 ? <NotEnrolled /> : (
         <div style={{ display: 'grid', gap: 16 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
@@ -189,7 +174,7 @@ export function Overview() {
               ))}
             </div>
             <div className="p-card">
-              <h2>Announcements</h2>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><h2>Announcements</h2><Link to="/dashboard/announcements" style={{ fontSize: 13, fontWeight: 500 }}>All →</Link></div>
               {news.length === 0 ? <p className="p-muted">Nothing new right now.</p> : news.map((n) => (
                 <div key={n.id} style={{ marginBottom: 14 }}>
                   <strong style={{ fontSize: 14, fontWeight: 600 }}>{n.title}</strong>
@@ -212,7 +197,6 @@ export function Classes() {
   return (
     <>
       <PTop eyebrow={f.student?.full_name} title="My classes" />
-      <StudentSwitch />
       {f.enrolled.length === 0 ? <NotEnrolled /> : (
         <div className="p-card p-wrap">
           <h2>Upcoming</h2>
@@ -241,7 +225,6 @@ export function Progress() {
   return (
     <>
       <PTop eyebrow={f.student?.full_name} title="Progress" />
-      <StudentSwitch />
       {mine.length === 0 ? <div className="p-empty">Monthly test scores and teacher feedback will appear here after the first assessment.</div> : (
         <div className="p-card p-wrap">
           <table className="p-table">
@@ -260,7 +243,6 @@ export function Materials() {
   return (
     <>
       <PTop eyebrow={f.student?.full_name} title="Materials" />
-      <StudentSwitch />
       {mine.length === 0 ? <div className="p-empty">Notes, worksheets and practice material will appear here.</div> : (
         <div className="p-grid">
           {mine.map((m) => (
@@ -408,9 +390,8 @@ function NewMessage({ onSubmit }: { onSubmit: (e: FormEvent<HTMLFormElement>) =>
 
 export function Profile() {
   const { profile, refreshProfile } = useAuth();
-  const f = useFam();
+  const f = useSelected();
   const [msg, setMsg] = useState('');
-  const [editing, setEditing] = useState<Student | 'new' | null>(null);
 
   async function saveProfile(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -421,17 +402,7 @@ export function Profile() {
     setMsg(error ? 'Could not save. Check the phone number format (e.g. +91 98765 43210).' : 'Saved.');
     if (!error) await refreshProfile();
   }
-  async function saveStudent(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const row = { full_name: String(fd.get('full_name')).trim(), grade: String(fd.get('grade')).trim(), school_board: String(fd.get('school_board')).trim() || null };
-    const res = editing === 'new'
-      ? await supabase.from('students').insert({ ...row, parent_id: profile!.id })
-      : await supabase.from('students').update(row).eq('id', (editing as Student).id);
-    if (res.error) return setMsg('Could not save the student.');
-    setEditing(null);
-    await f.reload();
-  }
+
 
   return (
     <>
@@ -447,29 +418,33 @@ export function Profile() {
         </form>
 
         <div className="p-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ margin: 0 }}>Students</h2>
-            <button className="p-btn light sm" onClick={() => setEditing('new')}>+ Add student</button>
-          </div>
-          <div style={{ display: 'grid', gap: 8, marginTop: 14 }}>
-            {f.students.map((s, i) => (
-              <div key={s.id} style={{ display: 'flex', gap: 12, alignItems: 'center', background: '#F7F8F6', borderRadius: 16, padding: 12 }}>
-                <span className={TONES[i % 4]} style={{ width: 34, height: 34 }} aria-hidden="true" />
-                <span style={{ flex: 1 }}><strong style={{ fontWeight: 500 }}>{s.full_name}</strong><span className="p-muted" style={{ fontSize: 13 }}> · {s.grade}{s.school_board ? ` · ${s.school_board}` : ''}</span></span>
-                <button className="p-btn light sm" onClick={() => setEditing(s)}>Edit</button>
-              </div>
-            ))}
-            {f.students.length === 0 && <p className="p-muted">No students yet.</p>}
-          </div>
-          {editing && (
-            <form className="p-form" style={{ marginTop: 16 }} onSubmit={saveStudent} key={editing === 'new' ? 'new' : editing.id}>
-              <label className="p-field">Student's full name<input name="full_name" required maxLength={120} defaultValue={editing === 'new' ? '' : editing.full_name} /></label>
-              <label className="p-field">Grade or standard<input name="grade" required maxLength={40} defaultValue={editing === 'new' ? '' : editing.grade} /></label>
-              <label className="p-field">School board<input name="school_board" maxLength={80} defaultValue={editing === 'new' ? '' : editing.school_board ?? ''} /></label>
-              <div style={{ display: 'flex', gap: 8 }}><button className="p-btn">Save</button><button type="button" className="p-btn light" onClick={() => setEditing(null)}>Cancel</button></div>
-            </form>
-          )}
+          <h2 style={{ margin: 0 }}>Student</h2>
+          {f.student ? (
+            <p style={{ margin: '12px 0 0', fontSize: 16 }}><strong style={{ fontWeight: 600 }}>{f.student.full_name}</strong><span className="p-muted"> · {f.student.grade}{f.student.school_board ? ` · ${f.student.school_board}` : ''}</span></p>
+          ) : <p className="p-muted" style={{ margin: '12px 0 0' }}>No student on this account yet.</p>}
+          <p className="p-muted" style={{ margin: '10px 0 0', fontSize: 13 }}>Each account is for one student. To change these details, message the academy.</p>
         </div>
+      </div>
+    </>
+  );
+}
+
+export function Announcements() {
+  const f = useSelected();
+  const list = f.news.filter((n) => !n.batch_id || f.batchIds.has(n.batch_id));
+  return (
+    <>
+      <PTop eyebrow={f.student?.full_name} title="Announcements" />
+      <p className="p-muted" style={{ margin: '-8px 0 16px', fontSize: 13 }}>Each announcement is also emailed to your registered email address.</p>
+      <div style={{ display: 'grid', gap: 12 }}>
+        {list.length === 0 && <div className="p-card"><p className="p-muted" style={{ margin: 0 }}>No announcements yet.</p></div>}
+        {list.map((n) => (
+          <article key={n.id} className="p-card">
+            <p className="p-muted" style={{ margin: 0, fontSize: 12 }}>{day(n.created_at)}{n.batch_id ? ` · ${f.batches.find((b) => b.id === n.batch_id)?.name ?? 'Your batch'}` : ' · All families'}</p>
+            <h2 style={{ margin: '6px 0 8px' }}>{n.title}</h2>
+            <p style={{ margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{n.body}</p>
+          </article>
+        ))}
       </div>
     </>
   );

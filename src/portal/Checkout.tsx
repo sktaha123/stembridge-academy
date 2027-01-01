@@ -132,16 +132,9 @@ export default function Checkout() {
           </div>
 
           <div className="p-card">
-            <h2>2. Who is enrolling?</h2>
-            {students.length > 0 && (
-              <div className="p-switch">
-                {students.map((s, i) => (
-                  <button key={s.id} type="button" className={`p-chip${s.id === studentId ? ' on' : ''}`} onClick={() => { setStudentId(s.id); setAdding(false); }}>
-                    <span className={`dot ${['so', 'sp', 'sb', 'sc'][i % 4]}`} aria-hidden="true" />{s.full_name} · {s.grade}
-                  </button>
-                ))}
-                {!adding && <button type="button" className="p-chip" style={{ paddingLeft: 16 }} onClick={() => setAdding(true)}>+ Add student</button>}
-              </div>
+            <h2>2. Student</h2>
+            {student && (
+              <p style={{ margin: 0, fontSize: 15 }}><strong style={{ fontWeight: 600 }}>{student.full_name}</strong><span className="p-muted"> · {student.grade}</span></p>
             )}
             {adding && (
               <form className="p-form" onSubmit={addStudent}>
@@ -150,7 +143,6 @@ export default function Checkout() {
                 <label className="p-field">School board (optional)<input name="school_board" maxLength={80} placeholder="e.g. CBSE, ICSE, IB" /></label>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button className="p-btn">Save student</button>
-                  {students.length > 0 && <button type="button" className="p-btn light" onClick={() => setAdding(false)}>Cancel</button>}
                 </div>
               </form>
             )}

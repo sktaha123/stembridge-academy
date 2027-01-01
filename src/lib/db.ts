@@ -29,7 +29,7 @@ export type Payment = {
 export type ClassSession = { id: string; batch_id: string; subject: string; title: string | null; starts_at: string; duration_min: number; join_url: string | null };
 export type ProgressReport = { id: string; student_id: string; batch_id: string | null; month: number; subject: string; score: number | null; feedback: string | null; created_at: string };
 export type Material = { id: string; batch_id: string | null; title: string; url: string; note: string | null; created_at: string };
-export type Announcement = { id: string; batch_id: string | null; title: string; body: string; created_at: string };
+export type Announcement = { id: string; batch_id: string | null; title: string; body: string; created_at: string; emailed_at?: string | null; emailed_count?: number | null };
 export type Enquiry = {
   id: string;
   created_at: string;

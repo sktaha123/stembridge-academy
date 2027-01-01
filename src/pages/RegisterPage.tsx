@@ -4,7 +4,7 @@ import AuthCard, { Field, Notice } from '../components/AuthCard';
 import { supabase } from '../lib/supabase';
 
 export default function RegisterPage() {
-  const [form, setForm] = useState({ fullName: '', email: '', phone: '', location: '', password: '' });
+  const [form, setForm] = useState({ fullName: '', studentName: '', studentGrade: '', email: '', phone: '', location: '', password: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
@@ -23,7 +23,7 @@ export default function RegisterPage() {
       password: form.password,
       options: {
         emailRedirectTo: `${window.location.origin}/dashboard`,
-        data: { full_name: form.fullName.trim(), phone: form.phone.trim(), location: form.location.trim() },
+        data: { full_name: form.fullName.trim(), phone: form.phone.trim(), location: form.location.trim(), student_name: form.studentName.trim(), student_grade: form.studentGrade.trim() },
       },
     });
     setBusy(false);
@@ -42,7 +42,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="For parents and students."
+      subtitle="One account for each student."
       footer={
         <>
           Already have an account? <Link to="/login">Log in</Link>
@@ -50,7 +50,9 @@ export default function RegisterPage() {
       }
     >
       <form className="auth__form" onSubmit={onSubmit}>
-        <Field label="Full name" required maxLength={120} autoComplete="name" value={form.fullName} onChange={set('fullName')} />
+        <Field label="Parent or guardian name" required maxLength={120} autoComplete="name" value={form.fullName} onChange={set('fullName')} />
+        <Field label="Student's full name" required maxLength={120} value={form.studentName} onChange={set('studentName')} />
+        <Field label="Student's grade or standard" required maxLength={40} placeholder="Grade 6" value={form.studentGrade} onChange={set('studentGrade')} />
         <Field label="Email" type="email" required autoComplete="email" value={form.email} onChange={set('email')} />
         <Field label="Phone number" type="tel" required placeholder="+91 98765 43210" autoComplete="tel" value={form.phone} onChange={set('phone')} />
         <Field label="City and country" required maxLength={120} placeholder="Mumbai, India" autoComplete="address-level2" value={form.location} onChange={set('location')} />
