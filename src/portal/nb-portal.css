@@ -82,3 +82,47 @@
 .nb-co .notice-err { border: 2px solid var(--nb-ink); background: #FFC9DB; color: var(--nb-ink); font-weight: 600; }
 .nb-co .notice-ok { border: 2px solid var(--nb-ink); background: #BFF3DD; color: var(--nb-ink); font-weight: 600; }
 .nb-co .p-chip { display: flex; width: 100%; }
+
+/* ---------- Mobile: app layout (top bar + bottom tabs + More sheet) ---------- */
+.m-bar, .m-tabs, .m-sheet-bg { display: none; }
+@media (max-width: 860px) {
+  .pshell .p-side, .pshell .p-mobile-nav { display: none !important; }
+  .pshell .portal { display: block; min-height: 100dvh; }
+  .m-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 40; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); background: rgba(252,248,238,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 2px solid var(--nb-ink); }
+  .m-bar a { color: var(--nb-ink); text-decoration: none; }
+  .m-title { font-family: 'Caveat', cursive; font-weight: 700; font-size: 22px; color: var(--nb-pink); }
+  .pshell .p-main { padding: 16px 14px calc(92px + env(safe-area-inset-bottom)); }
+  .pshell .p-top { margin-bottom: 14px; gap: 10px; }
+  .pshell .p-top h1 { font-size: 24px; }
+  .pshell .p-top p { display: none; }
+  .pshell .p-top > :last-child:not(:first-child) { width: 100%; }
+  .pshell .p-top .p-btn { width: 100%; }
+  .pshell .p-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pshell .p-grid > .p-card:only-child, .pshell .p-grid > .p-card h2 + .p-table { grid-column: 1 / -1; }
+  .pshell .p-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pshell .p-card { border-radius: 16px; padding: 16px; box-shadow: 3px 3px 0 var(--nb-ink); }
+  .pshell .p-card h2 { font-size: 15px; margin-bottom: 10px; }
+  .pshell .p-card p[style*="font-size: 34"] { font-size: 26px !important; }
+  .pshell .p-form { grid-template-columns: 1fr; }
+  .pshell .p-table { font-size: 13px; }
+  .pshell .p-table th, .pshell .p-table td { padding: 10px 6px; }
+  .pshell .p-btn { min-height: 46px; }
+
+  .pshell .m-tabs { display: flex; position: fixed !important; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 50; background: #fff; border: 2px solid var(--nb-ink); border-radius: 20px; box-shadow: 4px 4px 0 var(--nb-ink); padding: 6px; }
+  .m-tabs a, .m-tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; border: 0; background: none; font: inherit; font-size: 11px; font-weight: 700; color: #667085; text-decoration: none; border-radius: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .m-tabs a.active, .m-tabs button.active { background: var(--nb-yellow); color: var(--nb-ink); }
+  .m-tabs .ic { position: relative; display: inline-flex; }
+  .m-tabs .ic i { position: absolute; top: -5px; right: -9px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--nb-pink); color: #fff; font-style: normal; font-size: 10px; line-height: 17px; text-align: center; border: 1.5px solid var(--nb-ink); }
+  .m-sheet-bg { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(16,24,40,.35); animation: m-fade .15s ease; }
+  .m-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--nb-paper); border-top: 2px solid var(--nb-ink); border-radius: 22px 22px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; animation: m-up .2s ease; }
+  .m-grab { width: 44px; height: 5px; border-radius: 3px; background: #c9c3b3; margin: 2px auto 10px; }
+  .m-sheet a, .m-sheet button { display: flex; align-items: center; gap: 10px; padding: 15px 6px; border: 0; border-bottom: 1px solid #E6E1D3; background: none; font: inherit; font-size: 16px; font-weight: 600; color: var(--nb-ink); text-decoration: none; text-align: left; cursor: pointer; }
+  .m-sheet a > span:last-child { margin-left: auto; color: #98A2B3; font-size: 20px; }
+  .m-sheet a.active { color: #1B47E0; }
+  .m-sheet .badge { background: var(--nb-pink); color: #fff; border-radius: 999px; font-size: 11px; padding: 2px 8px; }
+  .m-sheet button { color: #C4304B; border-bottom: 0; }
+  .pshell .msg-fab { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+}
+@keyframes m-up { from { transform: translateY(100%); } }
+@keyframes m-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .m-sheet, .m-sheet-bg { animation: none; } }

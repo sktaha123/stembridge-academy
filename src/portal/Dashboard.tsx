@@ -57,11 +57,11 @@ export function DashboardLayout() {
   return (
     <PortalShell
       nav={[
-        { to: '/dashboard', label: 'Overview', end: true },
-        { to: '/dashboard/classes', label: 'My classes' },
-        { to: '/dashboard/progress', label: 'Progress' },
+        { to: '/dashboard', label: 'Home', end: true, tab: true, icon: 'home' },
+        { to: '/dashboard/classes', label: 'Classes', tab: true, icon: 'cal' },
+        { to: '/dashboard/progress', label: 'Progress', tab: true, icon: 'chart' },
         { to: '/dashboard/materials', label: 'Materials' },
-        { to: '/dashboard/payments', label: 'Payments' },
+        { to: '/dashboard/payments', label: 'Payments', tab: true, icon: 'card' },
         { to: '/dashboard/announcements', label: 'Announcements' },
         { to: '/dashboard/messages', label: 'Messages', badge: unread },
         { to: '/dashboard/profile', label: 'Profile' },

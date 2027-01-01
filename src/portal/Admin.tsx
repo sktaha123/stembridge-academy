@@ -47,16 +47,16 @@ export function AdminLayout() {
   return (
     <PortalShell
       nav={[
-        { to: '/admin', label: 'Today', end: true },
-        { to: '/admin/inbox', label: 'Inbox', badge: newCount },
-        { to: '/admin/students', label: 'Students' },
+        { to: '/admin', label: 'Today', end: true, tab: true, icon: 'home' },
+        { to: '/admin/inbox', label: 'Inbox', badge: newCount, tab: true, icon: 'inbox' },
+        { to: '/admin/students', label: 'Students', tab: true, icon: 'users' },
         { to: '/admin/batches', label: 'Programs & batches' },
         { to: '/admin/fees', label: 'Fees' },
         { to: '/admin/classes', label: 'Classes' },
         { to: '/admin/progress', label: 'Progress' },
         { to: '/admin/materials', label: 'Materials' },
         { to: '/admin/announcements', label: 'Announcements' },
-        { to: '/admin/payments', label: 'Payments' },
+        { to: '/admin/payments', label: 'Payments', tab: true, icon: 'card' },
         { to: '/admin/users', label: 'All accounts' },
       ]}
       help={<><strong style={{ display: 'block', marginBottom: 4 }}>Admin portal</strong><Link to="/">View the website</Link></>}
