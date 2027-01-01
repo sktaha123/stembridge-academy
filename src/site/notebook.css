@@ -210,3 +210,11 @@
 
 /* Navbar: fully opaque so content never shows through */
 .site > header.s-header, .site .s-header { background: #FFFDF6 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; z-index: 100; }
+
+/* Slot seat bars (used on checkout, program cards and program pages) */
+.slot-bar { display: inline-flex; flex-direction: column; gap: 8px; background: #fff; border: 2px solid #101828; border-radius: 14px; box-shadow: 3px 3px 0 #101828; padding: 9px 13px; min-width: 190px; max-width: 100%; font-family: 'Sora', sans-serif; color: #101828; }
+.slot-bar-top { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; }
+.slot-bar-top em { font-style: normal; white-space: nowrap; }
+.slot-bar-blocks { display: flex; gap: 3px; }
+.slot-bar-blocks i { flex: 1; min-width: 0; height: 8px; border-radius: 3px; border: 1.5px solid #101828; background: #fff; }
+@media (max-width: 560px) { .nb-co .co-save-tag { min-width: 96px; padding: 10px 12px; } .nb-co .co-save-body { padding: 10px 12px; } .slot-bar { min-width: 0; flex: 1 1 100%; } }

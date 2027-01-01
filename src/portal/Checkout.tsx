@@ -224,8 +224,8 @@ export default function Checkout() {
               </div>
               {saving && subjects.length === 2 && (
                 <div className="co-save" role="status">
-                  <strong>You save {money(saving.save, cur)} every month with two subjects!</strong>
-                  <span>{money(saving.single, cur)} × 2 = {money(saving.separate, cur)} separately · together {money(saving.combo, cur)}/month</span>
+                  <div className="co-save-tag"><small>You save</small><b>{money(saving.save, cur)}</b><small>every month</small></div>
+                  <div className="co-save-body"><strong><s>{money(saving.separate, cur)}</s>{money(saving.combo, cur)}/month</strong><span>{money(saving.single, cur)} × 2 separately, or {money(saving.combo, cur)} together</span></div>
                 </div>
               )}
               {canPathway && !isPathway && (
@@ -238,10 +238,10 @@ export default function Checkout() {
               )}
               {Object.keys(batch.subject_seats ?? {}).length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-                  {batch.subjects.filter((x) => batch.subject_seats[x] != null).map((x) => <SlotBadge key={x} left={slotsLeft(batch, taken, x)} label={x} />)}
+                  {batch.subjects.filter((x) => batch.subject_seats[x] != null).map((x) => <SlotBadge key={x} left={slotsLeft(batch, taken, x)} total={batch.subject_seats[x]} label={x} />)}
                 </div>
               )}
-              {batchLeft != null && <div style={{ marginTop: 12 }}><SlotBadge left={batchLeft} /></div>}
+              {batchLeft != null && <div style={{ marginTop: 12 }}><SlotBadge left={batchLeft} total={batch.seats} label={batch.subjects.length > 1 ? `${batch.name} · all ${batch.subjects.length} subjects` : undefined} /></div>}
               {isFull && <p className="notice-err" style={{ marginTop: 12 }}>{fullSubjects.length ? `${fullSubjects.join(' and ')} ${fullSubjects.length > 1 ? 'are' : 'is'} full.` : 'This batch is full.'} <Link to={bankHref}>Ask us</Link> about the next opening.</p>}
             </div>
           )}

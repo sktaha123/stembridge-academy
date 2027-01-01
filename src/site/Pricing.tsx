@@ -112,13 +112,20 @@ export function slotsLeft(b: Batch | undefined, taken: Taken[] | null, subject?:
   return Math.max(0, cap - used);
 }
 
-export function SlotBadge({ left, label, style }: { left: number | null; label?: string; style?: React.CSSProperties }) {
+/** Seat bar: one block per slot, filled for each slot still open. `total` is the capacity. */
+export function SlotBadge({ left, total, label, style }: { left: number | null; total?: number | null; label?: string; style?: React.CSSProperties }) {
   if (left == null) return null;
   const full = left === 0;
+  const low = !full && left <= 3;
+  const cap = Math.max(total ?? left, left);
+  const blocks = Math.min(cap, 20);
+  const filled = cap > 20 ? Math.round((left / cap) * 20) : left;
+  const tone = full ? '#C4304B' : low ? '#B7791F' : '#0B8A5E';
+  const fill = full ? '#FF4F8B' : low ? '#FFD23F' : '#12C98A';
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: '2px solid #101828', borderRadius: 999, padding: '3px 10px', fontSize: 12.5, fontWeight: 700, background: full ? '#FFC9DB' : left <= 3 ? '#FFE9A8' : '#BFF3DD', color: '#101828', whiteSpace: 'nowrap', ...style }}>
-      <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: full ? '#C4304B' : left <= 3 ? '#B7791F' : '#12A474' }} />
-      {label ? `${label}: ` : ''}{full ? 'Full' : `${left} slot${left === 1 ? '' : 's'} available`}
+    <span className="slot-bar" style={style} role="img" aria-label={`${label ? label + ': ' : ''}${full ? 'full' : `${left} of ${cap} slots left`}`}>
+      <span className="slot-bar-top"><span>{label ?? 'Slots'}</span><em style={{ color: tone }}>{full ? 'Full' : low ? `Only ${left} left` : `${left} left`}</em></span>
+      <span className="slot-bar-blocks" aria-hidden>{Array.from({ length: blocks }, (_, k) => <i key={k} style={k < filled ? { background: fill } : undefined} />)}</span>
     </span>
   );
 }
@@ -136,8 +143,8 @@ export function ProgramSlots({ slug, note = true, style }: { slug: string; note?
   for (const b of list) {
     if (!Object.keys(b.subject_seats ?? {}).length && b.seats != null && b.subjects.length > 1) shared = b.subjects.length;
     const subs = Object.keys(b.subject_seats ?? {}).filter((x) => b.subjects.includes(x) || b.subjects.length === 0);
-    if (subs.length) { perSubject = true; subs.forEach((sub) => badges.push(<SlotBadge key={b.id + sub} left={slotsLeft(b, taken, sub)} label={sub} />)); }
-    else if (b.seats != null) badges.push(<SlotBadge key={b.id} left={slotsLeft(b, taken)} label={list.length > 1 ? b.name : undefined} />);
+    if (subs.length) { perSubject = true; subs.forEach((sub) => badges.push(<SlotBadge key={b.id + sub} left={slotsLeft(b, taken, sub)} total={b.subject_seats[sub]} label={sub} />)); }
+    else if (b.seats != null) badges.push(<SlotBadge key={b.id} left={slotsLeft(b, taken)} total={b.seats} label={list.length > 1 ? b.name : undefined} />);
   }
   if (!badges.length) return null;
   return (
