@@ -146,6 +146,7 @@ function Footer() {
         <Link to="/policies#privacy">Privacy</Link>
         <Link to="/policies#terms">Terms</Link>
         <Link to="/policies#enrollment-payment">Enrollment &amp; payment</Link>
+        <Link to="/policies#refund">Refunds &amp; cancellation</Link>
       </div>
     </footer>
   );
