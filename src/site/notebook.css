@@ -228,21 +228,17 @@
 .site .qm { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
 .site .qm-ring { position: absolute; height: min(84%, 330px); aspect-ratio: 1; border: 3px dashed var(--ink); border-radius: 50%; }
 .site .qm-mark { position: relative; font: 700 clamp(170px, 24vw, 290px)/1 'Sora', sans-serif; color: #fff; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 9px 9px 0 var(--ink); transform: rotate(-5deg); display: block; padding-bottom: .04em; }
-/* two balls roll along the ring's diameter, collide in the middle, then bounce back */
+/* two balls share one orbit (positions are driven from HowWeTeach.tsx) */
 .site .qm-track { position: absolute; height: min(84%, 330px); aspect-ratio: 1; container-type: inline-size; z-index: 2; }
-.site .qm-ball { position: absolute; top: 50%; margin-top: -19px; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--ink); box-sizing: border-box; }
-.site .qm-ball.b1 { left: 0; background: var(--pink); }
-.site .qm-ball.b2 { right: 0; background: var(--sky, #1EA7FF); }
-.site .qm-spark { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid var(--ink); opacity: 0; }
+.site .qm-ball { position: absolute; left: 50%; top: 50%; transform: rotate(var(--a, 0rad)) translateX(50cqw); }
+.site .qm-ball i { display: block; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--ink); box-sizing: border-box; }
+.site .qm-ball.big { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+.site .qm-ball.big i { background: var(--pink); }
+.site .qm-ball.small { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+.site .qm-ball.small i { background: var(--sky, #1EA7FF); }
 @media (max-width: 860px) { .site .qm-mark { font-size: 120px; -webkit-text-stroke-width: 5px; text-shadow: 6px 6px 0 var(--ink); } }
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes qm-hit-l { 0% { transform: translateX(0); animation-timing-function: ease-in; } 38% { transform: translateX(calc(50cqw - 38px)) scale(1); } 42% { transform: translateX(calc(50cqw - 38px)) scale(.75, 1.2); animation-timing-function: ease-out; } 50% { transform: translateX(calc(50cqw - 52px)) scale(1); animation-timing-function: ease-out; } 88% { transform: translateX(0); } 100% { transform: translateX(0); } }
-  @keyframes qm-hit-r { 0% { transform: translateX(0); animation-timing-function: ease-in; } 38% { transform: translateX(calc(38px - 50cqw)) scale(1); } 42% { transform: translateX(calc(38px - 50cqw)) scale(.75, 1.2); animation-timing-function: ease-out; } 50% { transform: translateX(calc(52px - 50cqw)) scale(1); animation-timing-function: ease-out; } 88% { transform: translateX(0); } 100% { transform: translateX(0); } }
-  @keyframes qm-pop { 0%, 38% { transform: scale(.2); opacity: 0; } 41% { opacity: 1; } 55% { transform: scale(1.5); opacity: 0; } 100% { transform: scale(1.5); opacity: 0; } }
   @keyframes qm-sway { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(-10px); } }
-  .site .qm-ball.b1 { animation: qm-hit-l 3.4s infinite; }
-  .site .qm-ball.b2 { animation: qm-hit-r 3.4s infinite; }
-  .site .qm-spark { animation: qm-pop 3.4s infinite; }
   .site .qm-mark { animation: qm-sway 4.5s ease-in-out infinite; }
 }
 
