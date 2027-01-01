@@ -126,3 +126,8 @@
 @keyframes m-up { from { transform: translateY(100%); } }
 @keyframes m-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .m-sheet, .m-sheet-bg { animation: none; } }
+.nb-co .p-chip { background: #fff; color: var(--nb-ink); }
+.nb-co .p-chip.on { background: var(--nb-yellow); color: var(--nb-ink); border-color: var(--nb-ink); box-shadow: 2px 2px 0 var(--nb-ink); }
+.nb-co .p-btn.light { background: #fff; }
+.nb-co .co-receipt dd { font-weight: 600; }
+.nb-co .p-chip.co-pick { width: auto; display: inline-flex; }

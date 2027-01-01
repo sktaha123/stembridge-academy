@@ -38,3 +38,25 @@ export function priceLines(b: Batch, cur: Cur): [string, string][] {
   }
   return out;
 }
+
+export const monthsLabel = (n: number) => `${n} month${n === 1 ? '' : 's'}`;
+/** The all-subject pathway is offered when the batch allows it and has more subjects than can be picked at once. */
+export const hasPathway = (b: Batch) => b.pathway && b.subjects.length > b.max_subjects && b.max_subjects > 0;
+
+/** Rows for a "Selection | 1 Month | 3 Months | 5 Months" table. Totals are monthly fee x months (no discount). */
+export function durationTable(b: Batch, cur: Cur): { durations: number[]; rows: [string, (number | null)[]][] } {
+  const durations = b.durations?.length ? b.durations : [1];
+  const lines: [string, number][] = [];
+  const one = priceFor(b, cur, 1);
+  if (one == null) return { durations, rows: [] };
+  if (b.max_subjects <= 1 || b.subjects.length === 0) lines.push([b.subjects[0] ?? 'One-to-one session', 1]);
+  else if (b.subjects.length <= 2) {
+    for (const s of b.subjects) lines.push([s, 1]);
+    if (b.subjects.length === 2) lines.push([b.subjects.join(' + '), 2]);
+  } else {
+    const words = ['One subject', 'Two subjects', 'Three subjects', 'Four subjects'];
+    for (let n = 1; n <= b.max_subjects; n++) lines.push([words[n - 1] ?? `${n} subjects`, n]);
+    if (hasPathway(b)) lines.push([`All ${b.subjects.length} subjects (${b.pathway_months ?? ''}-month pathway)`, b.max_subjects]);
+  }
+  return { durations, rows: lines.map(([label, n]) => { const m = priceFor(b, cur, n); return [label, durations.map((d) => (m == null ? null : m * d))]; }) };
+}

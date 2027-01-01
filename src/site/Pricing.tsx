@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { Batch } from '../lib/db';
 import { useRegion } from '../lib/region';
-import { noteFor, offeredIn, priceLines } from '../lib/pricing';
+import { durationTable, hasPathway, monthsLabel, noteFor, offeredIn, priceFor, priceLines } from '../lib/pricing';
+import { money } from '../lib/db';
 
 let cache: Batch[] | null = null;
 let pending: Promise<Batch[]> | null = null;
@@ -50,9 +51,24 @@ export function PriceCard({ slug, title = 'Fees', action, children }: { slug: st
       {list.map((b) => (
         <div key={b.id} style={{ marginBottom: 12 }}>
           {list.length > 1 && <p className="small" style={{ margin: '0 0 6px', fontWeight: 700 }}>{b.name}</p>}
-          <table className="tbl"><tbody>
-            {priceLines(b, cur).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td style={{ fontWeight: 700 }}>{v}</td></tr>)}
-          </tbody></table>
+          {b.durations?.length > 1 ? (() => {
+            const t = durationTable(b, cur);
+            const full = hasPathway(b) && b.pathway_months ? priceFor(b, cur, b.max_subjects) : null;
+            return (
+              <>
+                <div className="scroll-x"><table className="tbl price-dur">
+                  <thead><tr><th scope="col">Selection</th>{t.durations.map((d) => <th key={d} scope="col" style={{ textAlign: 'right' }}>{monthsLabel(d)}</th>)}</tr></thead>
+                  <tbody>{t.rows.map(([k, vals]) => <tr key={k}><th scope="row">{k}</th>{vals.map((v, i) => <td key={i} style={{ fontWeight: i === 0 ? 700 : 500, textAlign: 'right', whiteSpace: 'nowrap' }}>{money(v, cur)}</td>)}</tr>)}</tbody>
+                </table></div>
+                <p className="small" style={{ margin: '8px 0 0' }}>Pay for 1, 3 or 5 months at a time. Longer payments are for convenience; the monthly fee stays the same.</p>
+                {full != null && <p className="small" style={{ margin: '6px 0 0' }}>All {b.subjects.length} subjects: a {b.pathway_months}-month pathway in two phases of {b.max_subjects} subjects, {money(full, cur)}/month, {money(full * b.pathway_months!, cur)} for the complete program.</p>}
+              </>
+            );
+          })() : (
+            <table className="tbl"><tbody>
+              {priceLines(b, cur).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td style={{ fontWeight: 700 }}>{v}</td></tr>)}
+            </tbody></table>
+          )}
           {noteFor(b, cur) && <p className="small" style={{ margin: '8px 0 0' }}>{noteFor(b, cur)}</p>}
         </div>
       ))}

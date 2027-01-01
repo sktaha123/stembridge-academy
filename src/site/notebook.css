@@ -196,3 +196,4 @@
 .msg-fab { z-index: 60 !important; }
 .site .hero.solo { grid-template-columns: 1fr; }
 .site .hero.solo .lead { max-width: 640px; }
+@media (max-width: 480px) { .site .price-dur th, .site .price-dur td { padding: 8px 5px; font-size: 12.5px; } .site .price-dur thead th { font-size: 10px; letter-spacing: .04em; } }

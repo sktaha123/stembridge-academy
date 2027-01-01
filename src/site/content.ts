@@ -25,7 +25,7 @@ export const PROGRAMS: ProgramSummary[] = [
     name: 'Advanced Program',
     audience: 'Standards 8–12',
     short: 'Biology, Chemistry, Physics and Maths, matched to each standard.',
-    meta: '5 months · choose 1 or 2 subjects',
+    meta: 'Choose 1, 2 or all 4 subjects',
     tag: 'Std 8–12 · Winter 2027',
     bg: 'linear-gradient(150deg,#E6E1FB,#C8BDF3)',
   },

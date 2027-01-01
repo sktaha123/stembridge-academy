@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
   const { data: { user } } = await admin.auth.getUser(token);
   if (!user) return json({ error: 'Please log in again.' }, 401);
 
-  let body: { batch_id?: string; student_id?: string; currency?: string; subjects?: unknown };
+  let body: { batch_id?: string; student_id?: string; currency?: string; subjects?: unknown; months?: unknown; phase1?: unknown };
   try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
   const { batch_id, student_id } = body;
   const currency = body.currency === 'INR' ? 'INR' : 'USD';
@@ -41,18 +41,38 @@ Deno.serve(async (req) => {
   if (batch.enquiry_only) return json({ error: 'This program is booked by enquiry.', code: 'enquiry_only' }, 409);
   if (batch.india_only && currency !== 'INR') return json({ error: 'This batch is currently available only to students in India.', code: 'india_only' }, 409);
 
-  // Subjects: must come from the batch's list, no duplicates, between 1 and max_subjects.
+  // Subjects: must come from the batch's list, no duplicates, between 1 and max_subjects,
+  // or every subject when the batch offers the all-subject pathway (two phases of max_subjects each).
   const offered: string[] = batch.subjects ?? [];
-  const picked = Array.isArray(body.subjects) ? [...new Set(body.subjects.filter((x): x is string => typeof x === 'string'))] : [];
+  const strs = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
+  const picked = strs(body.subjects);
+  let pathway = false;
+  let phase1: string[] = [];
+  let phase2: string[] = [];
   if (offered.length > 0 && batch.max_subjects > 0) {
     if (picked.length === 0) return json({ error: 'Choose at least one subject.' }, 400);
-    if (picked.length > batch.max_subjects) return json({ error: `Choose up to ${batch.max_subjects} subjects.` }, 400);
     if (picked.some((x) => !offered.includes(x))) return json({ error: 'Choose subjects from the list.' }, 400);
+    if (batch.pathway && picked.length === offered.length && offered.length > batch.max_subjects) {
+      pathway = true;
+      const p1 = strs(body.phase1);
+      if (p1.length !== batch.max_subjects || p1.some((x) => !offered.includes(x))) return json({ error: `Choose ${batch.max_subjects} subjects for Phase 1.` }, 400);
+      phase1 = offered.filter((x) => p1.includes(x));
+      phase2 = offered.filter((x) => !p1.includes(x));
+    } else if (picked.length > batch.max_subjects) {
+      return json({ error: batch.pathway ? `Choose up to ${batch.max_subjects} subjects, or all ${offered.length}.` : `Choose up to ${batch.max_subjects} subjects.` }, 400);
+    }
   }
   const subjects = offered.length > 0 && batch.max_subjects > 0 ? offered.filter((x) => picked.includes(x)) : [];
+  // The pathway is charged at the monthly price for max_subjects (the two-subject combo) in both phases.
+  const priceCount = pathway ? batch.max_subjects : Math.max(1, subjects.length);
   const list: (number | string)[] | null = currency === 'USD' ? batch.price_usd : batch.price_inr;
-  const fee = list && list.length ? list[Math.max(1, subjects.length) - 1] : null;
-  if (fee == null) return json({ error: 'The fee for this batch has not been announced yet for your region.', code: 'no_fee' }, 409);
+  const monthly = list && list.length ? list[priceCount - 1] : null;
+  if (monthly == null) return json({ error: 'The fee for this batch has not been announced yet for your region.', code: 'no_fee' }, 409);
+  // Payment duration: how many months are paid now. No discount: amount = monthly fee x months.
+  const allowed: number[] = batch.durations?.length ? batch.durations : [1];
+  const months = Number(body.months ?? 1);
+  if (!allowed.includes(months)) return json({ error: 'Choose a payment duration from the list.' }, 400);
+  const fee = Number(monthly) * months;
 
   if (batch.seats) {
     // Seats count students, not monthly payments. A student already in the batch can always renew.
@@ -67,9 +87,9 @@ Deno.serve(async (req) => {
   const amount = Number(fee);
   let { data: enrolment } = await admin.from('enrolments').select('id').eq('batch_id', batch_id).eq('student_id', student_id).eq('status', 'pending').maybeSingle();
   if (enrolment) {
-    await admin.from('enrolments').update({ amount_inr: amount, currency, subjects }).eq('id', enrolment.id);
+    await admin.from('enrolments').update({ amount_inr: amount, currency, subjects, months, pathway, phase1, phase2 }).eq('id', enrolment.id);
   } else {
-    const ins = await admin.from('enrolments').insert({ parent_id: user.id, student_id, batch_id, amount_inr: amount, currency, subjects, status: 'pending' }).select('id').single();
+    const ins = await admin.from('enrolments').insert({ parent_id: user.id, student_id, batch_id, amount_inr: amount, currency, subjects, months, pathway, phase1, phase2, status: 'pending' }).select('id').single();
     if (ins.error) return json({ error: 'Could not start enrolment.' }, 500);
     enrolment = ins.data;
   }
@@ -81,7 +101,7 @@ Deno.serve(async (req) => {
       amount: Math.round(amount * 100),
       currency,
       receipt: enrolment!.id.slice(0, 40),
-      notes: { enrolment_id: enrolment!.id, batch: batch.name, student: student.full_name, subjects: subjects.join(', ') },
+      notes: { enrolment_id: enrolment!.id, batch: batch.name, student: student.full_name, subjects: subjects.join(', '), months: String(months), phases: pathway ? `1: ${phase1.join(' + ')} / 2: ${phase2.join(' + ')}` : '' },
     }),
   });
   if (!rz.ok) {
@@ -101,7 +121,7 @@ Deno.serve(async (req) => {
     amount: order.amount,
     currency: order.currency,
     payment_id: pay.data.id,
-    batch_name: subjects.length ? `${batch.name} (${subjects.join(' + ')})` : batch.name,
+    batch_name: `${batch.name}${subjects.length ? ` (${pathway ? `all ${subjects.length} subjects` : subjects.join(' + ')})` : ''}${months > 1 ? ` · ${months} months` : ''}`,
     student_name: student.full_name,
     prefill: { name: profile?.full_name ?? '', email: profile?.email ?? user.email ?? '', contact: profile?.phone ?? '' },
   });

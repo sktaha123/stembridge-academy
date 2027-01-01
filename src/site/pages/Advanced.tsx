@@ -33,7 +33,7 @@ export default function Advanced() {
           { name: 'pi', style: { left: '10%', bottom: '10%', width: '16%' }, r: -8 },
           { name: 'protractor', style: { right: '8%', bottom: '12%', width: '22%' } },
         ]} />}
-        stats={[['Std 8–12', 'One syllabus, depth per standard'], ['4', 'Subjects'], ['20', 'Monthly themes'], ...(region === 'INTL' ? [['11', 'Classes a month, per subject'] as [string, string]] : []), ['1 or 2', 'Subjects of your choice'], ['5', 'Months']]}
+        stats={[['Std 8–12', 'One syllabus, depth per standard'], ['4', 'Subjects'], ['20', 'Monthly themes'], ...(region === 'INTL' ? [['11', 'Classes a month, per subject'] as [string, string]] : []), ['1, 2 or 4', 'Subjects of your choice'], ['5', 'Months']]}
       />
 
       <section className="wrap sec">
@@ -52,8 +52,8 @@ export default function Advanced() {
       <section id="fees" className="wrap sec split" style={{ alignItems: 'center', scrollMarginTop: 16 }}>
         <div>
           <p className="eyebrow">Fees</p>
-          <h2 className="h2">Choose one or two subjects</h2>
-          <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Pick any one or any two of Mathematics, Physics, Chemistry and Biology. The fee is worked out for you at registration and paid monthly.</p>
+          <h2 className="h2">One, two or all four subjects</h2>
+          <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Pick any one or any two of Mathematics, Physics, Chemistry and Biology. To study all four, follow a 10-month pathway: choose two subjects for the first 5 months and take the other two in the next 5, at the two-subject fee throughout. Pay for 1, 3 or 5 months at a time.</p>
         </div>
         <PriceCard slug="advanced" title="Monthly fees" action={['Choose subjects and register', '/checkout?program=advanced']} />
       </section>

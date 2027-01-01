@@ -3,12 +3,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PROGRAM_NAMES, day, money, type Student } from '../lib/db';
 import { useRegion } from '../lib/region';
-import { noteFor, offeredIn, per, priceFor, unitFor } from '../lib/pricing';
+import { hasPathway, monthsLabel, noteFor, offeredIn, per, priceFor, unitFor } from '../lib/pricing';
 import { RegionNote } from '../site/Pricing';
 import { useAuth } from '../auth/AuthProvider';
 import { useFamily } from './useFamily';
 import { Crumb } from '../site/ui';
 import './portal.css';
+import './nb-portal.css';
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 declare global {
@@ -43,6 +44,8 @@ export default function Checkout() {
   const { cur: regionCur } = useRegion();
   const cur = regionCur ?? 'USD';
   const [subjects, setSubjects] = useState<string[]>([]);
+  const [phase1, setPhase1] = useState<string[]>([]);
+  const [months, setMonths] = useState(1);
 
   const options = useMemo(
     () => batches.filter((b) => b.registration_open && !b.enquiry_only && (!program || b.program_slug === program)),
@@ -57,14 +60,34 @@ export default function Checkout() {
   }, [students, studentId, loading]);
 
   const batch = batches.find((b) => b.id === batchId);
-  useEffect(() => { setSubjects(batch && batch.subjects.length === 1 ? [...batch.subjects] : []); }, [batchId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    setSubjects(batch && batch.subjects.length === 1 ? [...batch.subjects] : []);
+    setPhase1([]);
+    setMonths(batch?.durations?.[0] ?? 1);
+  }, [batchId]); // eslint-disable-line react-hooks/exhaustive-deps
   const needsSubjects = !!batch && batch.max_subjects > 0 && batch.subjects.length > 0;
   const available = !!batch && offeredIn(batch, cur);
-  const amount = batch && available && (!needsSubjects || subjects.length > 0) ? priceFor(batch, cur, subjects.length) : null;
+  const canPathway = !!batch && hasPathway(batch);
+  const isPathway = canPathway && subjects.length === batch!.subjects.length;
+  const phase2 = isPathway ? batch!.subjects.filter((x) => !phase1.includes(x)) : [];
+  // Valid picks: 1..max_subjects, or every subject (pathway) with Phase 1 chosen.
+  const validPick = !needsSubjects || (subjects.length > 0 && (subjects.length <= batch!.max_subjects || (isPathway && phase1.length === batch!.max_subjects)));
+  const priceCount = isPathway ? batch!.max_subjects : subjects.length;
+  const monthly = batch && available && validPick ? priceFor(batch, cur, priceCount) : null;
+  const durations = batch?.durations?.length ? batch.durations : [1];
+  const amount = monthly != null ? monthly * months : null;
   const unit = batch ? per(unitFor(batch, cur)) : '';
+  const monthlyUnit = !!batch && unitFor(batch, cur) === 'month';
+  const programMonths = isPathway ? batch!.pathway_months : batch?.program_months ?? null;
   function toggleSubject(sub: string) {
     if (!batch) return;
-    setSubjects((cur0) => cur0.includes(sub) ? cur0.filter((x) => x !== sub) : cur0.length >= batch.max_subjects ? [...cur0.slice(1), sub] : [...cur0, sub]);
+    setPhase1([]);
+    const limit = canPathway ? batch.subjects.length : batch.max_subjects;
+    setSubjects((cur0) => (cur0.includes(sub) ? cur0.filter((x) => x !== sub) : cur0.length >= limit ? [...cur0.slice(1), sub] : [...cur0, sub]));
+  }
+  function togglePhase1(sub: string) {
+    if (!batch) return;
+    setPhase1((p) => (p.includes(sub) ? p.filter((x) => x !== sub) : p.length >= batch.max_subjects ? [...p.slice(1), sub] : [...p, sub]));
   }
   const student = students.find((s) => s.id === studentId);
   const alreadyIn = !!enrolments.find((e) => e.batch_id === batchId && e.student_id === studentId && e.status === 'paid');
@@ -86,7 +109,7 @@ export default function Checkout() {
     if (!batch || !student || amount == null) return;
     setBusy(true);
     setError('');
-    const { data, error: err } = await supabase.functions.invoke('razorpay-order', { body: { batch_id: batch.id, student_id: student.id, currency: cur, subjects } });
+    const { data, error: err } = await supabase.functions.invoke('razorpay-order', { body: { batch_id: batch.id, student_id: student.id, currency: cur, subjects, months, phase1: isPathway ? phase1 : [] } });
     if (err || !data?.order_id) {
       let msg = 'Could not start the payment. Please try again.';
       try { const j = await (err as { context?: Response })?.context?.json(); if (j?.error) msg = j.error; } catch { /* keep default */ }
@@ -124,12 +147,12 @@ export default function Checkout() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, paddingTop: 32, alignItems: 'flex-start' }}>
         <div style={{ flex: '1.4 1 460px', display: 'grid', gap: 16 }}>
           <div>
-            <p className="eyebrow">Register in 3 easy steps</p>
+            <p className="eyebrow">Choose, review and pay</p>
             <h1 className="h2">Register for {programName}</h1>
           </div>
 
           <div className="p-card">
-            <h2>1. Choose a batch</h2>
+            <h2>Choose a batch</h2>
             <RegionNote style={{ margin: '0 0 12px' }} />
             {options.length === 0 ? (
               <div className="p-empty">Registration for this program isn't open right now. <Link to={`/contact${program ? `?program=${program}` : ''}`}>Send us an enquiry</Link> and we'll let you know when it opens.</div>
@@ -140,7 +163,7 @@ export default function Checkout() {
                     <input type="radio" name="batch" checked={b.id === batchId} onChange={() => setBatchId(b.id)} style={{ marginTop: 4, accentColor: '#101828' }} />
                     <span style={{ flex: 1 }}>
                       <strong style={{ display: 'block', fontWeight: 600 }}>{b.name}</strong>
-                      <span className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null, noteFor(b, cur) !== b.schedule ? noteFor(b, cur) : null].filter(Boolean).join(' · ')}</span>
+                      <span className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null, !b.schedule ? noteFor(b, cur) : null].filter(Boolean).join(' · ')}</span>
                     </span>
                     <strong style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{!offeredIn(b, cur) ? (b.india_only ? 'India only' : 'Fee coming soon') : `From ${money(priceFor(b, cur, 1), cur)}${per(unitFor(b, cur))}`}</strong>
                   </label>
@@ -152,11 +175,61 @@ export default function Checkout() {
           {batch && needsSubjects && available && (
             <div className="p-card">
               <h2>Choose subjects</h2>
-              <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>{batch.max_subjects > 1 ? `Pick up to ${batch.max_subjects} subjects.` : 'Pick one subject.'} {batch.subjects.length === 2 && batch.max_subjects === 2 && priceFor(batch, cur, 2) != null ? `Both together: ${money(priceFor(batch, cur, 2), cur)}${unit}.` : ''}</p>
+              <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>
+                {canPathway ? `Pick one subject, any ${batch.max_subjects}, or all ${batch.subjects.length}.` : batch.max_subjects > 1 ? `Pick up to ${batch.max_subjects} subjects.` : 'Pick one subject.'}
+                {' '}{batch.subjects.length === 2 && batch.max_subjects === 2 && priceFor(batch, cur, 2) != null ? `Both together: ${money(priceFor(batch, cur, 2), cur)}${unit}.` : ''}
+              </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {batch.subjects.map((sub) => (
-                  <label key={sub} className={`p-chip${subjects.includes(sub) ? ' on' : ''}`} style={{ padding: '10px 16px', cursor: 'pointer' }}>
+                  <label key={sub} className={`p-chip co-pick${subjects.includes(sub) ? ' on' : ''}`} style={{ padding: '10px 16px', cursor: 'pointer' }}>
                     <input type="checkbox" checked={subjects.includes(sub)} onChange={() => toggleSubject(sub)} style={{ accentColor: '#101828' }} />{sub}
+                  </label>
+                ))}
+              </div>
+              {canPathway && !isPathway && (
+                <button type="button" className="p-btn light sm" style={{ marginTop: 12 }} onClick={() => { setSubjects([...batch.subjects]); setPhase1([]); }}>
+                  Select all {batch.subjects.length} ({batch.pathway_months}-month pathway)
+                </button>
+              )}
+              {needsSubjects && subjects.length > batch.max_subjects && !isPathway && (
+                <p className="notice-err" style={{ marginTop: 12 }}>Choose up to {batch.max_subjects} subjects{canPathway ? `, or all ${batch.subjects.length}` : ''}.</p>
+              )}
+            </div>
+          )}
+
+          {batch && isPathway && available && (
+            <div className="p-card">
+              <h2>Plan your two phases</h2>
+              <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>All {batch.subjects.length} subjects run over {batch.pathway_months} months. Choose {batch.max_subjects} subjects for Phase 1; the other {batch.subjects.length - batch.max_subjects} follow in Phase 2.</p>
+              <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px,100%),1fr))' }}>
+                <div style={{ border: '2px solid #101828', borderRadius: 14, padding: 14, background: '#FFF6CC' }}>
+                  <strong style={{ display: 'block', marginBottom: 8 }}>Phase 1 · first {(batch.pathway_months ?? 10) / 2} months</strong>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {batch.subjects.map((sub) => (
+                      <label key={sub} className={`p-chip co-pick${phase1.includes(sub) ? ' on' : ''}`} style={{ padding: '8px 14px', cursor: 'pointer' }}>
+                        <input type="checkbox" checked={phase1.includes(sub)} onChange={() => togglePhase1(sub)} style={{ accentColor: '#101828' }} />{sub}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div style={{ border: '2px dashed #101828', borderRadius: 14, padding: 14 }}>
+                  <strong style={{ display: 'block', marginBottom: 8 }}>Phase 2 · next {(batch.pathway_months ?? 10) / 2} months</strong>
+                  <p style={{ margin: 0, fontWeight: 600 }}>{phase1.length === batch.max_subjects ? phase2.join(' + ') : <span className="p-muted" style={{ fontWeight: 400 }}>Filled in once you pick Phase 1</span>}</p>
+                </div>
+              </div>
+              <p className="p-muted" style={{ fontSize: 13, margin: '10px 0 0' }}>The {money(priceFor(batch, cur, batch.max_subjects), cur)}/month two-subject fee applies in both phases{batch.pathway_months ? `, ${money((priceFor(batch, cur, batch.max_subjects) ?? 0) * batch.pathway_months, cur)} for the complete program` : ''}.</p>
+            </div>
+          )}
+
+          {batch && available && durations.length > 1 && (
+            <div className="p-card">
+              <h2>Payment duration</h2>
+              <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>Pay for 1, 3 or 5 months now. The monthly fee stays the same; you can renew when the period ends.</p>
+              <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px,100%),1fr))' }}>
+                {durations.map((d) => (
+                  <label key={d} className={`p-chip${months === d ? ' on' : ''}`} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 2, padding: '12px 16px', borderRadius: 14, cursor: 'pointer' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><input type="radio" name="months" checked={months === d} onChange={() => setMonths(d)} style={{ accentColor: '#101828' }} />{monthsLabel(d)}</span>
+                    <strong style={{ fontSize: 16 }}>{monthly != null ? money(monthly * d, cur) : '—'}</strong>
                   </label>
                 ))}
               </div>
@@ -167,7 +240,7 @@ export default function Checkout() {
           )}
 
           <div className="p-card">
-            <h2>2. Student</h2>
+            <h2>Student details</h2>
             {student && (
               <p style={{ margin: 0, fontSize: 15 }}><strong style={{ fontWeight: 600 }}>{student.full_name}</strong><span className="p-muted"> · {student.grade}</span></p>
             )}
@@ -187,25 +260,29 @@ export default function Checkout() {
 
         <aside className="p-card co-receipt" style={{ flex: '1 1 320px', position: 'sticky', top: 20 }}>
           <span className="co-tape" aria-hidden />
-          <h2>3. Review and pay</h2>
+          <h2>Fee summary</h2>
           <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 16px', margin: '18px 0', fontSize: 14 }}>
             <dt className="p-muted">Batch</dt><dd style={{ margin: 0, textAlign: 'right' }}>{batch?.name ?? '—'}</dd>
             {needsSubjects && <><dt className="p-muted">Subjects</dt><dd style={{ margin: 0, textAlign: 'right' }}>{subjects.length ? subjects.join(' + ') : '—'}</dd></>}
-            {needsSubjects && subjects.length > 0 && batch && <><dt className="p-muted">Fee</dt><dd style={{ margin: 0, textAlign: 'right' }}>{subjects.length > 1 ? 'Combo price' : 'Single subject'}</dd></>}
+            {isPathway && <><dt className="p-muted">Phase 1</dt><dd style={{ margin: 0, textAlign: 'right' }}>{phase1.length === batch!.max_subjects ? phase1.join(' + ') : 'Choose subjects'}</dd>
+              <dt className="p-muted">Phase 2</dt><dd style={{ margin: 0, textAlign: 'right' }}>{phase1.length === batch!.max_subjects ? phase2.join(' + ') : '—'}</dd></>}
+            {monthly != null && <><dt className="p-muted">{monthlyUnit ? 'Monthly fee' : 'Fee'}</dt><dd style={{ margin: 0, textAlign: 'right' }}>{money(monthly, cur)}{unit}</dd></>}
+            {programMonths != null && <><dt className="p-muted">Program duration</dt><dd style={{ margin: 0, textAlign: 'right' }}>{monthsLabel(programMonths)}{isPathway ? ' (2 phases)' : ''}</dd></>}
+            {durations.length > 1 && <><dt className="p-muted">Paying for</dt><dd style={{ margin: 0, textAlign: 'right' }}>{monthsLabel(months)}</dd></>}
             <dt className="p-muted">Student</dt><dd style={{ margin: 0, textAlign: 'right' }}>{student ? `${student.full_name} · ${student.grade}` : '—'}</dd>
             <dt className="p-muted">Parent</dt><dd style={{ margin: 0, textAlign: 'right' }}>{profile?.full_name ?? (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email}</dd>
           </dl>
           <div style={{ borderTop: '2px dashed #101828', paddingTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontWeight: 500 }}>Total</span>
-            <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{amount != null ? money(amount, cur) : '—'}{amount != null && <small style={{ fontSize: 14, fontWeight: 500 }}>{unit}</small>}</span>
+            <span style={{ fontWeight: 500 }}>Amount payable now</span>
+            <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{amount != null ? money(amount, cur) : '—'}</span>
           </div>
           {batch && !available ? (
             <p className="p-muted" style={{ marginTop: 18 }}>{batch.india_only ? 'Available only to students in India.' : 'Fee not announced for your region yet.'}</p>
           ) : (
             <>
-              {alreadyIn && <p className="notice-ok" style={{ marginTop: 18 }}>{student?.full_name} is already enrolled in this batch. Paying again adds another month. <Link to="/dashboard">Go to dashboard</Link></p>}
+              {alreadyIn && <p className="notice-ok" style={{ marginTop: 18 }}>{student?.full_name} is already enrolled in this batch. Paying again covers the next period. <Link to="/dashboard">Go to dashboard</Link></p>}
               <button type="button" className="p-btn" style={{ width: '100%', marginTop: 18 }} disabled={!batch || !student || busy || amount == null || !regionCur} onClick={() => void pay()}>
-                {busy ? 'Opening secure payment…' : amount == null ? (needsSubjects ? 'Choose subjects to continue' : 'Pay') : `Pay ${money(amount, cur)}${unitFor(batch!, cur) === 'month' ? ' for this month' : ''}`}
+                {busy ? 'Opening secure payment…' : amount == null ? (needsSubjects ? (isPathway ? 'Choose Phase 1 subjects' : 'Choose subjects to continue') : 'Pay') : `Pay ${money(amount, cur)}${monthlyUnit ? ` for ${monthsLabel(months)}` : ''}`}
               </button>
               <p className="p-muted" style={{ fontSize: 13, marginTop: 10, textAlign: 'center' }}>Prefer a bank transfer? <Link to={bankHref}>Ask us for the details</Link></p>
             </>

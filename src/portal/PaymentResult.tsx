@@ -5,6 +5,7 @@ import { day, money, type Batch, type Enrolment, type Payment, type Student } fr
 import { useAuth } from '../auth/AuthProvider';
 import { Obj } from '../site/ui';
 import './portal.css';
+import './nb-portal.css';
 
 type Full = { pay: Payment; enrol: Enrolment; batch: Batch; student: Student };
 
@@ -103,6 +104,8 @@ function Receipt({ full }: { full: Full }) {
   const rows: [string, string][] = [
     ['Student', `${student.full_name} · ${student.grade}`],
     ...(enrol.subjects?.length ? [['Subjects', enrol.subjects.join(' + ')] as [string, string]] : []),
+    ...(enrol.pathway ? [['Phase 1', enrol.phase1.join(' + ')] as [string, string], ['Phase 2', enrol.phase2.join(' + ')] as [string, string]] : []),
+    ...(enrol.months > 1 ? [['Paid for', `${enrol.months} months`] as [string, string]] : []),
     ['Receipt no.', pay.receipt_no ?? 'Issued once confirmed'],
     ['Date', day(pay.paid_at ?? pay.created_at)],
     ['Payment method', pay.method ? pay.method.toUpperCase() : '—'],

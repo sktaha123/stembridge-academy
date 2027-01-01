@@ -5,12 +5,13 @@ import { Art, FlowSteps, KeyGrid, PageHero, Rows, SecHead } from '../ui';
 const FOR_STUDENTS = ['Academic difficulties', 'Unsure of strengths or goals', 'Subject selection', 'Exploring academic pathways', 'Considering competitive exams', 'Going beyond the curriculum'];
 const FOR_PARENTS = ["Concerned about your child's progress", "Understanding your child's learning needs", 'Exploring homeschooling or other approaches', 'Unsure which program suits your child', 'Subject choices and academic planning', 'Supporting conceptual development'];
 const TOPICS: [string, string][] = [
-  ['Academic progress', "Understanding where the student stands and how they are progressing."],
-  ['Learning difficulties and gaps', 'Identifying what is getting in the way and where extra support may help.'],
-  ['Subjects and pathways', "Choosing subjects and academic pathways that fit the student's interests, level and aims."],
+  ['Academic progress', 'Understanding where the student stands and how they are progressing.'],
+  ['Learning difficulties and gaps', 'Identifying difficulties and knowledge gaps, and where extra support may help.'],
+  ['Subject selection', "Choosing subjects that fit the student's interests, level and aims."],
+  ['Academic pathways', 'Exploring the routes that lead towards a student’s goals.'],
   ['Competitive exam planning', 'Exam options, preparation requirements, readiness and timelines.'],
-  ['Homeschooling and alternatives', 'Exploring homeschooling and other learning arrangements.'],
-  ['Informed decisions', 'Talking through academic choices so the family can decide with clarity.'],
+  ['Homeschooling and alternatives', 'Exploring homeschooling and other learning pathways.'],
+  ['Guidance for parents', 'Support for parents making academic decisions for their child.'],
 ];
 const STEPS: [string, string][] = [
   ['Enquire', 'Tell us if you are a student, parent or both.'],

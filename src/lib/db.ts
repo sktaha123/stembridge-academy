@@ -21,10 +21,14 @@ export type Batch = {
   note_usd: string | null;
   india_only: boolean;
   enquiry_only: boolean;
+  durations: number[];
+  program_months: number | null;
+  pathway: boolean;
+  pathway_months: number | null;
   registration_open: boolean;
   sort: number;
 };
-export type Enrolment = { id: string; parent_id: string; student_id: string; batch_id: string; status: 'pending' | 'paid' | 'cancelled' | 'refunded'; amount_inr: number; currency: Cur; subjects: string[]; created_at: string; paid_at: string | null };
+export type Enrolment = { id: string; parent_id: string; student_id: string; batch_id: string; status: 'pending' | 'paid' | 'cancelled' | 'refunded'; amount_inr: number; currency: Cur; subjects: string[]; months: number; pathway: boolean; phase1: string[]; phase2: string[]; created_at: string; paid_at: string | null };
 export type Payment = {
   id: string;
   enrolment_id: string;

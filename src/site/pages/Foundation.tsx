@@ -59,7 +59,7 @@ export default function Foundation() {
         <div>
           <p className="eyebrow">Fees</p>
           <h2 className="h2">One subject or both</h2>
-          <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Enrol in Mathematics, Science, or both together at the combo price. Each subject includes 11 live classes a month. Fees are paid monthly.</p>
+          <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Enrol in Mathematics, Science, or both together at the combo price. Each subject includes 11 live classes a month. Pay for 1, 3 or 5 months at a time; the monthly fee stays the same.</p>
         </div>
         <PriceCard slug="foundation" title="Monthly fees" action={['Choose subjects and register', '/checkout?program=foundation']} />
       </section>
