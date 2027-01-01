@@ -34,5 +34,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/whatsapp",
+      "destination": "https://wa.me/918169872466?text=Hello%20STEMbridge%2C%20I%20have%20a%20question.",
+      "permanent": false
+    }
   ]
 }

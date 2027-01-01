@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ObjectDefs } from './Obj';
 import { ThreadsIcon } from './ThreadsIcon';
+import { WHATSAPP_LINK, WhatsAppIcon } from './WhatsAppIcon';
 import { MessageButton } from './MessageButton';
 import { useAuth } from '../auth/AuthProvider';
 import { PROGRAMS } from './content';
@@ -135,6 +136,7 @@ function Footer() {
       <div>
         <h4>Contact</h4>
         <Link to="/contact">Send a message</Link>
+        <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><WhatsAppIcon size={14} />WhatsApp</a>
         <a href={THREADS} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><ThreadsIcon size={14} />@bridgingstemwith_maria</a>
         <Link to="/policies#privacy">Privacy</Link>
         <Link to="/policies#terms">Terms</Link>

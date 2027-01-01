@@ -4,6 +4,7 @@ import { PROGRAM_OPTIONS } from '../content';
 import { Crumb, Obj } from '../ui';
 import { THREADS } from '../SiteLayout';
 import { ThreadsIcon } from '../ThreadsIcon';
+import { WHATSAPP_LINK, WhatsAppIcon } from '../WhatsAppIcon';
 
 const SLUG_TO_OPTION: Record<string, string> = {
   foundation: PROGRAM_OPTIONS[0],
@@ -26,10 +27,11 @@ export default function Contact() {
           <p className="lead" style={{ marginTop: 16 }}>Maria replies to every enquiry personally.</p>
           <div style={{ marginTop: 24 }}>
             {[
+              ['wa', 'WhatsApp', 'Chat with the academy', WHATSAPP_LINK],
               ['sp', 'Threads', '@bridgingstemwith_maria', THREADS],
             ].map(([c, t, v, href]) => (
               <a key={t} href={href} target="_blank" rel="noreferrer" style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '14px 0', borderTop: '1px solid #D9DAD7', textDecoration: 'none' }}>
-                <span style={{ width: 36, height: 36, flex: '0 0 auto', borderRadius: 10, background: '#000', color: '#fff', display: 'grid', placeItems: 'center' }} aria-hidden="true">{c === 'sp' && <ThreadsIcon size={20} />}</span>
+                <span style={{ width: 36, height: 36, flex: '0 0 auto', borderRadius: 10, background: c === 'wa' ? '#25D366' : '#000', color: '#fff', display: 'grid', placeItems: 'center' }} aria-hidden="true">{c === 'wa' ? <WhatsAppIcon size={20} /> : <ThreadsIcon size={20} />}</span>
                 <span style={{ flex: 1 }}><strong style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>{t}</strong><span className="small">{v}</span></span>
                 <span aria-hidden="true">→</span>
               </a>
