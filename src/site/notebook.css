@@ -245,3 +245,12 @@
   .site .qm-spark { animation: qm-pop 3.4s infinite; }
   .site .qm-mark { animation: qm-sway 4.5s ease-in-out infinite; }
 }
+
+/* Step lines stop at the last checkpoint */
+@media (max-width: 760px) {
+  .site .flow-rail { display: none; }
+  .site .flow li:not(:last-child)::before { content: ''; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: var(--line); }
+  .site .flow-dark li:not(:last-child)::before { background: rgba(255,255,255,.18); }
+  .site .flow li:has(+ li.on)::before { background: var(--pink); }
+  .site .flow-dark li:has(+ li.on)::before { background: var(--yellow); }
+}
