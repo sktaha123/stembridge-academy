@@ -389,7 +389,7 @@ function NewMessage({ onSubmit }: { onSubmit: (e: FormEvent<HTMLFormElement>) =>
 }
 
 export function Profile() {
-  const { profile, refreshProfile } = useAuth();
+  const { profile, session, refreshProfile } = useAuth();
   const f = useSelected();
   const [msg, setMsg] = useState('');
   const [smsg, setSmsg] = useState('');
@@ -397,8 +397,8 @@ export function Profile() {
   async function addStudent(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const { error } = await supabase.from('students').insert({ parent_id: profile!.id, full_name: String(fd.get('sname')).trim(), grade: String(fd.get('sgrade')).trim() });
-    if (error) return setSmsg('Could not save. Please try again or message the academy.');
+    const { error } = await supabase.from('students').insert({ parent_id: session!.user.id, full_name: String(fd.get('sname')).trim(), grade: String(fd.get('sgrade')).trim() });
+    if (error) return setSmsg(`Could not save: ${error.message}`);
     setSmsg('');
     await f.reload();
   }

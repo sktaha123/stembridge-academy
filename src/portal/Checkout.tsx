@@ -28,7 +28,7 @@ function loadRazorpay(): Promise<boolean> {
 export default function Checkout() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { profile, session } = useAuth();
   const { students, batches, enrolments, loading, reload } = useFamily();
   const program = params.get('program');
   const [batchId, setBatchId] = useState(params.get('batch') ?? '');
@@ -57,9 +57,9 @@ export default function Checkout() {
   async function addStudent(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const row = { full_name: String(fd.get('full_name')).trim(), grade: String(fd.get('grade')).trim(), school_board: String(fd.get('school_board') ?? '').trim() || null, parent_id: profile!.id };
+    const row = { full_name: String(fd.get('full_name')).trim(), grade: String(fd.get('grade')).trim(), school_board: String(fd.get('school_board') ?? '').trim() || null, parent_id: session!.user.id };
     const { data, error: err } = await supabase.from('students').insert(row).select('*').single();
-    if (err) return setError('Could not add the student. Please check the details.');
+    if (err) return setError(err.code === '23505' ? 'This account already has a student. Refresh the page.' : `Could not save the student: ${err.message}`);
     await reload();
     setStudentId((data as Student).id);
     setAdding(false);
@@ -156,7 +156,7 @@ export default function Checkout() {
           <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 16px', margin: '18px 0', fontSize: 14 }}>
             <dt className="p-muted">Batch</dt><dd style={{ margin: 0, textAlign: 'right' }}>{batch?.name ?? '—'}</dd>
             <dt className="p-muted">Student</dt><dd style={{ margin: 0, textAlign: 'right' }}>{student ? `${student.full_name} · ${student.grade}` : '—'}</dd>
-            <dt className="p-muted">Parent</dt><dd style={{ margin: 0, textAlign: 'right' }}>{profile?.full_name}</dd>
+            <dt className="p-muted">Parent</dt><dd style={{ margin: 0, textAlign: 'right' }}>{profile?.full_name ?? (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email}</dd>
           </dl>
           <div style={{ borderTop: '2px dashed #101828', paddingTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span style={{ fontWeight: 500 }}>Total</span>
