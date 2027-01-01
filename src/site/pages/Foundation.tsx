@@ -9,8 +9,8 @@ const SYL: Record<string, { tag: string; months: Month[] }> = {"4": {"tag": "Cur
 
 
 const DELIVERY: [string, string][] = [
-  ['Classes', '3 live classes a week per subject, 60 minutes'],
-  ['Total', 'About 60 classes per subject over 5 months'],
+  ['Classes', '11 live classes a month per subject, 60 minutes'],
+  ['Total', '55 classes per subject over 5 months'],
   ['Teaching', 'Concept explanation, guided practice, independent problem-solving, doubt clearing'],
   ['Assessment', 'Diagnostic test, weekly practice, monthly test, final assessment with feedback'],
   ['Parent updates', 'Regular reports on learning, progress and where support is needed'],
@@ -35,7 +35,7 @@ export default function Foundation() {
           { name: 'protractor', style: { left: '44%', top: '28%', width: '22%' } },
           { name: 'flask', style: { right: '12%', bottom: '10%', width: '18%' }, r: 8 },
         ]} />}
-        stats={[['Grades 4–7', 'Own syllabus per grade'], ['2', 'Subjects: Science, Maths'], ['5', 'Months'], ['3 × 60′', 'Live classes a week, per subject'], ['~60', 'Classes per subject']]}
+        stats={[['Grades 4–7', 'Own syllabus per grade'], ['2', 'Subjects: Science, Maths'], ['5', 'Months'], ['11 × 60′', 'Live classes a month, per subject'], ['55', 'Classes per subject']]}
       />
 
       <section className="wrap sec">

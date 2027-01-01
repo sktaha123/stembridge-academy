@@ -30,7 +30,7 @@ export default function Advanced() {
           { name: 'pi', style: { left: '10%', bottom: '10%', width: '16%' }, r: -8 },
           { name: 'protractor', style: { right: '8%', bottom: '12%', width: '22%' } },
         ]} />}
-        stats={[['Std 8–12', 'One syllabus, depth per standard'], ['4', 'Subjects'], ['20', 'Monthly themes'], ['3 × 60′', 'Classes a week, per subject'], ['5', 'Months']]}
+        stats={[['Std 8–12', 'One syllabus, depth per standard'], ['4', 'Subjects'], ['20', 'Monthly themes'], ['11 × 60′', 'Classes a month, per subject'], ['5', 'Months']]}
       />
 
       <section className="wrap sec">

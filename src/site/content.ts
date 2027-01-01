@@ -16,7 +16,7 @@ export const PROGRAMS: ProgramSummary[] = [
     name: 'Foundation Program',
     audience: 'Grades 4–7',
     short: 'Science and Maths with strong concepts and confident problem-solving.',
-    meta: '5 months · 3 classes a week · 60 min',
+    meta: '5 months · 11 classes a month · 60 min',
     tag: 'Grades 4–7 · Winter 2027',
     bg: 'linear-gradient(150deg,#FFE9D1,#FFCFA8)',
   },
@@ -25,7 +25,7 @@ export const PROGRAMS: ProgramSummary[] = [
     name: 'Advanced Program',
     audience: 'Standards 8–12',
     short: 'Biology, Chemistry, Physics and Maths, matched to each standard.',
-    meta: '5 months · 4 subjects · 3 classes a week',
+    meta: '5 months · 4 subjects · 11 classes a month',
     tag: 'Std 8–12 · Winter 2027',
     bg: 'linear-gradient(150deg,#E6E1FB,#C8BDF3)',
   },
@@ -127,7 +127,7 @@ export const ADV_BY_STANDARD = [
 
 export const ADV_DELIVERY: [string, string][] = [
   ['Subjects', 'Biology, Chemistry, Physics and Maths'],
-  ['Classes', '3 live classes per week for each subject, 60 minutes per class'],
+  ['Classes', '11 live classes per month for each subject, 60 minutes per class'],
   ['Duration', '5 months'],
   ['Learning support', "Worksheets and practice questions tailored to each student's standard"],
   ['Assessment', 'Monthly topic-based assessments with diagram-based, numerical, data-interpretation and real-life application questions'],
