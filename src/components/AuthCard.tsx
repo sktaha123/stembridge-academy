@@ -15,7 +15,7 @@ export default function AuthCard({
   return (
     <main className="auth">
       <Link to="/" className="auth__brand">
-        STEMBridge Academy
+        STEMbridge
       </Link>
       <section className="auth__card">
         <h1 className="auth__title">{title}</h1>
