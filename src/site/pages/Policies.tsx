@@ -11,15 +11,12 @@ export default function Policies() {
     <>
       <section className="wrap">
         <Crumb items={[['Home', '/'], ['Policies']]} />
-        <div style={{ paddingTop: 40, maxWidth: 760 }}>
-          <p className="eyebrow">Policies & important information</p>
-          <h1 className="h1" style={{ fontSize: 'clamp(40px,5vw,72px)' }}>Policies</h1>
-        </div>
+        <h1 className="h1" style={{ paddingTop: 'clamp(20px,3vw,36px)' }}>Policies</h1>
       </section>
-      <section className="wrap sec" style={{ paddingTop: 48, paddingBottom: 80, display: 'grid', gap: 16, maxWidth: 900, marginLeft: 'auto', marginRight: 'auto' }}>
+      <section className="wrap" style={{ paddingTop: 24, display: 'grid', maxWidth: 900, marginLeft: 0 }}>
         {SECTIONS.map((s) => (
-          <article key={s.id} id={s.id} className="card" style={{ scrollMarginTop: 24 }}>
-            <h2 className="h3" style={{ fontSize: 24 }}>{s.title}</h2>
+          <article key={s.id} id={s.id} style={{ scrollMarginTop: 24, borderTop: '1px solid #D9DAD7', padding: '18px 0' }}>
+            <h2 className="h3" style={{ fontSize: 18, marginBottom: 6 }}>{s.title}</h2>
             <p className="body" style={{ fontSize: 15 }}>{s.text}</p>
           </article>
         ))}

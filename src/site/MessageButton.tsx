@@ -35,9 +35,9 @@ export function MessageButton() {
           />
         </div>
       )}
-      <button type="button" className="btn btn-dark msg-fab" onClick={() => setOpen(!open)} aria-expanded={open} style={{ boxShadow: '0 16px 40px -12px rgba(0,0,0,.45)' }}>
+      <button type="button" className="btn btn-dark msg-fab" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close messages' : 'Message us'}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v6a1.5 1.5 0 0 1-1.5 1.5H6l-3 3v-3h0.5A1.5 1.5 0 0 1 2 9.5z" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
-        {open ? 'Close' : 'Message us'}
+        <span className="lbl">{open ? 'Close' : 'Message us'}</span>
       </button>
     </>
   );

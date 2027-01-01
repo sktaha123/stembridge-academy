@@ -87,8 +87,8 @@ function Footer() {
   return (
     <footer className="s-footer">
       <div>
-        <p className="brand" style={{ margin: '0 0 10px' }}>STEMbridge</p>
-        <p style={{ margin: 0, lineHeight: 1.6 }}>Understand deeply.<br />Perform naturally.</p>
+        <p className="brand" style={{ margin: '0 0 6px' }}>STEMbridge</p>
+        <p style={{ margin: 0, lineHeight: 1.6 }}>Understand deeply. Perform naturally.</p>
       </div>
       <div>
         <h4>Programs</h4>
@@ -106,7 +106,6 @@ function Footer() {
         <h4>Contact</h4>
         <a href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp +91 81698 72466</a>
         <a href={THREADS} target="_blank" rel="noreferrer">Threads @bridgingstemwith_maria</a>
-        <Link to="/contact">Enquiry form</Link>
         <Link to="/policies#privacy">Privacy</Link>
         <Link to="/policies#terms">Terms</Link>
         <Link to="/policies#enrollment-payment">Enrollment &amp; payment</Link>

@@ -37,24 +37,16 @@ export default function Faq() {
     <>
       <section className="wrap">
         <Crumb items={[['Home', '/'], ['FAQ']]} />
-        <div style={{ paddingTop: 40, maxWidth: 760 }}>
-          <p className="eyebrow">Frequently asked questions</p>
-          <h1 className="h1">Questions from parents and students</h1>
-          <p className="lead" style={{ marginTop: 24 }}>Can't find your answer? <Link to="/contact">Send us a message</Link> or WhatsApp +91 81698 72466.</p>
+        <div className="sec-head" style={{ paddingTop: 'clamp(20px,3vw,36px)' }}>
+          <h1 className="h1">FAQ</h1>
+          <p className="body">More questions? <Link to="/contact">Message us</Link> or WhatsApp +91 81698 72466.</p>
         </div>
       </section>
-      <section className="wrap sec faq" style={{ paddingTop: 56, display: 'grid', gap: 44 }}>
+      <section className="wrap faq" style={{ display: 'grid', gap: 'clamp(28px,4vw,44px)', paddingTop: 12 }}>
         {FAQ.map((g) => (
-          <div key={g.group} style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
-            <h2 className="h3" style={{ flex: '0 1 240px', fontSize: 24 }}>{g.group}</h2>
-            <div style={{ flex: '1 1 480px' }}>
-              {g.items.map(([q, a]) => (
-                <details key={q}>
-                  <summary>{q}</summary>
-                  <p>{a}</p>
-                </details>
-              ))}
-            </div>
+          <div key={g.group} className="faqg">
+            <h2 className="h3" style={{ fontSize: 18, paddingTop: 14 }}>{g.group}</h2>
+            <div>{g.items.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
           </div>
         ))}
       </section>
