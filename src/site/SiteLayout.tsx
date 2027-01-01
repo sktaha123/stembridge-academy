@@ -58,6 +58,14 @@ function Dropdown({ label, active, children }: { label: string; active: boolean;
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
     const onDoc = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', onDoc);
@@ -106,16 +114,25 @@ function Header() {
           </button>
         </div>
       </header>
-      <nav className={`s-mobile${open ? ' open' : ''}`} aria-label="Mobile">
-        <NavLink end to="/programs">Programs</NavLink>
-        {PROGRAMS.map((p) => <NavLink end key={p.slug} className="sub" to={`/programs/${p.slug}`}>{p.name}</NavLink>)}
-        <NavLink end to="/how-we-teach">How We Teach</NavLink>
-        <NavLink end to="/about">About Maria</NavLink>
-        <NavLink end to="/faq">FAQ</NavLink>
-        <NavLink end to="/free-demo">Free demo class</NavLink>
-        <NavLink end to="/contact">Contact</NavLink>
-        <NavLink end to={account}>{session ? 'My account' : 'Log in'}</NavLink>
-      </nav>
+      <div className={`s-drawer-bg${open ? ' open' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
+      <aside className={`s-drawer${open ? ' open' : ''}`} aria-label="Menu" aria-hidden={!open} inert={!open ? true : undefined}>
+        <div className="s-drawer-top">
+          <Link to="/" aria-label="STEMbridge home"><Logo size={20} /></Link>
+          <button type="button" className="s-drawer-x" aria-label="Close menu" onClick={() => setOpen(false)}>
+            <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="#101828" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        <nav className="s-drawer-nav" aria-label="Mobile">
+          <NavLink end to="/programs">Programs</NavLink>
+          {PROGRAMS.map((p) => <NavLink end key={p.slug} className="sub" to={`/programs/${p.slug}`}>{p.name}</NavLink>)}
+          <NavLink end to="/how-we-teach">How We Teach</NavLink>
+          <NavLink end to="/about">About Maria</NavLink>
+          <NavLink end to="/faq">FAQ</NavLink>
+          <NavLink end to="/free-demo">Free demo class</NavLink>
+          <NavLink end to="/contact">Contact</NavLink>
+          <NavLink end to={account}>{session ? 'My account' : 'Log in'}</NavLink>
+        </nav>
+      </aside>
     </>
   );
 }
