@@ -1,5 +1,6 @@
 // Foundation Program (Grades 4–7). Syllabus from the Foundation brochure.
 import { useState } from 'react';
+import { hasImage, imageUrl } from '../images';
 import { CLASS_STEPS } from '../content';
 import { PriceCard } from '../Pricing';
 import { Art, Cta, FlowSteps, Journey, KeyGrid, Obj, PageHero, SecHead } from '../ui';
@@ -42,13 +43,19 @@ export default function Foundation() {
       <section className="wrap sec">
         <div className="grid" style={{ ['--min' as string]: '320px' }}>
           {[
-            { t: 'Science', d: 'Biology, Chemistry and Physics together, with observation, experiments and data.', bg: 'linear-gradient(150deg,#E4E9EC,#B9CFC3)', o: [['flask', '10%'], ['molecule', '40%'], ['atom', '70%']] },
-            { t: 'Mathematics', d: 'Number sense to algebra, geometry, data handling and multi-step problems.', bg: 'linear-gradient(150deg,#E2E8F6,#DCE2EC)', o: [['pi', '12%'], ['protractor', '40%'], ['pencil', '70%']] },
+            { t: 'Science', d: 'Biology, Chemistry and Physics together, with observation, experiments and data.', bg: 'linear-gradient(150deg,#E4E9EC,#B9CFC3)', o: [['flask', '10%'], ['molecule', '40%'], ['atom', '70%']], img: ['subject-biology', 'subject-chemistry', 'subject-physics'] },
+            { t: 'Mathematics', d: 'Number sense to algebra, geometry, data handling and multi-step problems.', bg: 'linear-gradient(150deg,#E2E8F6,#DCE2EC)', o: [['pi', '12%'], ['protractor', '40%'], ['pencil', '70%']], img: ['subject-maths'] },
           ].map((s) => (
             <div key={s.t} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,38%) 1fr', gap: 18, alignItems: 'center' }}>
-              <div className="tile" aria-hidden="true" style={{ height: 130, background: s.bg }}>
-                {s.o.map(([n, l], i) => <Obj key={n} name={n as 'flask'} style={{ left: l, top: i % 2 ? '34%' : '18%', width: '26%' }} delay={i * 0.4} />)}
-              </div>
+              {s.img.every(hasImage) ? (
+                <div className="subj-photo" aria-hidden="true">
+                  {s.img.map((im) => <img key={im} src={imageUrl(im)} alt="" loading="lazy" decoding="async" />)}
+                </div>
+              ) : (
+                <div className="tile" aria-hidden="true" style={{ height: 130, background: s.bg }}>
+                  {s.o.map(([n, l], i) => <Obj key={n} name={n as 'flask'} style={{ left: l, top: i % 2 ? '34%' : '18%', width: '26%' }} delay={i * 0.4} />)}
+                </div>
+              )}
               <div><h2 className="h3" style={{ fontSize: 20 }}>{s.t}</h2><p className="body">{s.d}</p></div>
             </div>
           ))}

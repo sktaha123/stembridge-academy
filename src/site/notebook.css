@@ -259,3 +259,6 @@
 .site .subj-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 2px solid var(--ink); }
 .site .subj-card > div { padding: 14px 16px 16px; }
 .site .subj-card .small { margin: 4px 0 0; }
+.site .subj-photo { display: flex; height: 150px; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; background: #fff; }
+.site .subj-photo img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; }
+.site .subj-photo img + img { border-left: 2px solid var(--ink); }
