@@ -51,7 +51,7 @@ export function PaymentSuccess() {
   const paid = full.pay.status === 'paid';
 
   return (
-    <section className="wrap" style={{ paddingTop: 36, paddingBottom: 80 }}>
+    <section className="wrap nb-co" style={{ paddingTop: 36, paddingBottom: 80 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <div style={{ flex: '1.3 1 460px' }}>
           <div aria-hidden="true" style={{ position: 'relative', height: 220, borderRadius: 30, background: 'linear-gradient(140deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)', overflow: 'hidden' }}>
@@ -133,7 +133,7 @@ export function PaymentFailed() {
   const [params] = useSearchParams();
   const batch = params.get('batch');
   return (
-    <section className="wrap" style={{ padding: '60px 40px 100px', maxWidth: 720 }}>
+    <section className="wrap nb-co" style={{ padding: '60px 40px 100px', maxWidth: 720 }}>
       <p className="eyebrow" style={{ color: '#8A1C12' }}>Payment not completed</p>
       <h1 className="h2">The payment didn't go through.</h1>
       <p className="body" style={{ fontSize: 15, marginTop: 14 }}>No money has been taken for this attempt. If your bank shows a deduction, it is usually reversed automatically within a few days; message us and we'll check.</p>
@@ -147,7 +147,7 @@ export function PaymentFailed() {
 
 function Wait({ text, link }: { text: string; link?: boolean }) {
   return (
-    <section className="wrap" style={{ padding: '80px 40px' }}>
+    <section className="wrap nb-co" style={{ padding: '80px 40px' }}>
       <p className="body" style={{ fontSize: 16 }}>{text}</p>
       {link && <Link className="p-btn" style={{ marginTop: 16 }} to="/dashboard">Go to my dashboard</Link>}
     </section>

@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { PROGRAM_NAMES, day, inr, type Student } from '../lib/db';
 import { useAuth } from '../auth/AuthProvider';
 import { useFamily } from './useFamily';
-import { Crumb, Obj } from '../site/ui';
+import { Crumb } from '../site/ui';
 import './portal.css';
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
@@ -102,12 +102,12 @@ export default function Checkout() {
   if (loading) return <section className="wrap" style={{ padding: '80px 40px' }}><p className="body">Loading…</p></section>;
 
   return (
-    <section className="wrap" style={{ paddingBottom: 80 }}>
+    <section className="wrap nb-co" style={{ paddingBottom: 80 }}>
       <Crumb items={[['Home', '/'], ['Programs', '/programs'], ...(program ? [[programName, `/programs/${program}`] as [string, string]] : []), ['Register']]} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, paddingTop: 32, alignItems: 'flex-start' }}>
         <div style={{ flex: '1.4 1 460px', display: 'grid', gap: 16 }}>
           <div>
-            <p className="eyebrow">Step 1 of 3 · Enrolment details</p>
+            <p className="eyebrow">Register in 3 easy steps</p>
             <h1 className="h2">Register for {programName}</h1>
           </div>
 
@@ -118,8 +118,8 @@ export default function Checkout() {
             ) : (
               <div style={{ display: 'grid', gap: 10 }}>
                 {options.map((b) => (
-                  <label key={b.id} className="p-chip" style={{ borderRadius: 18, padding: 16, alignItems: 'flex-start', background: b.id === batchId ? '#EEF2FE' : '#fff', borderColor: b.id === batchId ? '#2A56F5' : '#d9dad7' }}>
-                    <input type="radio" name="batch" checked={b.id === batchId} onChange={() => setBatchId(b.id)} style={{ marginTop: 4, accentColor: '#2A56F5' }} />
+                  <label key={b.id} className="p-chip" style={{ borderRadius: 18, padding: 16, alignItems: 'flex-start', background: b.id === batchId ? '#FFF6CC' : '#fff', borderColor: '#101828', boxShadow: b.id === batchId ? '3px 3px 0 #101828' : 'none' }}>
+                    <input type="radio" name="batch" checked={b.id === batchId} onChange={() => setBatchId(b.id)} style={{ marginTop: 4, accentColor: '#101828' }} />
                     <span style={{ flex: 1 }}>
                       <strong style={{ display: 'block', fontWeight: 600 }}>{b.name}</strong>
                       <span className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null].filter(Boolean).join(' · ')}</span>
@@ -150,15 +150,15 @@ export default function Checkout() {
           {error && <p className="notice-err" role="alert">{error}</p>}
         </div>
 
-        <aside className="p-card" style={{ flex: '1 1 320px', position: 'sticky', top: 20, overflow: 'hidden' }}>
-          <Obj name="books" style={{ right: -10, top: -8, width: 90 }} />
+        <aside className="p-card co-receipt" style={{ flex: '1 1 320px', position: 'sticky', top: 20 }}>
+          <span className="co-tape" aria-hidden />
           <h2>3. Review and pay</h2>
           <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 16px', margin: '18px 0', fontSize: 14 }}>
             <dt className="p-muted">Batch</dt><dd style={{ margin: 0, textAlign: 'right' }}>{batch?.name ?? '—'}</dd>
             <dt className="p-muted">Student</dt><dd style={{ margin: 0, textAlign: 'right' }}>{student ? `${student.full_name} · ${student.grade}` : '—'}</dd>
             <dt className="p-muted">Parent</dt><dd style={{ margin: 0, textAlign: 'right' }}>{profile?.full_name}</dd>
           </dl>
-          <div style={{ borderTop: '1px solid #ecedea', paddingTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <div style={{ borderTop: '2px dashed #101828', paddingTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span style={{ fontWeight: 500 }}>Total</span>
             <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{batch?.fee_inr != null ? inr(batch.fee_inr) : '—'}</span>
           </div>
