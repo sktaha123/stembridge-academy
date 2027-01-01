@@ -45,11 +45,11 @@ export default function Home() {
             { name: 'globe', style: { right: '4%', bottom: '10%', width: '14%' } },
             { name: 'pencil', style: { left: '30%', top: '8%', width: '10%' }, r: -24 },
           ]}>
-            <span style={{ position: 'absolute', left: 16, bottom: 16, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <span className="sm-hide" style={{ position: 'absolute', left: 16, bottom: 16, display: 'flex', gap: 6, flexWrap: 'wrap', zIndex: 2 }}>
               {['Live & interactive', 'Small batches', 'India + international'].map((t) => <span key={t} className="pill" style={{ background: 'rgba(255,255,255,.8)', border: 0, fontSize: 12 }}>{t}</span>)}
             </span>
           </Art>
-          <div className="tile" style={{ background: '#18191B', color: '#fff', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220 }}>
+          <div className="tile home-dark" style={{ background: '#18191B', color: '#fff', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220 }}>
             <Obj name="bulb" style={{ right: 18, top: 16, width: 64 }} />
             <div style={{ display: 'flex' }}>
               {['sp', 'so', 'sb', 'sc'].map((c, i) => <span key={c} className={c} aria-hidden="true" style={{ width: 38, height: 38, marginLeft: i ? -10 : 0, border: '3px solid #18191B' }} />)}

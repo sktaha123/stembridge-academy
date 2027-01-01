@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Obj, Ball } from './Obj';
 import type { ObjectName } from './objects';
 import { PROGRAMS } from './content';
+import { Marks, NoiseBg } from './Brand';
+import { hash, toneFromBg, type Tone } from './noise';
 
 export type Placed = { name: ObjectName; style: CSSProperties; r?: number; delay?: number };
 
@@ -24,10 +26,15 @@ export function Crumb({ items }: { items: [string, string?][] }) {
   );
 }
 
-export function Art({ bg, objects, children, className = 'art', style }: { bg: string; objects: Placed[]; children?: ReactNode; className?: string; style?: CSSProperties }) {
+export function Art({ bg, objects, children, className = 'art', style, caption, tone }: { bg: string; objects: Placed[]; children?: ReactNode; className?: string; style?: CSSProperties; caption?: string; tone?: Tone }) {
+  const t = tone ?? toneFromBg(bg);
+  const dark = t === 'dark' || t === 'ink';
   return (
     <div className={className} aria-hidden="true" style={{ background: bg, ...style }}>
+      <NoiseBg tone={t} seed={hash(bg + objects.map((o) => o.name).join())} />
+      <Marks color={dark ? 'rgba(255,255,255,.35)' : undefined} />
       {objects.map((o, i) => <Obj key={i} name={o.name} style={o.style} r={o.r} delay={o.delay ?? i * 0.4} />)}
+      {(caption ?? (className === 'art' ? 'FIG. 01' : undefined)) && <span className="fig" style={dark ? { color: 'rgba(255,255,255,.7)' } : undefined}>{caption ?? 'FIG. 01'}</span>}
       {children}
     </div>
   );
@@ -105,6 +112,7 @@ export function Cta({ title, text, primary, secondary }: { title: ReactNode; tex
   return (
     <section className="wrap">
       <div className="cta">
+        <NoiseBg tone="peach" seed={hash(String(title))} />
         <span className="deco">
           <Obj name="pencil" style={{ left: '8%', top: '18%', width: 76 }} r={-10} />
           <Obj name="cap" style={{ right: '8%', top: '14%', width: 96 }} r={8} delay={0.6} />
@@ -134,6 +142,8 @@ export function KeyTable({ rows }: { rows: [string, string][] }) {
   );
 }
 
+const TONE: Record<string, Tone> = { foundation: 'peach', advanced: 'lavender', personalized: 'dark', 'competitive-exams': 'sage', 'academic-counselling': 'rose' };
+
 const CARD_ART: Record<string, [ObjectName, string, string, number?][]> = {
   foundation: [['pencil', '12%', '22%', -20], ['books', '40%', '40%'], ['globe', '68%', '14%']],
   advanced: [['dna', '12%', '20%'], ['flask', '42%', '34%', 8], ['atom', '68%', '16%']],
@@ -149,8 +159,10 @@ export function ProgramCards({ only }: { only?: string[] }) {
       {list.map((p) => (
         <Link key={p.slug} to={`/programs/${p.slug}`} className="pcard lift">
           <div className="tile" style={{ background: p.bg }} aria-hidden="true">
+            <NoiseBg tone={TONE[p.slug]} seed={hash(p.slug)} />
             {CARD_ART[p.slug].map(([n, left, top, r], i) => <Obj key={i} name={n} style={{ left, top, width: 'clamp(64px,7vw,88px)' }} r={r} delay={i * 0.5} />)}
             <span className="tag" style={p.slug === 'personalized' ? { background: 'rgba(255,255,255,.14)', color: '#fff' } : undefined}>{p.tag}</span>
+            <span className="fig" style={p.slug === 'personalized' ? { color: 'rgba(255,255,255,.7)' } : undefined}>FIG. {String(PROGRAMS.indexOf(p) + 1).padStart(2, '0')}</span>
           </div>
           <div>
             <h3>{p.name}</h3>

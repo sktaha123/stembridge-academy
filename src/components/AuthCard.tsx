@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Logo } from '../site/Brand';
 
 export default function AuthCard({
   title,
@@ -14,8 +15,8 @@ export default function AuthCard({
 }) {
   return (
     <main className="auth">
-      <Link to="/" className="auth__brand">
-        STEMbridge
+      <Link to="/" className="auth__brand" aria-label="STEMbridge home">
+        <Logo size={24} />
       </Link>
       <section className="auth__card">
         <h1 className="auth__title">{title}</h1>

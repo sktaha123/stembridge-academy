@@ -198,3 +198,37 @@
 .keys dt { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
 .keys dd { margin: 0; font-size: 14px; line-height: 1.55; }
 .pcard.more { border: 1px dashed #bfc1bc; border-radius: clamp(16px, 2vw, 24px); padding: clamp(20px, 3vw, 32px); justify-content: center; }
+
+/* ---------- Brand texture layer ---------- */
+.site { position: relative; --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+/* graph paper fading out under the hero */
+.site::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1100px; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(rgba(17,18,20,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,18,20,.05) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.6) 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.6) 45%, transparent 100%); }
+/* film grain over everything */
+.site::after { content: ''; position: fixed; inset: -50%; pointer-events: none; z-index: 70; opacity: .07; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.site > header, .site > main, .site > nav, .site > footer, .site .portal { position: relative; z-index: 1; }
+
+/* scientific-notebook labels */
+.eyebrow, .crumb, .stats span, .row .n, .tbl thead th, .keys dt, .pcard .tag, .pcard .meta, .fig, .s-footer h4, .form legend, .small.mono { font-family: var(--mono); }
+.eyebrow { font-size: 11px; letter-spacing: .14em; }
+.crumb { font-size: 11px; letter-spacing: .04em; }
+.stats span { font-size: 11px; letter-spacing: .02em; }
+.row .n { font-size: 11px; }
+.tbl thead th, .keys dt { font-size: 10.5px; letter-spacing: .12em; }
+.pcard .meta { font-size: 11px; }
+.pcard .tag { font-size: 10.5px; letter-spacing: .04em; }
+.fig { position: absolute; right: 30px; bottom: 11px; font-size: 10px; letter-spacing: .14em; color: rgba(17,18,20,.55); z-index: 2; }
+.art > svg, .tile > svg, .cta > svg { z-index: 1; }
+.stats b { font-feature-settings: 'tnum'; }
+
+/* dark surfaces get the ink contour artwork */
+.band { background: var(--art-ink, none) center / cover, var(--dark); }
+.band > * { position: relative; }
+.home-dark { background: var(--art-ink, none) center / cover, var(--dark) !important; }
+
+/* logo */
+.s-logo { display: inline-flex; }
+@media (max-width: 560px) { .sm-hide { display: none !important; } }

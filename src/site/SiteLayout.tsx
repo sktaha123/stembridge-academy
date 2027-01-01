@@ -4,6 +4,8 @@ import { ObjectDefs } from './Obj';
 import { MessageButton } from './MessageButton';
 import { useAuth } from '../auth/AuthProvider';
 import { PROGRAMS } from './content';
+import { Logo } from './Brand';
+import { brandArt } from './noise';
 import './site.css';
 
 export const WHATSAPP = 'https://wa.me/918169872466';
@@ -40,7 +42,7 @@ function Header() {
   return (
     <>
       <header className="s-header">
-        <Link to="/" className="s-logo">STEMbridge</Link>
+        <Link to="/" className="s-logo" aria-label="STEMbridge home"><Logo size={22} /></Link>
         <nav className="s-nav" aria-label="Main">
           <div className="s-drop">
             <button type="button" aria-haspopup="true">Programs ⌄</button>
@@ -87,7 +89,7 @@ function Footer() {
   return (
     <footer className="s-footer">
       <div>
-        <p className="brand" style={{ margin: '0 0 6px' }}>STEMbridge</p>
+        <p className="brand" style={{ margin: '0 0 10px' }}><Logo size={20} /></p>
         <p style={{ margin: 0, lineHeight: 1.6 }}>Understand deeply. Perform naturally.</p>
       </div>
       <div>
@@ -115,8 +117,13 @@ function Footer() {
 }
 
 export default function SiteLayout() {
+  const [art, setArt] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setArt({ '--art-ink': `url(${brandArt('ink', 7, 1200, 700)})` }));
+    return () => cancelAnimationFrame(id);
+  }, []);
   return (
-    <div className="site">
+    <div className="site" style={art}>
       <ObjectDefs />
       <ScrollManager />
       <Header />

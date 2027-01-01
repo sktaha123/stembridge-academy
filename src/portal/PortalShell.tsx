@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { ObjectDefs, Obj } from '../site/Obj';
+import { Logo } from '../site/Brand';
 import '../site/site.css';
 import './portal.css';
 
@@ -14,7 +15,7 @@ export default function PortalShell({ nav, help, extra, outletContext }: { nav: 
       <ObjectDefs />
       <div className="portal">
         <aside className="p-side">
-          <Link to="/" className="brand">STEMbridge</Link>
+          <Link to="/" className="brand" aria-label="STEMbridge home"><Logo size={20} /></Link>
           <nav aria-label="Portal">
             {nav.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end}>
