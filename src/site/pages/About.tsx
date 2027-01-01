@@ -1,4 +1,4 @@
-import { Art, Cta, FlowSteps, Monogram, PageHero, SecHead } from '../ui';
+import { Art, Cta, FlowSteps, PageHero, SecHead } from '../ui';
 
 const APPROACH: [string, string][] = [
   ['Understanding before memorising', 'Know why a concept works before applying it.'],
@@ -42,8 +42,7 @@ export default function About() {
       <section id="founder" className="wrap sec" style={{ scrollMarginTop: 80 }}>
         <div className="story">
           <div className="story-side">
-            <Monogram initials="MS" height="clamp(260px,28vw,360px)" />
-            <p className="eyebrow" style={{ marginTop: 20 }}>A little about me</p>
+            <p className="eyebrow">A little about me</p>
             <h2 className="h2" style={{ fontSize: 'clamp(32px,3.6vw,48px)' }}>Hi, I'm Maria!</h2>
             <div className="stats" style={{ marginTop: 16 }}>
               <div><b>9+</b><span>Years teaching</span></div>

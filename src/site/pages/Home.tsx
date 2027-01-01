@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Art, Cta, FlowSteps, Marquee, Monogram, Obj, ProgramCards, SecHead } from '../ui';
+import { Art, Cta, FlowSteps, Marquee, Obj, ProgramCards, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
 
 const FLOW: [string, string][] = [
@@ -101,14 +101,7 @@ export default function Home() {
       </section>
 
       <section id="about" className="wrap sec">
-        <div className="split" style={{ alignItems: 'center' }}>
-          <div style={{ position: 'relative' }}>
-            <Monogram initials="MS" height="clamp(280px,32vw,400px)" />
-            <div style={{ position: 'absolute', left: 14, bottom: 14, background: 'rgba(255,255,255,.94)', borderRadius: 18, padding: '12px 16px' }}>
-              <p style={{ margin: 0, fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em' }}>9+ years</p>
-              <p className="small" style={{ fontSize: 12 }}>teaching Maths and Science</p>
-            </div>
-          </div>
+        <div className="split" style={{ alignItems: 'end' }}>
           <div>
             <p className="eyebrow">A little about me</p>
             <h2 className="h2" style={{ fontSize: 'clamp(34px,4.4vw,58px)' }}>Hi, I'm Maria!</h2>
@@ -116,6 +109,12 @@ export default function Home() {
               <span className="pill">Founder, STEMbridge Academy</span>
               <span className="pill">Postgraduate in Biochemistry</span>
               <span className="pill">Maths &amp; Science, Grade 4 → University</span>
+            </div>
+          </div>
+          <div>
+            <div className="stats" style={{ margin: '0 0 18px' }}>
+              <div><b>9+</b><span>Years teaching</span></div>
+              <div><b>PG</b><span>Biochemistry</span></div>
             </div>
             <p className="lead">“Are we really teaching children to understand, or are we just teaching them to keep up?” That question led me to start STEMbridge.</p>
             <Link className="btn btn-light" style={{ marginTop: 20 }} to="/about#founder">Read my story</Link>
