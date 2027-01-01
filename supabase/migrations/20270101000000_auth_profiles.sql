@@ -27,7 +27,7 @@ create table public.user_roles (
 
 -- Keep updated_at current
 create or replace function public.set_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   new.updated_at = now();
   return new;
@@ -63,7 +63,7 @@ create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.user_roles
-    where user_id = auth.uid() and role = 'admin'
+    where user_id = (select auth.uid()) and role = 'admin'
   );
 $$;
 
@@ -73,21 +73,16 @@ alter table public.user_roles enable row level security;
 
 create policy "Users read own profile, admins read all"
   on public.profiles for select to authenticated
-  using (id = auth.uid() or public.is_admin());
+  using (id = (select auth.uid()) or (select public.is_admin()));
 
-create policy "Users update own profile"
+create policy "Users update own profile, admins update any"
   on public.profiles for update to authenticated
-  using (id = auth.uid())
-  with check (id = auth.uid());
-
-create policy "Admins update any profile"
-  on public.profiles for update to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using (id = (select auth.uid()) or (select public.is_admin()))
+  with check (id = (select auth.uid()) or (select public.is_admin()));
 
 create policy "Users see own roles, admins see all"
   on public.user_roles for select to authenticated
-  using (user_id = auth.uid() or public.is_admin());
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
 
 -- No insert/update/delete policies on user_roles: only the service role
 -- (SQL editor or a secure server function) can grant admin.
@@ -98,3 +93,5 @@ revoke update on public.profiles from authenticated, anon;
 grant update (full_name, phone, location) on public.profiles to authenticated;
 revoke all on public.user_roles from anon;
 revoke insert, update, delete on public.user_roles from authenticated;
+revoke all on public.profiles from anon;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
