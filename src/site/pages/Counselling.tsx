@@ -17,7 +17,7 @@ const STEPS: [string, string][] = [
   ['Enquire', 'Tell us if you are a student, parent or both.'],
   ['Share your concerns', 'Briefly describe what you would like to discuss.'],
   ['Schedule', 'Choose from the appointment times offered.'],
-  ['Meet online', 'A private one-on-one session with Maria.'],
+  ['Meet online', 'A private one-on-one session with us.'],
   ['Next steps', 'Possible options based on your requirements.'],
 ];
 const DETAILS: [string, string][] = [
@@ -80,7 +80,7 @@ export default function Counselling() {
         </div>
         <div className="panel">
           <h2 className="h2" style={{ fontSize: 'clamp(22px,2.4vw,28px)', marginBottom: 8 }}>Book a session</h2>
-          <p className="small" style={{ margin: '0 0 18px' }}>Send your request and we will reply with available times. Sessions are private, online and one-to-one with Maria.</p>
+          <p className="small" style={{ margin: '0 0 18px' }}>Send your request and we will reply with available times. Sessions are private, online and one-to-one with us.</p>
           <EnquiryForm
             kind="counselling"
             program="Academic Counselling"

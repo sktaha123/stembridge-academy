@@ -24,7 +24,7 @@ export default function Contact() {
       <div className="split" style={{ paddingTop: 'clamp(20px,3vw,36px)' }}>
         <div>
           <h1 className="h1">Let's find the right start.</h1>
-          <p className="lead" style={{ marginTop: 16 }}>Maria replies to every enquiry personally.</p>
+          <p className="lead" style={{ marginTop: 16 }}>We reply to every enquiry personally.</p>
           <div style={{ marginTop: 24 }}>
             {[
               ['wa', 'WhatsApp', 'Chat with the academy', WHATSAPP_LINK],

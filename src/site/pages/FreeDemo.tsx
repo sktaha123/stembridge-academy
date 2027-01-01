@@ -14,7 +14,7 @@ export default function FreeDemo() {
       <div className="split" style={{ paddingTop: 'clamp(20px,3vw,36px)' }}>
         <div>
           <p className="eyebrow">Free demo class</p>
-          <h1 className="h1">Try a class with Maria, free.</h1>
+          <h1 className="h1">Try a class with us, free.</h1>
           <p className="lead" style={{ marginTop: 16 }}>Tell us about the student and the subject. We'll get in touch to fix a time that suits you.</p>
           <ol className="body" style={{ marginTop: 24, paddingLeft: 20, display: 'grid', gap: 8 }}>
             <li>Fill in the form.</li>

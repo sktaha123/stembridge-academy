@@ -16,7 +16,7 @@ export function MessageButton() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 14 }}>
             <div>
               <p style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>Message us</p>
-              <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6B6E74' }}>Maria reads every message and replies by email.</p>
+              <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6B6E74' }}>We read every message and reply by email.</p>
             </div>
             <button type="button" className="btn btn-light" style={{ padding: '8px 12px' }} onClick={() => setOpen(false)} aria-label="Close">✕</button>
           </div>

@@ -51,7 +51,7 @@ export const PROGRAMS: ProgramSummary[] = [
     slug: 'academic-counselling',
     name: 'Academic Counselling',
     audience: 'Students and parents',
-    short: 'Private 1:1 guidance with Maria for students and parents.',
+    short: 'Private 1:1 guidance with us for students and parents.',
     meta: 'Online · by appointment',
     tag: 'Students and parents',
     bg: 'linear-gradient(150deg,#F5E6F0,#E4C6DA)',

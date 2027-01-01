@@ -336,7 +336,7 @@ export function Messages() {
       <PTop title="Messages" right={<button className="p-btn" onClick={() => setComposing(!composing)}>{composing ? 'Cancel' : 'New message'}</button>} />
       {err && <p className="notice-err">{err}</p>}
       {composing && <NewMessage onSubmit={start} />}
-      {threads.length === 0 && !composing ? <div className="p-empty">Questions about classes, fees or progress? Send Maria a message; replies appear here and by email.</div> : (
+      {threads.length === 0 && !composing ? <div className="p-empty">Questions about classes, fees or progress? Send us a message; replies appear here and by email.</div> : (
         <div style={{ display: 'grid', gap: 10 }}>
           {threads.map((t) => {
             const thread = msgs.filter((m) => m.enquiry_id === t.id);
