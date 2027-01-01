@@ -52,13 +52,13 @@ function makeSimplex(seed: number) {
 export type Tone = 'peach' | 'lavender' | 'sage' | 'rose' | 'dark' | 'sky' | 'ink';
 
 const PALETTES: Record<Tone, { base: string; blobs: string[]; line: string; lineAlpha: number; grain: number }> = {
-  peach: { base: '#ECE7DD', blobs: ['#E3DBCB', '#F4F1EA', '#DCE2EC', '#E9E3D6'], line: '14,27,46', lineAlpha: 0.13, grain: 16 },
-  lavender: { base: '#DFE6F4', blobs: ['#CCD7F1', '#F0F3FA', '#BCCBEE', '#E5E9F2'], line: '14,27,46', lineAlpha: 0.12, grain: 16 },
-  sage: { base: '#E1E6E6', blobs: ['#D0D9DA', '#F0F2F1', '#C6D2D6', '#E4E7E2'], line: '14,27,46', lineAlpha: 0.12, grain: 16 },
-  rose: { base: '#EAE5E0', blobs: ['#E0D7CF', '#F4F1EC', '#D9DCE4', '#E7E1DA'], line: '14,27,46', lineAlpha: 0.12, grain: 16 },
-  sky: { base: '#DFE6F4', blobs: ['#CCD7F1', '#F0F3FA', '#BCCBEE', '#E5E9F2'], line: '14,27,46', lineAlpha: 0.12, grain: 16 },
-  dark: { base: '#0E1B2E', blobs: ['#1B2E52', '#12233D', '#203B74', '#0A1524'], line: '140,170,255', lineAlpha: 0.16, grain: 18 },
-  ink: { base: '#0E1B2E', blobs: ['#16284A', '#0F1E36', '#1C3566', '#0B1627'], line: '160,185,255', lineAlpha: 0.08, grain: 16 },
+  peach: { base: '#EEE7DA', blobs: ['#E3DBCB', '#F4F1EA', '#DFE8E1', '#E9E3D6'], line: '0,33,71', lineAlpha: 0.13, grain: 16 },
+  lavender: { base: '#DCE8E0', blobs: ['#C9DDD0', '#EEF4F0', '#BCD3C4', '#E3ECE6'], line: '0,33,71', lineAlpha: 0.12, grain: 16 },
+  sage: { base: '#E1E6E6', blobs: ['#D0D9DA', '#F0F2F1', '#C6D2D6', '#E4E7E2'], line: '0,33,71', lineAlpha: 0.12, grain: 16 },
+  rose: { base: '#EAE5E0', blobs: ['#E0D7CF', '#F4F1EC', '#D9DCE4', '#E7E1DA'], line: '0,33,71', lineAlpha: 0.12, grain: 16 },
+  sky: { base: '#DCE8E0', blobs: ['#C9DDD0', '#EEF4F0', '#BCD3C4', '#E3ECE6'], line: '0,33,71', lineAlpha: 0.12, grain: 16 },
+  dark: { base: '#002147', blobs: ['#0B2E5C', '#01264F', '#123D6E', '#001833'], line: '163,193,173', lineAlpha: 0.16, grain: 18 },
+  ink: { base: '#002147', blobs: ['#0A2B55', '#01244C', '#103866', '#001A3A'], line: '163,193,173', lineAlpha: 0.08, grain: 16 },
 };
 
 const cache = new Map<string, string>();

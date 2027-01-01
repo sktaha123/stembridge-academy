@@ -7,7 +7,7 @@ export default function CompetitiveExams() {
     <>
       <PageHero
         crumb={[['Home', '/'], ['Programs', '/programs'], ['Competitive Exams']]}
-        eyebrow={<><span className="pill" style={{ background: '#0E1B2E', color: '#fff', border: 0, padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>● Now offered</span>NEET-UG</>}
+        eyebrow={<><span className="pill" style={{ background: '#002147', color: '#fff', border: 0, padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>● Now offered</span>NEET-UG</>}
         title={<>Competitive<br />Exam Prep</>}
         lead="Concept-first NEET-UG preparation in Biology and Chemistry. More national and international exams are on the way."
         actions={[['Register for NEET-UG', '/checkout?program=competitive-exams'], ['Register interest', '#enquire']]}

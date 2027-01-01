@@ -106,7 +106,7 @@ function Header() {
           <Link to={account} className="btn btn-ghost">{session ? 'My account' : 'Log in'}</Link>
           <Link to="/contact" className="btn btn-dark">Enquire now</Link>
           <button type="button" className="s-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={open ? 'M3 3l12 12M15 3L3 15' : 'M2 5h14M2 9h14M2 13h14'} stroke="#0F1729" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={open ? 'M3 3l12 12M15 3L3 15' : 'M2 5h14M2 9h14M2 13h14'} stroke="#00193A" strokeWidth="1.6" strokeLinecap="round" /></svg>
           </button>
         </div>
       </header>

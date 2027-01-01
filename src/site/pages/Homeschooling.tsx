@@ -10,7 +10,7 @@ export default function Homeschooling() {
         title={<>STEM for<br />homeschoolers</>}
         lead="Structured live Maths and Science, paced to the learner rather than their grade."
         actions={[['Send an enquiry', '#enquire']]}
-        art={<Art image="homeschooling" bg="linear-gradient(150deg,#E4E9EC,#E2E8F6)" objects={[
+        art={<Art image="homeschooling" bg="linear-gradient(150deg,#E4E9EC,#DCE8E0)" objects={[
           { name: 'globe', style: { left: '10%', top: '12%', width: '24%' } },
           { name: 'books', style: { right: '8%', top: '22%', width: '28%' } },
           { name: 'pencil', style: { left: '22%', bottom: '10%', width: '20%' }, r: -18 },

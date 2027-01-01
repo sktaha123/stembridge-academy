@@ -134,7 +134,7 @@ export function Overview() {
       {f.enrolled.length === 0 ? <NotEnrolled /> : (
         <div style={{ display: 'grid', gap: 16 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-            <div className="p-card" style={{ flex: '2 1 420px', background: 'linear-gradient(140deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)', position: 'relative', overflow: 'hidden', minHeight: 200 }}>
+            <div className="p-card" style={{ flex: '2 1 420px', background: 'linear-gradient(140deg,#EFE8DA,#E6E1D7 45%,#DFE8E1)', position: 'relative', overflow: 'hidden', minHeight: 200 }}>
               <span className="hide-sm">
                 <Obj name="pencil" style={{ right: '22%', top: 14, width: 64 }} r={-20} />
                 <Obj name="books" style={{ right: 20, bottom: 10, width: 110 }} />
@@ -174,7 +174,7 @@ export function Overview() {
               {latest.length === 0 ? <p className="p-muted">Scores appear after the first monthly test.</p> : latest.map((r, i) => (
                 <div key={r.subject} style={{ marginBottom: 14 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><span>{r.subject}</span><strong>{r.score}%</strong></div>
-                  <div style={{ height: 8, borderRadius: 4, background: '#F0F1EE', marginTop: 6 }}><div style={{ width: `${r.score}%`, height: 8, borderRadius: 4, background: ['#1F8A70', '#2A56F5', '#C27A1A', '#2F6FE0'][i % 4] }} /></div>
+                  <div style={{ height: 8, borderRadius: 4, background: '#F0F1EE', marginTop: 6 }}><div style={{ width: `${r.score}%`, height: 8, borderRadius: 4, background: ['#1F8A70', '#2C5C86', '#C27A1A', '#2F6FE0'][i % 4] }} /></div>
                 </div>
               ))}
               <Link to="/dashboard/progress" style={{ fontSize: 13, fontWeight: 500 }}>View progress report →</Link>

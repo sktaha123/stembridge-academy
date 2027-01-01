@@ -54,7 +54,7 @@ export function PaymentSuccess() {
     <section className="wrap" style={{ paddingTop: 36, paddingBottom: 80 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <div style={{ flex: '1.3 1 460px' }}>
-          <div aria-hidden="true" style={{ position: 'relative', height: 220, borderRadius: 30, background: 'linear-gradient(140deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)', overflow: 'hidden' }}>
+          <div aria-hidden="true" style={{ position: 'relative', height: 220, borderRadius: 30, background: 'linear-gradient(140deg,#EFE8DA,#E6E1D7 45%,#DFE8E1)', overflow: 'hidden' }}>
             <Obj name="cap" style={{ left: '8%', top: 24, width: 100 }} r={-8} />
             <Obj name="atom" style={{ right: '10%', top: 18, width: 90 }} />
             <Obj name="books" style={{ right: '12%', bottom: 14, width: 100 }} />

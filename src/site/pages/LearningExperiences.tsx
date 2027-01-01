@@ -10,7 +10,7 @@ export default function LearningExperiences() {
         eyebrow="Inside our classes"
         title={<>Learning<br />experiences</>}
         lead="Class moments, materials and student stories will be shared here, with permission."
-        art={<Art image="learning-experiences" bg="linear-gradient(160deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)" objects={[
+        art={<Art image="learning-experiences" bg="linear-gradient(160deg,#EFE8DA,#E6E1D7 45%,#DFE8E1)" objects={[
           { name: 'flask', style: { left: '12%', top: '12%', width: '20%' } },
           { name: 'molecule', style: { right: '12%', top: '10%', width: '22%' } },
           { name: 'books', style: { left: '32%', bottom: '8%', width: '32%' } },

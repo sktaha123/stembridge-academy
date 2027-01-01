@@ -34,7 +34,7 @@ export default function Personalized() {
           <p className="eyebrow" style={{ marginBottom: 14 }}>Academic level</p>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 170 }}>
             {LEVELS.map((g, i) => (
-              <div key={g} style={{ flex: 1, minWidth: 0, height: `${30 + i * 14}%`, borderRadius: 12, background: i === 5 ? '#2A56F5' : `rgba(42,86,245,${0.12 + i * 0.12})`, display: 'flex', alignItems: 'flex-end', padding: 8, fontSize: 11, fontWeight: 600, color: i >= 3 ? '#fff' : '#17306F' }}>{g}</div>
+              <div key={g} style={{ flex: 1, minWidth: 0, height: `${30 + i * 14}%`, borderRadius: 12, background: i === 5 ? '#2C5C86' : `rgba(44,92,134,${0.12 + i * 0.12})`, display: 'flex', alignItems: 'flex-end', padding: 8, fontSize: 11, fontWeight: 600, color: i >= 3 ? '#fff' : '#17306F' }}>{g}</div>
             ))}
           </div>
           <p className="small" style={{ marginTop: 12 }}>Depending on the subject.</p>

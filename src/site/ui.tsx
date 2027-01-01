@@ -20,7 +20,7 @@ export function Crumb({ items }: { items: [string, string?][] }) {
       {items.map(([label, to], i) => (
         <span key={label}>
           {i > 0 && ' / '}
-          {to ? <Link to={to}>{label}</Link> : <span style={{ color: '#0F1729' }}>{label}</span>}
+          {to ? <Link to={to}>{label}</Link> : <span style={{ color: '#00193A' }}>{label}</span>}
         </span>
       ))}
     </p>
@@ -113,7 +113,7 @@ export function Cta({ title, text, primary, secondary }: { title: ReactNode; tex
   return (
     <section className="wrap">
       <div className="cta">
-        {hasImage('cta') ? <><img className="photo" src={imageUrl('cta')} alt="" loading="lazy" /><span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(14,27,46,.86),rgba(14,27,46,.55))' }} /></> : <NoiseBg tone="dark" seed={hash(String(title))} />}
+        {hasImage('cta') ? <><img className="photo" src={imageUrl('cta')} alt="" loading="lazy" /><span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(0,33,71,.86),rgba(0,33,71,.55))' }} /></> : <NoiseBg tone="dark" seed={hash(String(title))} />}
         <span className="deco">
           <Obj name="pencil" style={{ left: '8%', top: '18%', width: 76 }} r={-10} />
           <Obj name="cap" style={{ right: '8%', top: '14%', width: 96 }} r={8} delay={0.6} />
@@ -214,10 +214,10 @@ export function Marquee({ items }: { items: string[] }) {
 /** Where each program sits on the academic ladder. */
 const LEVELS = ['Gr 4', 'Gr 5', 'Gr 6', 'Gr 7', 'Std 8', 'Std 9', 'Std 10', 'Std 11', 'Std 12', 'University'];
 const SPANS: { name: string; to: string; from: number; end: number; note: string; c: string }[] = [
-  { name: 'Foundation', to: '/programs/foundation', from: 0, end: 3, note: 'Science · Maths', c: '#C9D5F2' },
-  { name: 'Advanced', to: '/programs/advanced', from: 4, end: 8, note: 'Bio · Chem · Phy · Maths', c: '#93ABE6' },
-  { name: 'NEET-UG', to: '/programs/competitive-exams', from: 7, end: 8, note: 'Bio · Chem', c: '#2A56F5' },
-  { name: 'Personalized 1:1', to: '/programs/personalized', from: 0, end: 9, note: 'Any STEM topic', c: '#0E1B2E' },
+  { name: 'Foundation', to: '/programs/foundation', from: 0, end: 3, note: 'Science · Maths', c: '#CFE0D4' },
+  { name: 'Advanced', to: '/programs/advanced', from: 4, end: 8, note: 'Bio · Chem · Phy · Maths', c: '#A3C1AD' },
+  { name: 'NEET-UG', to: '/programs/competitive-exams', from: 7, end: 8, note: 'Bio · Chem', c: '#2C5C86' },
+  { name: 'Personalized 1:1', to: '/programs/personalized', from: 0, end: 9, note: 'Any STEM topic', c: '#002147' },
 ];
 export function LevelChart() {
   return (
@@ -227,7 +227,7 @@ export function LevelChart() {
         <Link key={s.name} to={s.to} className="lvl-row" style={{ ['--i' as string]: i }}>
           <span className="lvl-name"><b>{s.name}</b><span className="small">{s.note}</span></span>
           <span className="lvl-track">
-            <span className="lvl-bar" style={{ left: `${(s.from / LEVELS.length) * 100}%`, width: `${((s.end - s.from + 1) / LEVELS.length) * 100}%`, background: s.c, color: i >= 2 ? '#fff' : '#0F1729' }}>
+            <span className="lvl-bar" style={{ left: `${(s.from / LEVELS.length) * 100}%`, width: `${((s.end - s.from + 1) / LEVELS.length) * 100}%`, background: s.c, color: i >= 2 ? '#fff' : '#00193A' }}>
               {LEVELS[s.from]} – {LEVELS[s.end]}
             </span>
           </span>
@@ -240,7 +240,7 @@ export function LevelChart() {
 /** Designed placeholder until the founder's photo is supplied. */
 export function Monogram({ initials, height }: { initials: string; height: string }) {
   return (
-    <div className="tile" aria-label="Photo coming soon" style={{ height, background: '#0E1B2E' }}>
+    <div className="tile" aria-label="Photo coming soon" style={{ height, background: '#002147' }}>
       <NoiseBg tone="dark" seed={7} />
       <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'clamp(80px,12vw,160px)', fontWeight: 300, letterSpacing: '-0.06em', color: 'rgba(255,255,255,.92)' }}>{initials}</span>
     </div>

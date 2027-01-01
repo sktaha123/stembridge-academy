@@ -173,7 +173,7 @@ export function AdminInbox() {
           {shown.map((r) => (
             <button key={r.id} type="button" onClick={() => pick(r)} style={{ all: 'unset', boxSizing: 'border-box', display: 'block', width: '100%', cursor: 'pointer', padding: '12px 14px', borderRadius: 14, background: r.id === openId ? '#EEF2FE' : undefined }}>
               <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                {r.status === 'new' && <span aria-label="New" style={{ width: 8, height: 8, borderRadius: 4, background: '#2A56F5', flex: '0 0 auto' }} />}
+                {r.status === 'new' && <span aria-label="New" style={{ width: 8, height: 8, borderRadius: 4, background: '#2C5C86', flex: '0 0 auto' }} />}
                 <strong style={{ fontWeight: r.status === 'new' ? 700 : 500, fontSize: 14 }}>{r.name}</strong>
                 <span className="p-muted" style={{ fontSize: 12, marginLeft: 'auto' }}>{day(r.created_at)}</span>
               </span>
