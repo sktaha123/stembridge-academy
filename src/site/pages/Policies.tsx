@@ -29,7 +29,7 @@ const SECTIONS: Section[] = [
       { h: 'Conduct in class' },
       { list: [
         'Students should join on time, take part respectfully and follow the teacher\'s instructions.',
-        'Class links, materials and recordings (where provided) are for the enrolled student only. Do not share, record, copy or publish them.',
+        'Class links and materials are for the enrolled student only. Do not share, record, copy or publish them. Class recordings are not shared.',
         'We may remove a student from a class, or end an enrollment, for repeated disruption or behaviour that is unsafe or disrespectful to others. Refunds in that case follow the cancellation and refund policy below.',
       ] },
       { h: 'Materials and content' },
