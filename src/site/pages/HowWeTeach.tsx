@@ -18,7 +18,7 @@ const SUPPORT: [string, string][] = [
 
 /**
  * Two balls share one circular orbit. The small one is faster, so it keeps catching the big one.
- * On contact both squeeze a little, then rebound and travel round the ring in opposite directions.
+ * The balls always travel in opposite directions, meet head-on, squeeze a little and rebound.
  */
 function OrbitBalls() {
   const track = useRef<HTMLSpanElement>(null);
@@ -29,7 +29,7 @@ function OrbitBalls() {
     if (!t || !b1 || !b2) return;
     const R1 = 19, R2 = 11;                 // ball radii in px (big, small)
     let a1 = -0.6, a2 = Math.PI - 0.6;      // angles in radians
-    let d1 = 1, d2 = 1;                     // rotation directions
+    let d1 = 1, d2 = -1;                    // rotation directions: always opposite to each other
     const w1 = 0.8, w2 = 2.1;               // rad/s: small is faster
     let squeeze = 0;                        // 0..1 while two balls are touching
     let last = performance.now();
@@ -55,8 +55,7 @@ function OrbitBalls() {
       const gap = wrap(a2 - a1);
       const closing = gap * (d2 * w2 - d1 * w1) < 0;
       if (squeeze === 0 && closing && Math.abs(gap) <= contact) {
-        const away = gap >= 0 ? 1 : -1;   // bounce: they leave in opposite directions
-        d2 = away; d1 = -away;
+        d1 = -d1; d2 = -d2;               // head-on bounce: each one reverses, so they stay opposite
         squeeze = 0.0001;
       }
       if (squeeze > 0) squeeze = squeeze + dt / 0.28 >= 1 ? 0 : squeeze + dt / 0.28;
