@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Art, Cta, FlowSteps, LevelChart, Marquee, Monogram, Obj, ProgramCards, SecHead } from '../ui';
+import { Art, Cta, FlowSteps, Marquee, Monogram, Obj, ProgramCards, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
 
 const FLOW: [string, string][] = [
@@ -68,7 +68,7 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <p className="small" style={{ color: '#A9B3C6' }}><b style={{ color: '#fff', fontSize: 20, fontWeight: 600 }} data-count="">8+</b> years teaching, Grade 4 to university</p>
+            <p className="small" style={{ color: '#A9B3C6' }}><b style={{ color: '#fff', fontSize: 20, fontWeight: 600 }} data-count="">9+</b> years teaching, Grade 4 to university</p>
           </div>
         </div>
       </section>
@@ -89,9 +89,7 @@ export default function Home() {
       </section>
 
       <section id="programs" className="wrap sec" style={{ scrollMarginTop: 16 }}>
-        <SecHead eyebrow="Find the right fit" title="One academy, Grade 4 to university" />
-        <LevelChart />
-        <div style={{ height: 'clamp(24px,3vw,40px)' }} />
+        <SecHead eyebrow="Programs" title="One academy, Grade 4 to university" />
         <ProgramCards />
       </section>
 
@@ -107,19 +105,20 @@ export default function Home() {
           <div style={{ position: 'relative' }}>
             <Monogram initials="MS" height="clamp(280px,32vw,400px)" />
             <div style={{ position: 'absolute', left: 14, bottom: 14, background: 'rgba(255,255,255,.94)', borderRadius: 18, padding: '12px 16px' }}>
-              <p style={{ margin: 0, fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em' }}>8+ years</p>
+              <p style={{ margin: 0, fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em' }}>9+ years</p>
               <p className="small" style={{ fontSize: 12 }}>teaching Maths and Science</p>
             </div>
           </div>
           <div>
-            <p className="eyebrow">Meet the founder</p>
-            <h2 className="h2" style={{ fontSize: 'clamp(34px,4.4vw,58px)' }}>Maria Shaikh</h2>
+            <p className="eyebrow">A little about me</p>
+            <h2 className="h2" style={{ fontSize: 'clamp(34px,4.4vw,58px)' }}>Hi, I'm Maria!</h2>
             <div className="pills" style={{ margin: '16px 0 18px' }}>
+              <span className="pill">Founder, STEMbridge Academy</span>
               <span className="pill">Postgraduate in Biochemistry</span>
               <span className="pill">Maths &amp; Science, Grade 4 → University</span>
             </div>
-            <p className="lead">Maria founded STEMbridge so students learn to understand, not just memorise.</p>
-            <Link className="btn btn-light" style={{ marginTop: 20 }} to="/about">About the academy</Link>
+            <p className="lead">“Are we really teaching children to understand, or are we just teaching them to keep up?” That question led me to start STEMbridge.</p>
+            <Link className="btn btn-light" style={{ marginTop: 20 }} to="/about#founder">Read my story</Link>
           </div>
         </div>
       </section>

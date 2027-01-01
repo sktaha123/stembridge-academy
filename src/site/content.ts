@@ -220,8 +220,15 @@ export const EXAM_APPROACH = [
   ['Progress evaluation', 'Use practice and assessments to identify strengths and areas to improve.'],
 ];
 export const EXAM_UPCOMING = [
-  { group: 'Indian national-level examinations', items: ['CUET-UG science pathways', 'JEE Main', 'JEE Advanced', 'IISER Aptitude Test (IAT)', 'NEST'] },
-  { group: 'Science and mathematics Olympiads', items: ['NSEB', 'NSEC', 'NSEP', 'NSEJS', 'INBO', 'INChO', 'INPhO', 'IOQM', 'INMO'] },
-  { group: 'International STEM competitions', items: ['IMO', 'IPhO', 'IChO', 'IBO', 'IJSO', 'IOAA'] },
-  { group: 'International qualifications', items: ['AP', 'IB', 'IGCSE', 'A-Level'] },
+  { part: 'A', title: 'Indian national-level examinations', groups: [
+    { group: 'Medical and life sciences', items: ['NEET-UG', 'CUET-UG science pathways', 'IISER Aptitude Test (IAT)', 'NEST'] },
+    { group: 'Engineering and technology', items: ['JEE Main', 'JEE Advanced'] },
+    { group: 'Science and maths Olympiads', items: ['NSEB', 'NSEC', 'NSEP', 'NSEJS', 'INBO', 'INChO', 'INPhO', 'IOQM', 'INMO'] },
+  ] },
+  { part: 'B', title: 'International STEM competitions', groups: [
+    { group: 'Olympiads', items: ['IMO · Maths', 'IPhO · Physics', 'IChO · Chemistry', 'IBO · Biology', 'IJSO · Integrated science', 'IOAA · Astronomy'] },
+  ] },
+  { part: 'C', title: 'International qualifications', groups: [
+    { group: 'Biology, Chemistry, Physics', items: ['AP', 'IB', 'IGCSE', 'A-Level'] },
+  ] },
 ];
