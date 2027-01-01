@@ -31,3 +31,31 @@
 
 @media (prefers-reduced-motion: reduce) { .sm, .sm-shade, .sm-panel { transition: none; } }
 @media print { .sm, .sm-btn { display: none !important; } }
+
+/* ---- PREVIEW BRANCH ONLY: looks 2 and 3 ---- */
+/* 2. Sticky notes */
+[data-menu='2'] .sm-panel { background: #FCF8EE url(/art/paper.webp) 0 0 / 512px 512px; }
+[data-menu='2'] .sm-panel::before { display: none; }
+[data-menu='2'] .sm-head { padding-left: 20px; }
+[data-menu='2'] .sm-title { color: #101828; }
+[data-menu='2'] .sm-nav { padding: 4px 0 16px 20px; gap: 7px; }
+[data-menu='2'] .sm .sm-nav a, [data-menu='2'] .sm .sm-nav a.sub { flex: 0 0 auto; min-height: 44px; padding: 8px 14px; border: 2px solid #101828; border-right: 0; border-radius: 10px 0 0 10px; color: #101828; font-size: 16px; }
+[data-menu='2'] .sm .sm-nav a.sub { margin-left: 26px; min-height: 38px; font-size: 14px; background: #fff; }
+[data-menu='2'] .sm .sm-nav a:not(.sub):nth-child(1) { background: #FFE14D; }
+[data-menu='2'] .sm .sm-nav a:not(.sub):nth-child(2) { background: #7FD3FF; }
+[data-menu='2'] .sm .sm-nav a:not(.sub):nth-child(8) { background: #7BEDBE; }
+[data-menu='2'] .sm .sm-nav a:not(.sub):nth-child(9) { background: #FF9DC4; }
+[data-menu='2'] .sm .sm-nav a:not(.sub):nth-child(10) { background: #C3B1FF; }
+[data-menu='2'] .sm .sm-nav a.active { box-shadow: -4px 4px 0 #101828; }
+[data-menu='2'] .sm-foot { padding-left: 20px; }
+/* 3. Chalkboard */
+[data-menu='3'] .sm-panel { background: #13233F; color: #fff; border: 8px solid #A9723C; border-right: 0; box-shadow: -2px 0 0 #8A5A2B, -14px 0 40px -10px rgba(16,24,40,.6); }
+[data-menu='3'] .sm-panel::before { display: none; }
+[data-menu='3'] .sm-head { padding-left: 20px; }
+[data-menu='3'] .sm-title { color: #FFD23F; }
+[data-menu='3'] .sm-nav { padding-left: 20px; }
+[data-menu='3'] .sm .sm-nav a { color: #fff; border-bottom: 1px dashed rgba(255,255,255,.28); font-family: 'Caveat', cursive; font-size: 25px; font-weight: 700; min-height: 44px; padding: 5px 8px; }
+[data-menu='3'] .sm .sm-nav a.sub { color: #CFE0F7; font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500; min-height: 40px; padding-left: 24px; }
+[data-menu='3'] .sm .sm-nav a.active { background: none; color: #FFD23F; }
+[data-menu='3'] .sm-foot { padding-left: 20px; border-top-color: rgba(255,255,255,.5); }
+[data-menu='3'] .sm .sm-foot a, [data-menu='3'] .sm .sm-foot button { box-shadow: none; }
