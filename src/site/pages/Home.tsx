@@ -14,7 +14,7 @@ function InlinePill({ bg, w, children }: { bg: string; w: string; children: Reac
 export default function Home() {
   return (
     <>
-      <section className="wrap" style={{ textAlign: 'center', paddingTop: 'clamp(28px,4.4vw,56px)' }}>
+      <section className="wrap float-ok" style={{ textAlign: 'center', paddingTop: 'clamp(28px,4.4vw,56px)' }}>
         <h1 className="h1" style={{ fontSize: 'clamp(40px,7vw,104px)' }}>
           Building Thinkers,<br />
           <InlinePill bg="#E2E8F6" w="1.9em">
@@ -36,7 +36,7 @@ export default function Home() {
       </section>
 
       <section className="wrap" style={{ paddingTop: 'clamp(28px,4vw,48px)' }}>
-        <div className="home-vis">
+        <div className="home-vis float-ok">
           <Art image="home-hero" className="tile" bg="linear-gradient(160deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)" style={{ height: 'clamp(220px,26vw,320px)' }} objects={[
             { name: 'dna', style: { left: '6%', top: '12%', width: '13%' } },
             { name: 'cap', style: { left: '22%', bottom: '8%', width: '17%' }, r: -8 },
@@ -106,7 +106,7 @@ export default function Home() {
           <div style={{ position: 'relative' }}>
             <div className="tile" style={{ height: 'clamp(280px,32vw,400px)', background: 'linear-gradient(160deg,#E8EBF1,#DCE2EC)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3F3486', fontSize: 13 }}>[Photo of Maria Shaikh]</div>
             <Obj name="cap" style={{ right: -8, top: -14, width: 'clamp(70px,8vw,100px)' }} r={10} />
-            <div style={{ position: 'absolute', left: 14, bottom: 14, background: 'rgba(255,255,255,.88)', backdropFilter: 'blur(10px)', borderRadius: 18, padding: '12px 16px' }}>
+            <div style={{ position: 'absolute', left: 14, bottom: 14, background: 'rgba(255,255,255,.94)', borderRadius: 18, padding: '12px 16px' }}>
               <p style={{ margin: 0, fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em' }}>8+ years</p>
               <p className="small" style={{ fontSize: 12 }}>teaching Maths and Science</p>
             </div>

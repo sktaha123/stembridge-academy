@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase, type Profile } from '../lib/supabase';
+import type { Profile } from '../lib/supabase';
+
+// Loaded after first paint so public pages render without waiting for the auth library.
+const sb = () => import('../lib/supabase').then((m) => m.supabase);
 
 type AuthState = {
   session: Session | null;
@@ -25,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAdmin(false);
       return;
     }
+    const supabase = await sb();
     const [{ data: p }, { data: admin }] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle(),
       supabase.rpc('is_admin'),
@@ -35,6 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let unsub = () => {};
+    void sb().then((supabase) => {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
       setSession(data.session);
@@ -48,9 +54,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void loadUserData(s);
       }, 0);
     });
+    unsub = () => sub.subscription.unsubscribe();
+    if (!active) unsub();
+    });
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      unsub();
     };
   }, [loadUserData]);
 
@@ -61,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     refreshProfile: () => loadUserData(session),
     signOut: async () => {
-      await supabase.auth.signOut();
+      await (await sb()).auth.signOut();
     },
   };
 

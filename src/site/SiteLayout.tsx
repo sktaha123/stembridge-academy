@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ObjectDefs } from './Obj';
 import { MessageButton } from './MessageButton';
 import { useAuth } from '../auth/AuthProvider';
 import { PROGRAMS } from './content';
 import { Logo } from './Brand';
-import { brandArt } from './noise';
 import { useReveal } from './useReveal';
 import './site.css';
 
@@ -119,18 +118,15 @@ function Footer() {
 
 export default function SiteLayout() {
   useReveal();
-  const [art, setArt] = useState<Record<string, string>>({});
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setArt({ '--art-ink': `url(${brandArt('ink', 7, 1200, 700)})` }));
-    return () => cancelAnimationFrame(id);
-  }, []);
   return (
-    <div className="site" style={art}>
+    <div className="site">
       <ObjectDefs />
       <ScrollManager />
       <Header />
       <main>
-        <Outlet />
+        <Suspense fallback={<div style={{ minHeight: '70vh' }} />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <MessageButton />

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { brandArt, type Tone } from './noise';
+import type { CSSProperties } from 'react';
+import type { Tone } from './noise';
 
 /** STEMbridge mark: an arch (bridge) over two pillars with an orbiting dot. */
 export function BrandMark({ size = 28 }: { size?: number }) {
@@ -25,19 +25,13 @@ export function Logo({ size = 24 }: { size?: number }) {
   );
 }
 
-/** Procedural background (colour field + contours + grain) filling its parent. */
+/** Brand artwork (pre-rendered from procedural noise) filling its parent. */
 export function NoiseBg({ tone, seed, style }: { tone: Tone; seed: number; style?: CSSProperties }) {
-  const [url, setUrl] = useState('');
-  useEffect(() => {
-    // Render after paint so the page shows immediately.
-    const id = requestAnimationFrame(() => setUrl(brandArt(tone, seed)));
-    return () => cancelAnimationFrame(id);
-  }, [tone, seed]);
-  const s = useMemo<CSSProperties>(() => ({
-    position: 'absolute', inset: 0, backgroundImage: url ? `url(${url})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center',
-    opacity: url ? 1 : 0, transition: 'opacity .5s ease', ...style,
-  }), [url, style]);
-  return <span aria-hidden="true" style={s} />;
+  const t = tone === 'sky' ? 'lavender' : tone;
+  return (
+    <img src={`/art/${t}-${seed % 3}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async"
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', ...style }} />
+  );
 }
 
 /** Registration marks in the corners, like a printed plate. */

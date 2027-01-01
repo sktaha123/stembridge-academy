@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { ObjectDefs, Obj } from '../site/Obj';
@@ -39,7 +39,7 @@ export default function PortalShell({ nav, help, extra, outletContext }: { nav: 
             <a href="#logout" onClick={(e) => { e.preventDefault(); void signOut(); }}>Log out</a>
           </nav>
           <main className="p-main">
-            <Outlet context={outletContext} />
+            <Suspense fallback={<p className="p-muted">Loading…</p>}><Outlet context={outletContext} /></Suspense>
           </main>
         </div>
       </div>

@@ -31,9 +31,13 @@
 .sb{border-radius:50%;background:radial-gradient(circle at 32% 28%,#D8ECFF 0%,#6FB2FF 42%,#2F6FE0 80%,#1A3F91 100%);box-shadow:inset -10px -14px 26px rgba(10,30,90,.35),0 24px 40px -18px rgba(30,70,170,.5)}
 .sc{border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFF7E8 0%,#F0DDB8 45%,#CDB187 85%);box-shadow:inset -10px -14px 26px rgba(100,70,20,.25),0 24px 40px -18px rgba(110,80,30,.45)}
 .lift{transition:transform .3s cubic-bezier(.22,1,.36,1)}
-.lift:hover{transform:translateY(-4px)}
+@media (hover: hover) { .lift:hover{transform:translateY(-4px)} }
 @keyframes float{from{transform:translateY(0) rotate(var(--r,0deg))}to{transform:translateY(-10px) rotate(var(--r,0deg))}}
-.fl{animation:float 4s ease-in-out infinite alternate}
+.fl{will-change:auto}
+/* Only hero objects float, and only on larger screens with motion allowed */
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .hero .fl, .float-ok .fl { animation: float 4s ease-in-out infinite alternate; will-change: transform; }
+}
 @media (prefers-reduced-motion: reduce){.fl{animation:none}.lift{transition:none}}
 
 /* Header */
@@ -203,9 +207,6 @@
 
 /* ---------- Brand texture layer ---------- */
 .site { position: relative; --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
-/* film grain over everything */
-.site::after { content: ''; position: fixed; inset: -50%; pointer-events: none; z-index: 70; opacity: .045; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .site > header, .site > main, .site > nav, .site > footer, .site .portal { position: relative; z-index: 1; }
 
 /* scientific-notebook labels */
@@ -222,9 +223,9 @@
 .stats b { font-feature-settings: 'tnum'; }
 
 /* dark surfaces get the ink contour artwork */
-.band { background: var(--art-ink, none) center / cover, var(--dark); }
+.band { background: url(/art/ink-0.webp) center / cover, var(--dark); }
 .band > * { position: relative; }
-.home-dark { background: var(--art-ink, none) center / cover, var(--dark) !important; }
+.home-dark { background: url(/art/ink-1.webp) center / cover, var(--dark) !important; }
 
 /* logo */
 .s-logo { display: inline-flex; }
@@ -250,3 +251,6 @@
 .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
 .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Let the browser skip painting off-screen footer */
+.s-footer { content-visibility: auto; contain-intrinsic-size: auto 260px; }

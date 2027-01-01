@@ -1,37 +1,60 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthProvider';
 import { RequireAdmin, RequireAuth } from './auth/Guards';
 import SiteLayout from './site/SiteLayout';
-import Home from './site/pages/Home';
-import Programs from './site/pages/Programs';
-import Foundation from './site/pages/Foundation';
-import Advanced from './site/pages/Advanced';
-import Personalized from './site/pages/Personalized';
-import CompetitiveExams from './site/pages/CompetitiveExams';
-import Counselling from './site/pages/Counselling';
-import About from './site/pages/About';
-import HowWeTeach from './site/pages/HowWeTeach';
-import Homeschooling from './site/pages/Homeschooling';
-import LearningExperiences from './site/pages/LearningExperiences';
-import Faq from './site/pages/Faq';
-import Contact from './site/pages/Contact';
-import Policies from './site/pages/Policies';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-import Checkout from './portal/Checkout';
-import { PaymentFailed, PaymentSuccess } from './portal/PaymentResult';
-import { Classes, DashboardLayout, Materials, Messages, Overview, Payments, Profile, Progress } from './portal/Dashboard';
-import {
-  AdminAnnouncements, AdminBatches, AdminClasses, AdminInbox, AdminLayout, AdminMaterials, AdminPayments, AdminProgress, AdminStudents, AdminToday, AdminUsers,
-} from './portal/Admin';
-import NotFoundPage from './pages/NotFoundPage';
+
+const Home = lazy(() => import('./site/pages/Home'));
+const Programs = lazy(() => import('./site/pages/Programs'));
+const Foundation = lazy(() => import('./site/pages/Foundation'));
+const Advanced = lazy(() => import('./site/pages/Advanced'));
+const Personalized = lazy(() => import('./site/pages/Personalized'));
+const CompetitiveExams = lazy(() => import('./site/pages/CompetitiveExams'));
+const Counselling = lazy(() => import('./site/pages/Counselling'));
+const About = lazy(() => import('./site/pages/About'));
+const HowWeTeach = lazy(() => import('./site/pages/HowWeTeach'));
+const Homeschooling = lazy(() => import('./site/pages/Homeschooling'));
+const LearningExperiences = lazy(() => import('./site/pages/LearningExperiences'));
+const Faq = lazy(() => import('./site/pages/Faq'));
+const Contact = lazy(() => import('./site/pages/Contact'));
+const Policies = lazy(() => import('./site/pages/Policies'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const Checkout = lazy(() => import('./portal/Checkout'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const pay = () => import('./portal/PaymentResult');
+const PaymentSuccess = lazy(() => pay().then((m) => ({ default: m.PaymentSuccess })));
+const PaymentFailed = lazy(() => pay().then((m) => ({ default: m.PaymentFailed })));
+const dash = () => import('./portal/Dashboard');
+const DashboardLayout = lazy(() => dash().then((m) => ({ default: m.DashboardLayout })));
+const Overview = lazy(() => dash().then((m) => ({ default: m.Overview })));
+const Classes = lazy(() => dash().then((m) => ({ default: m.Classes })));
+const Progress = lazy(() => dash().then((m) => ({ default: m.Progress })));
+const Materials = lazy(() => dash().then((m) => ({ default: m.Materials })));
+const Payments = lazy(() => dash().then((m) => ({ default: m.Payments })));
+const Messages = lazy(() => dash().then((m) => ({ default: m.Messages })));
+const Profile = lazy(() => dash().then((m) => ({ default: m.Profile })));
+const adm = () => import('./portal/Admin');
+const AdminLayout = lazy(() => adm().then((m) => ({ default: m.AdminLayout })));
+const AdminToday = lazy(() => adm().then((m) => ({ default: m.AdminToday })));
+const AdminInbox = lazy(() => adm().then((m) => ({ default: m.AdminInbox })));
+const AdminStudents = lazy(() => adm().then((m) => ({ default: m.AdminStudents })));
+const AdminBatches = lazy(() => adm().then((m) => ({ default: m.AdminBatches })));
+const AdminClasses = lazy(() => adm().then((m) => ({ default: m.AdminClasses })));
+const AdminProgress = lazy(() => adm().then((m) => ({ default: m.AdminProgress })));
+const AdminMaterials = lazy(() => adm().then((m) => ({ default: m.AdminMaterials })));
+const AdminAnnouncements = lazy(() => adm().then((m) => ({ default: m.AdminAnnouncements })));
+const AdminPayments = lazy(() => adm().then((m) => ({ default: m.AdminPayments })));
+const AdminUsers = lazy(() => adm().then((m) => ({ default: m.AdminUsers })));
+
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F3EE' }} />}>
         <Routes>
           <Route element={<SiteLayout />}>
             <Route path="/" element={<Home />} />
@@ -81,6 +104,7 @@ export default function App() {
           <Route path="/account" element={<Navigate to="/dashboard/profile" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   );

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import EnquiryForm from './EnquiryForm';
+const EnquiryForm = lazy(() => import('./EnquiryForm'));
 import { PROGRAM_OPTIONS } from './content';
 
 /** "Message us" button on every public page; messages land in the admin portal. */
@@ -20,6 +20,7 @@ export function MessageButton() {
             </div>
             <button type="button" className="btn btn-light" style={{ padding: '8px 12px' }} onClick={() => setOpen(false)} aria-label="Close">✕</button>
           </div>
+          <Suspense fallback={<p className="small">Loading…</p>}>
           <EnquiryForm
             kind="message"
             submitLabel="Send message"
@@ -33,6 +34,7 @@ export function MessageButton() {
             ] }]}
             success={<>Thank you. Your message has reached the academy, and we will reply to your email soon. For anything urgent, WhatsApp +91 81698 72466.</>}
           />
+          </Suspense>
         </div>
       )}
       <button type="button" className="btn btn-dark msg-fab" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close messages' : 'Message us'}>
