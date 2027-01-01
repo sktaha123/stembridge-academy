@@ -64,6 +64,14 @@ export type Cur = 'INR' | 'USD';
 /** Formats an amount in the given currency (rupees for India, dollars elsewhere). */
 export const money = (n: number | null | undefined, c: Cur = 'INR') =>
   n == null ? '—' : c === 'USD' ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(n)) : inr(n);
+/** India pays in rupees, everyone else in dollars. Account details come first; the device time zone is the fallback. */
+export function regionCurrency(phone?: string | null, location?: string | null): Cur {
+  const ph = (phone ?? '').replace(/[\s()-]/g, '');
+  if (ph.startsWith('+')) return ph.startsWith('+91') ? 'INR' : 'USD';
+  if (/^\d{10}$/.test(ph) || /^91\d{10}$/.test(ph)) return 'INR';
+  if (/india/i.test(location ?? '')) return 'INR';
+  try { return /^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'INR' : 'USD'; } catch { return 'INR'; }
+}
 export const feeFor = (b: { fee_inr: number | null; fee_usd: number | null } | undefined, c: Cur) => (b ? (c === 'USD' ? b.fee_usd : b.fee_inr) : null);
 export const day = (d: string | null | undefined) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';

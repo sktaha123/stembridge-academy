@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { PROGRAM_NAMES, day, money, feeFor, type Cur, type Student } from '../lib/db';
+import { PROGRAM_NAMES, day, money, feeFor, regionCurrency, type Cur, type Student } from '../lib/db';
 import { useAuth } from '../auth/AuthProvider';
 import { useFamily } from './useFamily';
 import { Crumb } from '../site/ui';
@@ -36,15 +36,8 @@ export default function Checkout() {
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // Rupees for families in India, dollars for families outside India. Guessed from the phone number, and the parent can change it.
-  const [cur, setCur] = useState<Cur>(() => { try { return (localStorage.getItem('sb_cur') as Cur) || 'INR'; } catch { return 'INR'; } });
-  const [curTouched, setCurTouched] = useState(() => { try { return !!localStorage.getItem('sb_cur'); } catch { return false; } });
-  useEffect(() => {
-    if (curTouched) return;
-    const ph = (profile?.phone ?? '').replace(/\s/g, '');
-    if (ph) setCur(ph.startsWith('+') && !ph.startsWith('+91') ? 'USD' : 'INR');
-  }, [profile?.phone, curTouched]);
-  function pickCur(c: Cur) { setCur(c); setCurTouched(true); try { localStorage.setItem('sb_cur', c); } catch { /* ignore */ } }
+  // Rupees for families in India, dollars elsewhere. Worked out from the account's phone number and location, with the device time zone as a last resort.
+  const cur: Cur = regionCurrency(profile?.phone, profile?.location);
 
   const options = useMemo(
     () => batches.filter((b) => b.registration_open && (!program || b.program_slug === program)),
@@ -122,11 +115,7 @@ export default function Checkout() {
 
           <div className="p-card">
             <h2>1. Choose a batch</h2>
-            <div role="group" aria-label="Where are you paying from" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 14 }}>
-              <span className="p-muted" style={{ fontSize: 13 }}>Paying from</span>
-              <button type="button" className={`p-chip${cur === 'INR' ? ' on' : ''}`} style={{ padding: '6px 14px' }} onClick={() => pickCur('INR')}>India (₹)</button>
-              <button type="button" className={`p-chip${cur === 'USD' ? ' on' : ''}`} style={{ padding: '6px 14px' }} onClick={() => pickCur('USD')}>Outside India ($)</button>
-            </div>
+            <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>{cur === 'INR' ? 'Prices are shown in rupees (₹) for families in India.' : 'Prices are shown in US dollars ($) for families outside India.'}</p>
             {options.length === 0 ? (
               <div className="p-empty">Registration for this program isn't open right now. <Link to={`/contact${program ? `?program=${program}` : ''}`}>Send us an enquiry</Link> and we'll let you know when it opens.</div>
             ) : (

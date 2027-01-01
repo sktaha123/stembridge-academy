@@ -26,11 +26,18 @@ Deno.serve(async (req) => {
   let body: { batch_id?: string; student_id?: string; currency?: string };
   try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
   const { batch_id, student_id } = body;
-  const currency = body.currency === 'USD' ? 'USD' : 'INR';
+  const hint = body.currency === 'USD' ? 'USD' : 'INR';
   if (!batch_id || !student_id) return json({ error: 'Choose a batch and a student.' }, 400);
 
   const { data: student } = await admin.from('students').select('id, full_name, parent_id').eq('id', student_id).maybeSingle();
   if (!student || student.parent_id !== user.id) return json({ error: 'Student not found.' }, 404);
+
+  // Region comes from the account (phone prefix, then location); the browser's hint is only used when the account says nothing.
+  const { data: profile } = await admin.from('profiles').select('full_name, email, phone, location').eq('id', user.id).maybeSingle();
+  const ph = (profile?.phone ?? '').replace(/[\s()-]/g, '');
+  const currency = ph.startsWith('+') ? (ph.startsWith('+91') ? 'INR' : 'USD')
+    : (/^\d{10}$/.test(ph) || /^91\d{10}$/.test(ph)) ? 'INR'
+    : /india/i.test(profile?.location ?? '') ? 'INR' : hint;
 
   const { data: batch } = await admin.from('batches').select('*').eq('id', batch_id).maybeSingle();
   if (!batch) return json({ error: 'Batch not found.' }, 404);
@@ -76,7 +83,6 @@ Deno.serve(async (req) => {
   }).select('id').single();
   if (pay.error) return json({ error: 'Could not record the payment.' }, 500);
 
-  const { data: profile } = await admin.from('profiles').select('full_name, email, phone').eq('id', user.id).maybeSingle();
   return json({
     key_id: keyId,
     order_id: order.id,
