@@ -12,9 +12,10 @@ export function BrandMark({ size = 28 }: { size?: number }) {
   );
 }
 
-/** STEMbridge wordmark: bold STEM, regular bridge, with a yellow arch over "bridge". */
-export function Logo({ size = 24 }: { size?: number }) {
+/** STEMbridge wordmark: bold STEM, regular bridge, a yellow arch over "bridge", and "with Maria" in grey handwriting underneath. */
+export function Logo({ size = 24, tagline = true }: { size?: number; tagline?: boolean }) {
   return (
+    <span style={{ display: 'inline-flex', flexDirection: 'column', lineHeight: 1, color: 'inherit' }}>
     <span style={{ display: 'inline-flex', alignItems: 'flex-end', fontSize: size, fontWeight: 700, letterSpacing: '-0.045em', lineHeight: 1, paddingTop: '0.38em', color: 'inherit' }}>
       STEM
       <span style={{ fontWeight: 400, position: 'relative' }}>
@@ -23,6 +24,8 @@ export function Logo({ size = 24 }: { size?: number }) {
           <path d="M3 20C25 2 75 2 97 20" fill="none" stroke="#FFD23F" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ strokeWidth: Math.max(2.5, size * 0.14) }} />
         </svg>
       </span>
+    </span>
+    {tagline && <span className="logo-tag" style={{ alignSelf: 'flex-end', fontFamily: "'Caveat', cursive", fontWeight: 700, fontSize: size * 0.55, letterSpacing: 0, lineHeight: 1, marginTop: size * 0.04, marginRight: size * 0.05, color: '#6B7280' }}>with Maria</span>}
     </span>
   );
 }
