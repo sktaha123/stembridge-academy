@@ -95,7 +95,7 @@ export default function Personalized() {
         </div>
       </section>
 
-      <Cta title="What are you curious about?" primary={['Send a request', '#enquire']} secondary={['Chat on WhatsApp', 'https://wa.me/918169872466']} />
+      <Cta title="What are you curious about?" primary={['Send a request', '#enquire']} secondary={['Send a message', '/contact']} />
     </>
   );
 }

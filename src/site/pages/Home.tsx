@@ -78,7 +78,6 @@ export default function Home() {
       </section>
 
       <section className="wrap sec" style={{ textAlign: 'center' }}>
-        <p className="eyebrow">Our philosophy</p>
         <h2 className="h2" style={{ maxWidth: 860, margin: '0 auto', fontSize: 'clamp(28px,4vw,54px)', lineHeight: 1.12 }}>
           Memorising{' '}
           <InlinePill bg="#EEE9DF" w="1.5em">
@@ -87,14 +86,10 @@ export default function Home() {
           </InlinePill>
           {' '}isn't understanding. We teach the <span style={{ color: '#2A56F5' }}>why</span> behind every concept.
         </h2>
-        <div className="pills" style={{ justifyContent: 'center', marginTop: 24 }}>
-          {['Question', 'Reason', 'Connect', 'Investigate'].map((t) => <span key={t} className="pill">{t}</span>)}
-          <span className="pill tag-dark">Apply</span>
-        </div>
       </section>
 
       <section id="programs" className="wrap sec" style={{ scrollMarginTop: 16 }}>
-        <SecHead eyebrow="Find the right fit" title="One academy, Grade 4 to university" action={<Link className="btn btn-light" to="/programs">Compare programs</Link>} />
+        <SecHead eyebrow="Find the right fit" title="One academy, Grade 4 to university" />
         <LevelChart />
         <div style={{ height: 'clamp(24px,3vw,40px)' }} />
         <ProgramCards />

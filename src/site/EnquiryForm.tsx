@@ -65,7 +65,7 @@ export default function EnquiryForm({ kind, groups, submitLabel = 'Send enquiry'
     const err = await sendEnquiry(kind, values, session?.user.id);
     if (err) {
       setState('idle');
-      setError('Your message could not be sent. Please check your details, or message us on WhatsApp.');
+      setError('Your message could not be sent. Please check your details and try again.');
       return;
     }
     setState('sent');

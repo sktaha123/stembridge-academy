@@ -21,7 +21,7 @@ async function loadPayment(id: string): Promise<Full | null> {
 
 const NEXT = [
   ['pencil', 'Diagnostic test', 'A short test helps us understand where your child is starting from.'],
-  ['globe', 'Batch and timings', "We'll share the class schedule and live class link by email and WhatsApp."],
+  ['globe', 'Batch and timings', "We'll share the class schedule and live class link by email."],
   ['bulb', 'First live class', 'Join from your dashboard. Notes and practice material appear there too.'],
   ['cap', 'Track progress', 'Weekly practice, monthly tests and parent reports, all in one place.'],
 ] as const;
@@ -91,7 +91,7 @@ export function PaymentSuccess() {
               </div>
             ))}
           </div>
-          <p className="p-muted" style={{ marginTop: 20 }}>Questions? WhatsApp us at +91 81698 72466.</p>
+          <p className="p-muted" style={{ marginTop: 20 }}>Questions? <Link to="/dashboard/messages">Message the academy</Link>.</p>
         </>
       )}
     </section>
@@ -124,7 +124,7 @@ function Receipt({ full }: { full: Full }) {
         <strong style={{ fontSize: 14 }}>Amount paid</strong>
         <strong style={{ fontSize: 22, letterSpacing: '-0.02em' }}>{inr(pay.amount_inr)}</strong>
       </div>
-      <p className="p-muted" style={{ fontSize: 11, marginTop: 14 }}>STEMbridge Academy · bridgingstemwithmaria.com · WhatsApp +91 81698 72466</p>
+      <p className="p-muted" style={{ fontSize: 11, marginTop: 14 }}>STEMbridge Academy · bridgingstemwithmaria.com</p>
     </aside>
   );
 }
@@ -139,7 +139,7 @@ export function PaymentFailed() {
       <p className="body" style={{ fontSize: 15, marginTop: 14 }}>No money has been taken for this attempt. If your bank shows a deduction, it is usually reversed automatically within a few days; message us and we'll check.</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 24 }}>
         <Link className="p-btn" to={batch ? `/checkout?batch=${batch}` : '/programs'}>Try again</Link>
-        <a className="p-btn light" href="https://wa.me/918169872466" target="_blank" rel="noreferrer">WhatsApp us</a>
+        <Link className="p-btn light" to="/contact">Message us</Link>
       </div>
     </section>
   );

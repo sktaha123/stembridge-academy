@@ -16,7 +16,6 @@ export default function Homeschooling() {
           { name: 'pencil', style: { left: '22%', bottom: '10%', width: '20%' }, r: -18 },
           { name: 'atom', style: { right: '22%', bottom: '8%', width: '18%' } },
         ]} />}
-        stats={[['Live', 'Online sessions'], ['Any grade', 'Beyond grade limits'], ['3', 'Program options'], ['Flexible', 'Scheduling']]}
       />
       <section className="wrap sec">
         <SecHead title="Choose a starting point" text="The right option depends on the learner's goals. We're happy to advise." />

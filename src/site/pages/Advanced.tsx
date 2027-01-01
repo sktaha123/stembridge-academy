@@ -4,10 +4,10 @@ import { Art, Cta, FlowSteps, Journey, KeyGrid, Obj, PageHero, SecHead } from '.
 import type { ObjectName } from '../objects';
 
 const SUBJ = [
-  { key: 'bio', label: 'Biology', color: '#1F8A70', bg: '#E4E9EC' },
-  { key: 'chem', label: 'Chemistry', color: '#C27A1A', bg: '#EEE9DF' },
+  { key: 'bio', label: 'Biology', color: '#0E1B2E', bg: '#E4E9EC' },
+  { key: 'chem', label: 'Chemistry', color: '#4D5F84', bg: '#EEE9DF' },
   { key: 'phy', label: 'Physics', color: '#2A56F5', bg: '#E2E8F6' },
-  { key: 'math', label: 'Maths', color: '#7A4FB8', bg: '#ECE7E3' },
+  { key: 'math', label: 'Maths', color: '#8196BE', bg: '#ECE7E3' },
 ] as const;
 type Key = (typeof SUBJ)[number]['key'];
 
@@ -45,9 +45,6 @@ export default function Advanced() {
               <div><h2 className="h3">{x.name}</h2><p className="small">{x.text}</p></div>
             </div>
           ))}
-        </div>
-        <div className="pills" style={{ marginTop: 22 }}>
-          {['Demonstrations', 'Case studies & puzzles', 'Visual models', 'Quick quizzes', 'Real-world links', 'Ask anything'].map((t) => <span key={t} className="pill">{t}</span>)}
         </div>
       </section>
 
@@ -123,7 +120,7 @@ export default function Advanced() {
         </div>
       </section>
 
-      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/checkout?program=advanced']} secondary={['Ask on WhatsApp', 'https://wa.me/918169872466']} />
+      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/checkout?program=advanced']} secondary={['Send a message', '/contact']} />
     </>
   );
 }

@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import EnquiryForm from '../EnquiryForm';
 import { PROGRAM_OPTIONS } from '../content';
 import { Crumb, Obj } from '../ui';
-import { THREADS, WHATSAPP } from '../SiteLayout';
+import { THREADS } from '../SiteLayout';
 
 const SLUG_TO_OPTION: Record<string, string> = {
   foundation: PROGRAM_OPTIONS[0],
@@ -23,10 +23,9 @@ export default function Contact() {
       <div className="split" style={{ paddingTop: 'clamp(20px,3vw,36px)' }}>
         <div>
           <h1 className="h1">Let's find the right start.</h1>
-          <p className="lead" style={{ marginTop: 16 }}>Questions about programs, fees or enrolment? Maria replies personally.</p>
+          <p className="lead" style={{ marginTop: 16 }}>Maria replies to every enquiry personally.</p>
           <div style={{ marginTop: 24 }}>
             {[
-              ['so', 'WhatsApp', '+91 81698 72466', WHATSAPP],
               ['sp', 'Threads', '@bridgingstemwith_maria', THREADS],
             ].map(([c, t, v, href]) => (
               <a key={t} href={href} target="_blank" rel="noreferrer" style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '14px 0', borderTop: '1px solid #D9DAD7', textDecoration: 'none' }}>
@@ -61,7 +60,7 @@ export default function Contact() {
               { name: 'program', label: 'Program', type: 'select', options: PROGRAM_OPTIONS, required: true },
               { name: 'message', label: 'Message', type: 'textarea' },
             ] }]}
-            success={<>Thank you. We'll reply to your email or WhatsApp soon.</>}
+            success={<>Thank you. We'll reply soon.</>}
           />
         </div>
       </div>

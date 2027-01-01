@@ -8,7 +8,6 @@ import { Logo } from './Brand';
 import { useReveal } from './useReveal';
 import './site.css';
 
-export const WHATSAPP = 'https://wa.me/918169872466';
 export const THREADS = 'https://www.threads.net/@bridgingstemwith_maria';
 
 const RESOURCES = [
@@ -94,7 +93,6 @@ function Header() {
             {PROGRAMS.map((p) => (
               <Link key={p.slug} role="menuitem" to={`/programs/${p.slug}`}>{p.name}<small>{p.audience}</small></Link>
             ))}
-            <Link role="menuitem" to="/programs" className="all">Compare all programs →</Link>
           </Dropdown>
           <NavLink to="/how-we-teach">How We Teach</NavLink>
           <NavLink to="/about">About Us</NavLink>
@@ -146,7 +144,7 @@ function Footer() {
       </div>
       <div>
         <h4>Contact</h4>
-        <a href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp +91 81698 72466</a>
+        <Link to="/contact">Send a message</Link>
         <a href={THREADS} target="_blank" rel="noreferrer">Threads @bridgingstemwith_maria</a>
         <Link to="/policies#privacy">Privacy</Link>
         <Link to="/policies#terms">Terms</Link>

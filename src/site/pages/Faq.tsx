@@ -24,7 +24,7 @@ const FAQ: { group: string; items: [string, string][] }[] = [
     ['Can parents receive progress updates?', 'Yes. Parents receive regular reports on what the student is learning, their progress and where support is needed.'],
   ] },
   { group: 'Enrollment and fees', items: [
-    ['How can students enroll?', 'Send an enquiry through our website or WhatsApp. We will discuss the right program, share details and fees, and then complete enrollment.'],
+    ['How can students enroll?', 'Send an enquiry through this website. We will discuss the right program, share details and fees, and then complete enrollment.'],
     ['Can parents request a trial session?', '[Answer to be confirmed by the academy.]'],
     ['How are fees determined?', 'Batch program fees are shared when you enquire. Personalized 1:1 fees are quoted individually, based on the learning requirements.'],
     ['Are international students accepted?', 'Yes. Learners from outside India are welcome.'],
@@ -39,7 +39,7 @@ export default function Faq() {
         <Crumb items={[['Home', '/'], ['FAQ']]} />
         <div className="sec-head" style={{ paddingTop: 'clamp(20px,3vw,36px)' }}>
           <h1 className="h1">FAQ</h1>
-          <p className="body">More questions? <Link to="/contact">Message us</Link> or WhatsApp <span style={{ whiteSpace: 'nowrap' }}>+91 81698 72466</span>.</p>
+          <p className="body">More questions? <Link to="/contact">Send us a message</Link>.</p>
         </div>
       </section>
       <section className="wrap faq" style={{ display: 'grid', gap: 'clamp(28px,4vw,44px)', paddingTop: 12 }}>
@@ -50,7 +50,7 @@ export default function Faq() {
           </div>
         ))}
       </section>
-      <Cta title="Still have a question?" primary={['Message us', '/contact']} secondary={['WhatsApp', 'https://wa.me/918169872466']} />
+      <Cta title="Still have a question?" primary={['Send a message', '/contact']} />
     </>
   );
 }

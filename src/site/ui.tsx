@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Obj, Ball } from './Obj';
 import type { ObjectName } from './objects';
 import { PROGRAMS } from './content';
-import { Marks, NoiseBg } from './Brand';
+import { NoiseBg } from './Brand';
 import { hash, toneBase, toneFromBg, type Tone } from './noise';
 import { hasImage, imageUrl } from './images';
 
@@ -34,7 +34,6 @@ export function Art({ bg, objects, children, className = 'art', style, caption, 
   return (
     <div className={className} aria-hidden="true" data-px={className === 'art' ? '0.05' : undefined} style={{ background: toneBase(t), ...style }}>
       {photo ? <img className="photo" src={imageUrl(image!)} alt="" loading="lazy" decoding="async" /> : <NoiseBg tone={t} seed={hash(bg + objects.map((o) => o.name).join())} />}
-      <Marks color={dark || photo ? 'rgba(255,255,255,.55)' : undefined} />
       {!photo && objects.map((o, i) => <Obj key={i} name={o.name} style={o.style} r={o.r} delay={o.delay ?? i * 0.4} />)}
       {(caption ?? (className === 'art' ? 'FIG. 01' : undefined)) && <span className="fig" style={dark ? { color: 'rgba(255,255,255,.7)' } : undefined}>{caption ?? 'FIG. 01'}</span>}
       {children}
@@ -244,7 +243,6 @@ export function Monogram({ initials, height }: { initials: string; height: strin
     <div className="tile" aria-label="Photo coming soon" style={{ height, background: '#0E1B2E' }}>
       <NoiseBg tone="dark" seed={7} />
       <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'clamp(80px,12vw,160px)', fontWeight: 300, letterSpacing: '-0.06em', color: 'rgba(255,255,255,.92)' }}>{initials}</span>
-      <Marks color="rgba(255,255,255,.4)" />
     </div>
   );
 }

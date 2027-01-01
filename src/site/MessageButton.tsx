@@ -32,7 +32,7 @@ export function MessageButton() {
               { name: 'program', label: 'Topic', type: 'select', options: [...PROGRAM_OPTIONS, 'Fees and enrolment', 'Something else'] },
               { name: 'message', label: 'Message', type: 'textarea', required: true },
             ] }]}
-            success={<>Thank you. Your message has reached the academy, and we will reply to your email soon. For anything urgent, WhatsApp +91 81698 72466.</>}
+            success={<>Thank you. Your message has reached the academy, and we will reply to your email soon.</>}
           />
           </Suspense>
         </div>

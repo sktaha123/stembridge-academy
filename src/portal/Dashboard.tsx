@@ -66,7 +66,7 @@ export function DashboardLayout() {
         { to: '/dashboard/messages', label: 'Messages', badge: unread },
         { to: '/dashboard/profile', label: 'Profile' },
       ]}
-      help={<><strong style={{ display: 'block', marginBottom: 4 }}>Need help?</strong><a href="https://wa.me/918169872466" target="_blank" rel="noreferrer">WhatsApp the academy</a></>}
+      help={<><strong style={{ display: 'block', marginBottom: 4 }}>Need help?</strong><a href="/dashboard/messages">Message the academy</a></>}
       outletContext={ctx}
     />
   );
