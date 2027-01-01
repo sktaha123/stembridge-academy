@@ -1,6 +1,7 @@
 // Foundation Program (Grades 4–7). Syllabus from the Foundation brochure.
 import { useState } from 'react';
 import { CLASS_STEPS } from '../content';
+import { PriceCard } from '../Pricing';
 import { Art, Cta, FlowSteps, Journey, KeyGrid, Obj, PageHero, SecHead } from '../ui';
 
 type Month = [string, string[], string, string[]];
@@ -52,6 +53,15 @@ export default function Foundation() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section id="fees" className="wrap sec split" style={{ alignItems: 'center', scrollMarginTop: 16 }}>
+        <div>
+          <p className="eyebrow">Fees</p>
+          <h2 className="h2">One subject or both</h2>
+          <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Enrol in Mathematics, Science, or both together at the combo price. Each subject includes 11 live classes a month. Fees are paid monthly.</p>
+        </div>
+        <PriceCard slug="foundation" title="Monthly fees" action={['Choose subjects and register', '/checkout?program=foundation']} />
       </section>
 
       <section id="syllabus" className="wrap sec" style={{ scrollMarginTop: 16 }}>

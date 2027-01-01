@@ -5,7 +5,8 @@ import { ThreadsIcon } from './ThreadsIcon';
 import { WHATSAPP_LINK, WhatsAppIcon } from './WhatsAppIcon';
 import { MessageButton } from './MessageButton';
 import { useAuth } from '../auth/AuthProvider';
-import { PROGRAMS } from './content';
+import { COMPETITIVE_INTL, PROGRAMS } from './content';
+import { useRegion } from '../lib/region';
 import { Logo } from './Brand';
 import { useReveal } from './useReveal';
 import './site.css';
@@ -78,6 +79,7 @@ function Dropdown({ label, active, children }: { label: string; active: boolean;
 function Header() {
   const [open, setOpen] = useState(false);
   const { session, isAdmin } = useAuth();
+  const { region } = useRegion();
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
   const account = session ? (isAdmin ? '/admin' : '/dashboard') : '/login';
@@ -89,7 +91,7 @@ function Header() {
         <nav className="s-nav" aria-label="Main">
           <Dropdown label="Programs" active={pathname.startsWith('/programs')}>
             {PROGRAMS.map((p) => (
-              <Link key={p.slug} role="menuitem" to={`/programs/${p.slug}`}>{p.name}<small>{p.audience}</small></Link>
+              <Link key={p.slug} role="menuitem" to={`/programs/${p.slug}`}>{p.name}<small>{p.slug === 'competitive-exams' && region !== 'IN' ? COMPETITIVE_INTL.audience : p.audience}</small></Link>
             ))}
           </Dropdown>
           <NavLink to="/how-we-teach">How We Teach</NavLink>

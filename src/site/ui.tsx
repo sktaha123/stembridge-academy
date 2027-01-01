@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Obj, Ball } from './Obj';
 import type { ObjectName } from './objects';
-import { PROGRAMS } from './content';
+import { COMPETITIVE_INTL, PROGRAMS } from './content';
+import { useRegion } from '../lib/region';
 import { NoiseBg } from './Brand';
 import { hash, type Tone } from './noise';
 import { hasImage, imageUrl } from './images';
@@ -158,7 +159,9 @@ const CARD_ART: Record<string, [ObjectName, string, string, number?][]> = {
 };
 
 export function ProgramCards({ only }: { only?: string[] }) {
-  const list = only ? PROGRAMS.filter((p) => only.includes(p.slug)) : PROGRAMS;
+  const { region } = useRegion();
+  const all = PROGRAMS.map((p) => (p.slug === 'competitive-exams' && region !== 'IN' ? { ...p, ...COMPETITIVE_INTL } : p));
+  const list = only ? all.filter((p) => only.includes(p.slug)) : all;
   return (
     <div className="pgrid">
       {list.map((p) => (

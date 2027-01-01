@@ -11,10 +11,20 @@ export type Batch = {
   fee_inr: number | null;
   fee_usd: number | null;
   fee_note: string | null;
+  subjects: string[];
+  max_subjects: number;
+  price_inr: number[] | null;
+  price_usd: number[] | null;
+  unit_inr: string;
+  unit_usd: string;
+  note_inr: string | null;
+  note_usd: string | null;
+  india_only: boolean;
+  enquiry_only: boolean;
   registration_open: boolean;
   sort: number;
 };
-export type Enrolment = { id: string; parent_id: string; student_id: string; batch_id: string; status: 'pending' | 'paid' | 'cancelled' | 'refunded'; amount_inr: number; currency: Cur; created_at: string; paid_at: string | null };
+export type Enrolment = { id: string; parent_id: string; student_id: string; batch_id: string; status: 'pending' | 'paid' | 'cancelled' | 'refunded'; amount_inr: number; currency: Cur; subjects: string[]; created_at: string; paid_at: string | null };
 export type Payment = {
   id: string;
   enrolment_id: string;
@@ -59,20 +69,11 @@ export const PROGRAM_NAMES: Record<string, string> = {
 };
 
 export const inr = (n: number | null | undefined) =>
-  n == null ? '—' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(n));
+  n == null ? '—' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 }).format(Number(n));
 export type Cur = 'INR' | 'USD';
 /** Formats an amount in the given currency (rupees for India, dollars elsewhere). */
 export const money = (n: number | null | undefined, c: Cur = 'INR') =>
-  n == null ? '—' : c === 'USD' ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(n)) : inr(n);
-/** India pays in rupees, everyone else in dollars. Account details come first; the device time zone is the fallback. */
-export function regionCurrency(phone?: string | null, location?: string | null): Cur {
-  const ph = (phone ?? '').replace(/[\s()-]/g, '');
-  if (ph.startsWith('+')) return ph.startsWith('+91') ? 'INR' : 'USD';
-  if (/^\d{10}$/.test(ph) || /^91\d{10}$/.test(ph)) return 'INR';
-  if (/india/i.test(location ?? '')) return 'INR';
-  try { return /^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'INR' : 'USD'; } catch { return 'INR'; }
-}
-export const feeFor = (b: { fee_inr: number | null; fee_usd: number | null } | undefined, c: Cur) => (b ? (c === 'USD' ? b.fee_usd : b.fee_inr) : null);
+  n == null ? '—' : c === 'USD' ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 }).format(Number(n)) : inr(n);
 export const day = (d: string | null | undefined) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 export const dateTime = (d: string) =>

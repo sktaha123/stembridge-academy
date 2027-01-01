@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ADV_DELIVERY, ADV_MONTHS, ADV_SUBJECTS, CLASS_STEPS } from '../content';
+import { PriceCard } from '../Pricing';
+import { useRegion } from '../../lib/region';
 import { Art, Cta, FlowSteps, Journey, KeyGrid, Obj, PageHero, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
 
@@ -14,6 +16,7 @@ type Key = (typeof SUBJ)[number]['key'];
 
 export default function Advanced() {
   const [focus, setFocus] = useState<Key | null>(null);
+  const { region } = useRegion();
 
   return (
     <>
@@ -30,7 +33,7 @@ export default function Advanced() {
           { name: 'pi', style: { left: '10%', bottom: '10%', width: '16%' }, r: -8 },
           { name: 'protractor', style: { right: '8%', bottom: '12%', width: '22%' } },
         ]} />}
-        stats={[['Std 8–12', 'One syllabus, depth per standard'], ['4', 'Subjects'], ['20', 'Monthly themes'], ['11 × 60′', 'Classes a month, per subject'], ['5', 'Months']]}
+        stats={[['Std 8–12', 'One syllabus, depth per standard'], ['4', 'Subjects'], ['20', 'Monthly themes'], ...(region === 'INTL' ? [['11', 'Classes a month, per subject'] as [string, string]] : []), ['1 or 2', 'Subjects of your choice'], ['5', 'Months']]}
       />
 
       <section className="wrap sec">
@@ -44,6 +47,15 @@ export default function Advanced() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section id="fees" className="wrap sec split" style={{ alignItems: 'center', scrollMarginTop: 16 }}>
+        <div>
+          <p className="eyebrow">Fees</p>
+          <h2 className="h2">Choose one or two subjects</h2>
+          <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Pick any one or any two of Mathematics, Physics, Chemistry and Biology. The fee is worked out for you at registration and paid monthly.</p>
+        </div>
+        <PriceCard slug="advanced" title="Monthly fees" action={['Choose subjects and register', '/checkout?program=advanced']} />
       </section>
 
       <section id="roadmap" className="wrap sec" style={{ scrollMarginTop: 16 }}>
@@ -92,7 +104,7 @@ export default function Advanced() {
         <p className="eyebrow">Five months at a glance</p>
         <Journey final="Final assessment" />
         <div style={{ height: 20 }} />
-        <KeyGrid rows={ADV_DELIVERY.filter(([k]) => k !== 'Subjects' && k !== 'Duration')} />
+        <KeyGrid rows={ADV_DELIVERY.filter(([k]) => k !== 'Subjects' && k !== 'Duration' && (k !== 'Classes' || region === 'INTL'))} />
         <div style={{ marginTop: 14 }}>
           <p className="note">Depth, examples and test difficulty adapt to each learner's board, standard and pace. Entrance-exam content is foundational and does not replace dedicated exam preparation.</p>
         </div>

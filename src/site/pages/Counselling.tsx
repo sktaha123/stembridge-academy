@@ -1,15 +1,16 @@
 import EnquiryForm from '../EnquiryForm';
+import { PriceCard } from '../Pricing';
 import { Art, FlowSteps, KeyGrid, PageHero, Rows, SecHead } from '../ui';
 
 const FOR_STUDENTS = ['Academic difficulties', 'Unsure of strengths or goals', 'Subject selection', 'Exploring academic pathways', 'Considering competitive exams', 'Going beyond the curriculum'];
 const FOR_PARENTS = ["Concerned about your child's progress", "Understanding your child's learning needs", 'Exploring homeschooling or other approaches', 'Unsure which program suits your child', 'Subject choices and academic planning', 'Supporting conceptual development'];
 const TOPICS: [string, string][] = [
-  ['Performance and learning gaps', 'Academic challenges, subject difficulties and where extra support may help.'],
-  ['Subject selection and direction', "Choices based on the student's interests, level and aspirations."],
-  ['Learning approaches', 'Conceptual learning, study habits and independent learning.'],
-  ['School curriculum and homeschooling', 'Different learning arrangements and possible STEM pathways.'],
-  ['Competitive exam guidance', 'Exam options, preparation requirements and readiness.'],
-  ['Academic goal setting', 'Learning priorities and practical goals.'],
+  ['Academic progress', "Understanding where the student stands and how they are progressing."],
+  ['Learning difficulties and gaps', 'Identifying what is getting in the way and where extra support may help.'],
+  ['Subjects and pathways', "Choosing subjects and academic pathways that fit the student's interests, level and aims."],
+  ['Competitive exam planning', 'Exam options, preparation requirements, readiness and timelines.'],
+  ['Homeschooling and alternatives', 'Exploring homeschooling and other learning arrangements.'],
+  ['Informed decisions', 'Talking through academic choices so the family can decide with clarity.'],
 ];
 const STEPS: [string, string][] = [
   ['Enquire', 'Tell us if you are a student, parent or both.'],
@@ -22,9 +23,7 @@ const DETAILS: [string, string][] = [
   ['Counsellor', 'Maria Shaikh, Founder'],
   ['Mode', 'Online, private one-on-one'],
   ['Participants', 'Students, parents or both'],
-  ['Duration', 'As announced during booking'],
   ['Scheduling', 'By appointment'],
-  ['Fees', 'Shared before booking'],
 ];
 
 export default function Counselling() {
@@ -34,8 +33,8 @@ export default function Counselling() {
         crumb={[['Home', '/'], ['Programs', '/programs'], ['Academic Counselling']]}
         eyebrow="1:1 with the founder · Online"
         title={<>Academic<br />Counselling</>}
-        lead="A private conversation with Maria Shaikh to bring clarity to a student's learning journey. Personalized guidance, informed decisions, clearer direction."
-        actions={[['Book a consultation', '#enquire']]}
+        lead="A private one-to-one online session with the founder, Maria Shaikh, to bring clarity to a student's learning journey: personalised guidance, informed decisions, clearer direction."
+        actions={[['Book a session', '#enquire'], ['Fees', '#fees']]}
         art={<Art image="program-academic-counselling" bg="counselling" objects={[
           { name: 'bulb', style: { left: '12%', top: '12%', width: '22%' } },
           { name: 'books', style: { right: '10%', top: '26%', width: '28%' } },
@@ -75,10 +74,12 @@ export default function Counselling() {
           <p className="eyebrow">Session details</p>
           <h2 className="h2" style={{ fontSize: 'clamp(24px,2.6vw,34px)', marginBottom: 16 }}>Every question deserves the right conversation</h2>
           <KeyGrid rows={DETAILS} />
+          <div id="fees" style={{ marginTop: 20, scrollMarginTop: 16 }}><PriceCard slug="academic-counselling" title="Session fee" /></div>
           <p className="small" style={{ marginTop: 16 }}>This is academic guidance about learning, subjects and study. It is not clinical or psychological counselling.</p>
         </div>
         <div className="panel">
-          <h2 className="h2" style={{ fontSize: 'clamp(22px,2.4vw,28px)', marginBottom: 18 }}>Book your consultation</h2>
+          <h2 className="h2" style={{ fontSize: 'clamp(22px,2.4vw,28px)', marginBottom: 8 }}>Book a session</h2>
+          <p className="small" style={{ margin: '0 0 18px' }}>Send your request and we will reply with available times. Sessions are private, online and one-to-one with Maria.</p>
           <EnquiryForm
             kind="counselling"
             program="Academic Counselling"
@@ -94,7 +95,7 @@ export default function Counselling() {
               { name: 'preferred_time', label: 'Preferred time and time zone', placeholder: 'e.g. weekday evenings, IST' },
               { name: 'message', label: 'Brief description of your concerns', type: 'textarea', full: true, required: true },
             ] }]}
-            success={<>Thank you. We'll review your request and contact you with available times and the fee.</>}
+            success={<>Thank you. We'll review your request and contact you with available times to confirm your session.</>}
           />
         </div>
       </section>

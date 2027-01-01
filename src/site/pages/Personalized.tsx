@@ -12,7 +12,7 @@ export default function Personalized() {
         eyebrow="One-on-one · Live online"
         title={<>Personalized<br />1:1 Learning</>}
         lead="No fixed syllabus. You choose what to learn; we build the plan, the materials and the pace around you."
-        actions={[['Tell us what to learn', '#enquire'], ['How it works', '#how']]}
+        actions={[['Enquire now', '#enquire'], ['How it works', '#how']]}
         art={<Art image="program-personalized" bg="radial-gradient(circle at 50% 60%,#3A3350,#1F1D28)" objects={[
           { name: 'molecule', style: { left: '8%', top: '10%', width: '20%' } },
           { name: 'bulb', style: { right: '10%', top: '8%', width: '18%' }, r: 6 },
@@ -58,7 +58,7 @@ export default function Personalized() {
       <section className="wrap sec">
         <div id="enquire" className="panel" style={{ scrollMarginTop: 16, maxWidth: 860 }}>
           <h2 className="h2" style={{ fontSize: 'clamp(24px,2.6vw,32px)' }}>Tell us what you want to learn</h2>
-          <p className="small" style={{ margin: '8px 0 20px' }}>We'll review it and get back to you to discuss the plan.</p>
+          <p className="small" style={{ margin: '8px 0 20px' }}>Classes are shaped around the student's academic level, learning needs, subjects and goals, so there is no fixed fee. Our team will review your enquiry and get back to you with personalised fee details.</p>
           <EnquiryForm
             kind="personalized"
             program="Personalized 1:1 Learning"
@@ -72,7 +72,7 @@ export default function Personalized() {
               ] },
               { legend: 'Learning', fields: [
                 { name: 'subjects', label: 'Subjects', required: true, full: true },
-                { name: 'topics', label: 'Topics or goals', type: 'textarea' },
+                { name: 'topics', label: 'Learning requirements and goals', type: 'textarea', required: true },
                 { name: 'objectives', label: 'Aim', type: 'checks', options: ['Improve grades', 'Understand concepts', 'Go advanced', 'Exam prep', 'Explore something new'] },
                 { name: 'frequency', label: 'Sessions per week' },
                 { name: 'time', label: 'Preferred days and time' },
@@ -86,12 +86,12 @@ export default function Personalized() {
               ] },
             ]}
             submitLabel="Send request"
-            success={<>Thank you. We'll review your request and contact you to discuss the next steps.</>}
+            success={<>Thank you. Our team will review your enquiry and get back to you with a plan and personalised fee details.</>}
           />
         </div>
       </section>
 
-      <Cta title="What are you curious about?" primary={['Send a request', '#enquire']} secondary={['Send a message', '/contact']} />
+      <Cta title="What are you curious about?" primary={['Enquire now', '#enquire']} secondary={['Send a message', '/contact']} />
     </>
   );
 }

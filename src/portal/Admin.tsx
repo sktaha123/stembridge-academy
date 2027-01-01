@@ -78,7 +78,7 @@ export function AdminToday() {
   const paid = pay.rows.filter((p) => p.status === 'paid');
   const stuck = pay.rows.filter((p) => p.status === 'failed').slice(0, 5);
   const month = paid.filter((p) => new Date(p.paid_at ?? p.created_at).getMonth() === new Date().getMonth() && new Date(p.paid_at ?? p.created_at).getFullYear() === new Date().getFullYear());
-  const noFee = bat.rows.filter((b) => b.registration_open && (b.fee_inr == null || b.fee_usd == null));
+  const noFee = bat.rows.filter((b) => b.registration_open && !b.enquiry_only && (!b.price_inr?.length || (!b.india_only && !b.price_usd?.length)));
 
   return (
     <>
@@ -295,22 +295,38 @@ export function AdminStudents() {
 
 
 // ---------- Fees ----------
+const numOrNull = (v: string) => (v.trim() === '' ? null : Number(v));
 function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => void }) {
-  const [inrV, setInrV] = useState(b.fee_inr != null ? String(b.fee_inr) : '');
-  const [usdV, setUsdV] = useState(b.fee_usd != null ? String(b.fee_usd) : '');
-  const [note, setNote] = useState(b.fee_note ?? '');
-  const [open, setOpen] = useState(b.registration_open);
-  const [seats, setSeats] = useState(b.seats != null ? String(b.seats) : '');
+  const init = () => ({
+    subjects: b.subjects.join(', '), max: String(b.max_subjects),
+    inr: [0, 1, 2, 3].map((i) => (b.price_inr?.[i] != null ? String(b.price_inr[i]) : '')),
+    usd: [0, 1, 2, 3].map((i) => (b.price_usd?.[i] != null ? String(b.price_usd[i]) : '')),
+    unitInr: b.unit_inr, unitUsd: b.unit_usd, noteInr: b.note_inr ?? '', noteUsd: b.note_usd ?? '',
+    indiaOnly: b.india_only, enquiryOnly: b.enquiry_only, open: b.registration_open, seats: b.seats != null ? String(b.seats) : '',
+  });
+  const [f, setF] = useState(init);
   const [msg, setMsg] = useState('');
-  const dirty = inrV !== (b.fee_inr != null ? String(b.fee_inr) : '') || usdV !== (b.fee_usd != null ? String(b.fee_usd) : '') || note !== (b.fee_note ?? '') || open !== b.registration_open || seats !== (b.seats != null ? String(b.seats) : '');
-  const state = b.fee_inr != null && b.fee_usd != null ? ['ok', 'Both prices set'] : b.fee_inr != null ? ['warn', '₹ only'] : b.fee_usd != null ? ['warn', '$ only'] : ['bad', 'No price'];
+  const set = <K extends keyof ReturnType<typeof init>>(k: K, v: ReturnType<typeof init>[K]) => { setF((x) => ({ ...x, [k]: v })); setMsg(''); };
+  const subj = f.subjects.split(',').map((x) => x.trim()).filter(Boolean);
+  const max = Number(f.max);
+  const slots = Math.max(1, max);
+  const label = (i: number) => (max === 0 ? 'Price' : subj.length === 2 && max === 2 ? (i === 0 ? 'One subject' : 'Both (combo)') : `${i + 1} subject${i ? 's' : ''}`);
+  const hasInr = f.inr.slice(0, slots).some((v) => v !== '');
+  const hasUsd = !f.indiaOnly && f.usd.slice(0, slots).some((v) => v !== '');
+  const state = f.indiaOnly ? (hasInr ? ['ok', 'India only · ₹ set'] : ['bad', 'No price']) : hasInr && hasUsd ? ['ok', '₹ and $ set'] : hasInr ? ['warn', '₹ only'] : hasUsd ? ['warn', '$ only'] : ['bad', 'No price'];
   async function save() {
     setMsg('');
+    const arr = (xs: string[]) => { const out = xs.slice(0, slots).map(numOrNull); return out.every((x) => x == null) ? null : out; };
+    const inr = arr(f.inr); const usd = f.indiaOnly ? null : arr(f.usd);
+    if ([...(inr ?? []), ...(usd ?? [])].some((x) => x == null || !(x > 0))) return setMsg('Fill every price box for a currency, or leave that currency empty.');
+    if (max > subj.length) return setMsg('Subjects allowed cannot be more than the subjects listed.');
     const res = await supabase.from('batches').update({
-      fee_inr: inrV ? Number(inrV) : null, fee_usd: usdV ? Number(usdV) : null, fee_note: note.trim() || null,
-      registration_open: open, seats: seats ? Number(seats) : null,
+      subjects: subj, max_subjects: max, price_inr: inr, price_usd: usd,
+      unit_inr: f.unitInr.trim() || 'month', unit_usd: f.unitUsd.trim() || 'month',
+      note_inr: f.noteInr.trim() || null, note_usd: f.noteUsd.trim() || null,
+      india_only: f.indiaOnly, enquiry_only: f.enquiryOnly, registration_open: f.open, seats: f.seats ? Number(f.seats) : null,
     }).eq('id', b.id);
-    if (res.error) return setMsg('Could not save. Prices must be between 1 and the allowed maximum.');
+    if (res.error) return setMsg(`Could not save: ${res.error.message}`);
     setMsg('Saved.');
     onSaved();
   }
@@ -318,16 +334,34 @@ function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => v
     <div style={{ borderTop: '2px solid #101828', padding: '16px 0' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
         <div><strong style={{ fontSize: 16 }}>{b.name}</strong><div className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null].filter(Boolean).join(' · ') || 'No schedule set'}</div></div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span className={`tag ${state[0]}`}>{state[1]}</span><span className="p-muted" style={{ fontSize: 13 }}>{stat}</span></div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><span className={`tag ${state[0]}`}>{state[1]}</span><span className="p-muted" style={{ fontSize: 13 }}>{stat}</span></div>
       </div>
       <div className="p-form">
-        <label className="p-field">Fee in India (₹)<input type="number" min={1} step="0.01" value={inrV} onChange={(e) => setInrV(e.target.value)} placeholder="e.g. 4999" /></label>
-        <label className="p-field">Fee outside India ($)<input type="number" min={1} step="0.01" value={usdV} onChange={(e) => setUsdV(e.target.value)} placeholder="e.g. 99" /></label>
-        <label className="p-field">Seats (optional)<input type="number" min={1} value={seats} onChange={(e) => setSeats(e.target.value)} placeholder="No limit" /></label>
-        <label className="p-field">Registration<select value={open ? 'open' : 'closed'} onChange={(e) => setOpen(e.target.value === 'open')}><option value="open">Open</option><option value="closed">Closed</option></select></label>
-        <label className="p-field full">Note shown at checkout (optional)<input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Full fee for the 5 month batch" /></label>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><button type="button" className="p-btn" disabled={!dirty} onClick={() => void save()}>Save fees</button>{msg && <span className="p-muted">{msg}</span>}</div>
+        <label className="p-field">Subjects (comma separated)<input value={f.subjects} onChange={(e) => set('subjects', e.target.value)} placeholder="e.g. Mathematics, Science" /></label>
+        <label className="p-field">Subjects a student can pick<select value={f.max} onChange={(e) => set('max', e.target.value)}>{[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n === 0 ? 'No subject choice (single price)' : `Up to ${n}`}</option>)}</select></label>
+        <label className="p-field">Status<select value={f.enquiryOnly ? 'enquiry' : f.open ? 'open' : 'closed'} onChange={(e) => { set('enquiryOnly', e.target.value === 'enquiry'); set('open', e.target.value !== 'closed'); }}><option value="open">Open for registration</option><option value="enquiry">Enquiry only (price shown, no payment)</option><option value="closed">Closed</option></select></label>
+        <label className="p-field">Seats (optional)<input type="number" min={1} value={f.seats} onChange={(e) => set('seats', e.target.value)} placeholder="No limit" /></label>
       </div>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px,100%),1fr))', marginTop: 12 }}>
+        <fieldset style={{ border: '2px dashed #101828', borderRadius: 14, padding: 14, margin: 0 }}>
+          <legend style={{ fontWeight: 700, padding: '0 6px' }}>India (₹)</legend>
+          <div className="p-form">
+            {Array.from({ length: slots }, (_, i) => <label key={i} className="p-field">{label(i)}<input type="number" min={1} step="0.01" value={f.inr[i]} onChange={(e) => set('inr', f.inr.map((v, j) => (j === i ? e.target.value : v)))} /></label>)}
+            <label className="p-field">Charged per<input value={f.unitInr} maxLength={60} onChange={(e) => set('unitInr', e.target.value)} placeholder="month" /></label>
+            <label className="p-field full">Note for Indian visitors<input value={f.noteInr} maxLength={200} onChange={(e) => set('noteInr', e.target.value)} placeholder="e.g. 11 classes per month per subject" /></label>
+          </div>
+        </fieldset>
+        <fieldset style={{ border: '2px dashed #101828', borderRadius: 14, padding: 14, margin: 0, opacity: f.indiaOnly ? 0.55 : 1 }}>
+          <legend style={{ fontWeight: 700, padding: '0 6px' }}>Outside India ($)</legend>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, fontWeight: 600, marginBottom: 10, opacity: 1 }}><input type="checkbox" checked={f.indiaOnly} onChange={(e) => set('indiaOnly', e.target.checked)} /> India only (hide from international visitors)</label>
+          {!f.indiaOnly && <div className="p-form">
+            {Array.from({ length: slots }, (_, i) => <label key={i} className="p-field">{label(i)}<input type="number" min={1} step="0.01" value={f.usd[i]} onChange={(e) => set('usd', f.usd.map((v, j) => (j === i ? e.target.value : v)))} /></label>)}
+            <label className="p-field">Charged per<input value={f.unitUsd} maxLength={60} onChange={(e) => set('unitUsd', e.target.value)} placeholder="month" /></label>
+            <label className="p-field full">Note for international visitors<input value={f.noteUsd} maxLength={200} onChange={(e) => set('noteUsd', e.target.value)} placeholder="e.g. 11 classes per month per subject" /></label>
+          </div>}
+        </fieldset>
+      </div>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 12 }}><button type="button" className="p-btn" onClick={() => void save()}>Save fees</button>{msg && <span className="p-muted">{msg}</span>}</div>
     </div>
   );
 }
@@ -336,13 +370,13 @@ export function AdminFees() {
   const ba = useTable<Batch>('batches', 'sort', true);
   const en = useTable<Enrolment>('enrolments');
   const paid = en.rows.filter((e) => e.status === 'paid');
-  const ready = ba.rows.filter((b) => b.fee_inr != null && b.fee_usd != null).length;
+  const ready = ba.rows.filter((b) => b.price_inr?.length && (b.india_only || b.price_usd?.length)).length;
   return (
     <>
       <PTop eyebrow={`${ready} of ${ba.rows.length} batches fully priced`} title="Fees" right={<Link className="p-btn light" to="/admin/batches">Add or edit batches</Link>} />
       <div className="p-card" style={{ marginBottom: 16 }}>
         <h2>How pricing works</h2>
-        <p className="p-muted">Each batch has two prices. Families in India pay in rupees (₹) and families outside India pay in dollars ($). Parents choose where they are paying from at checkout, and the price they see is the one you set here. A batch with no price for a region shows "Fee coming soon" to those families.</p>
+        <p className="p-muted">Each batch has separate Indian (₹) and international ($) prices; dollars are never converted from rupees. Visitors are detected by location and only ever see their own currency (they can correct it if travelling). Prices are set by how many subjects are chosen, so a combo is simply the two-subject price. Mark a batch "India only" to hide it from international visitors, or "Enquiry only" to show its price without online payment.</p>
         <p className="p-muted" style={{ marginTop: 8 }}>Dollar payments need international payments switched on in your Razorpay account.</p>
       </div>
       <div style={{ display: 'grid', gap: 16 }}>
@@ -379,7 +413,7 @@ export function AdminBatches() {
     const v = fd(e);
     const row = {
       program_slug: v.program_slug, name: v.name.trim(), audience: orNull(v.audience), schedule: orNull(v.schedule),
-      start_date: orNull(v.start_date), seats: v.seats ? Number(v.seats) : null, fee_inr: v.fee_inr ? Number(v.fee_inr) : null, fee_usd: v.fee_usd ? Number(v.fee_usd) : null,
+      start_date: orNull(v.start_date), seats: v.seats ? Number(v.seats) : null,
       registration_open: v.registration_open === 'on', sort: Number(v.sort || 0),
     };
     const res = edit === 'new' ? await supabase.from('batches').insert(row) : await supabase.from('batches').update(row).eq('id', (edit as Batch).id);
@@ -404,8 +438,7 @@ export function AdminBatches() {
           <label className="p-field">Schedule<input name="schedule" maxLength={200} defaultValue={b?.schedule ?? ''} placeholder="e.g. Mon, Wed, Fri · 5 pm IST" /></label>
           <label className="p-field">Start date<input name="start_date" type="date" defaultValue={b?.start_date ?? ''} /></label>
           <label className="p-field">Seats (optional)<input name="seats" type="number" min={1} max={500} defaultValue={b?.seats ?? ''} /></label>
-          <label className="p-field">Fee in $ (optional)<input name="fee_usd" type="number" min={1} step="0.01" defaultValue={b?.fee_usd ?? ''} placeholder="For families outside India" /></label>
-          <label className="p-field">Fee in ₹ (optional)<input name="fee_inr" type="number" min={1} step="0.01" defaultValue={b?.fee_inr ?? ''} placeholder="Full fee for the batch" /></label>
+          <p className="p-muted full" style={{ margin: 0, fontSize: 13 }}>Subjects and prices are set on the <Link to="/admin/fees">Fees</Link> page.</p>
           <label className="p-field">Order on page<input name="sort" type="number" defaultValue={b?.sort ?? 0} /></label>
           <label className="p-field" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input name="registration_open" type="checkbox" defaultChecked={b?.registration_open ?? true} style={{ minHeight: 0, width: 18, height: 18 }} /> Open for registration</label>
           {err && <p className="notice-err full">{err}</p>}
@@ -421,7 +454,7 @@ export function AdminBatches() {
               <tr key={x.id}>
                 <td><strong style={{ fontWeight: 500 }}>{x.name}</strong><div className="p-muted" style={{ fontSize: 12 }}>{x.audience}</div></td>
                 <td>{PROGRAM_NAMES[x.program_slug]}</td><td>{day(x.start_date)}</td>
-                <td>{x.fee_inr != null ? inr(x.fee_inr) : <span className="tag warn">₹ not set</span>}<br />{x.fee_usd != null ? money(x.fee_usd, 'USD') : <span className="tag warn">$ not set</span>}</td>
+                <td>{x.price_inr?.length ? `From ${inr(x.price_inr[0])}` : <span className="tag warn">₹ not set</span>}<br />{x.india_only ? <span className="p-muted" style={{ fontSize: 12 }}>India only</span> : x.price_usd?.length ? `From ${money(x.price_usd[0], 'USD')}` : <span className="tag warn">$ not set</span>}</td>
                 <td>{n}{x.seats ? ` / ${x.seats}` : ''}</td>
                 <td>{x.registration_open ? <span className="tag ok">Open</span> : <span className="tag">Closed</span>}</td>
                 <td style={{ textAlign: 'right' }}><button className="p-btn light sm" onClick={() => setEdit(x)}>Edit</button></td>
@@ -682,7 +715,7 @@ export function AdminPayments() {
             const par = pr.rows.find((x) => x.id === p.parent_id);
             return (
               <tr key={p.id}><td>{day(p.paid_at ?? p.created_at)}</td><td style={{ fontSize: 13 }}>{p.receipt_no ?? '—'}<div className="p-muted" style={{ fontSize: 11 }}>{p.razorpay_payment_id}</div></td><td>{s?.full_name}</td>
-                <td style={{ fontSize: 13 }}>{par?.full_name}<div className="p-muted" style={{ fontSize: 12 }}>{par?.email}</div></td><td>{ba.rows.find((b) => b.id === e?.batch_id)?.name}</td><td><strong>{money(p.amount_inr, p.currency)}</strong></td><td><StatusTag s={p.status} /></td></tr>
+                <td style={{ fontSize: 13 }}>{par?.full_name}<div className="p-muted" style={{ fontSize: 12 }}>{par?.email}</div></td><td>{ba.rows.find((b) => b.id === e?.batch_id)?.name}{e?.subjects?.length ? <div className="p-muted" style={{ fontSize: 12 }}>{e.subjects.join(' + ')}</div> : null}</td><td><strong>{money(p.amount_inr, p.currency)}</strong></td><td><StatusTag s={p.status} /></td></tr>
             );
           })}
           {rows.length === 0 && <tr><td colSpan={7} className="p-muted">No payments yet.</td></tr>}</tbody>

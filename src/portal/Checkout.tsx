@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { PROGRAM_NAMES, day, money, feeFor, regionCurrency, type Cur, type Student } from '../lib/db';
+import { PROGRAM_NAMES, day, money, type Student } from '../lib/db';
+import { useRegion } from '../lib/region';
+import { noteFor, offeredIn, per, priceFor, unitFor } from '../lib/pricing';
+import { RegionNote } from '../site/Pricing';
 import { useAuth } from '../auth/AuthProvider';
 import { useFamily } from './useFamily';
 import { Crumb } from '../site/ui';
@@ -36,15 +39,13 @@ export default function Checkout() {
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // Rupees for visitors in India, dollars elsewhere. Detected from the visitor's location (IP), falling back to the account's phone, location and time zone.
-  const [geo, setGeo] = useState<Cur | null | undefined>(undefined);
-  useEffect(() => {
-    fetch('/api/geo').then((r) => (r.ok ? r.json() : null)).then((g) => setGeo(g?.country ? (g.country === 'IN' ? 'INR' : 'USD') : null)).catch(() => setGeo(null));
-  }, []);
-  const cur: Cur = geo ?? regionCurrency(profile?.phone, profile?.location);
+  // Region (India → ₹, elsewhere → $) comes from IP detection, and the visitor can correct it.
+  const { cur: regionCur } = useRegion();
+  const cur = regionCur ?? 'USD';
+  const [subjects, setSubjects] = useState<string[]>([]);
 
   const options = useMemo(
-    () => batches.filter((b) => b.registration_open && (!program || b.program_slug === program)),
+    () => batches.filter((b) => b.registration_open && !b.enquiry_only && (!program || b.program_slug === program)),
     [batches, program],
   );
   useEffect(() => {
@@ -56,8 +57,18 @@ export default function Checkout() {
   }, [students, studentId, loading]);
 
   const batch = batches.find((b) => b.id === batchId);
+  useEffect(() => { setSubjects(batch && batch.subjects.length === 1 ? [...batch.subjects] : []); }, [batchId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const needsSubjects = !!batch && batch.max_subjects > 0 && batch.subjects.length > 0;
+  const available = !!batch && offeredIn(batch, cur);
+  const amount = batch && available && (!needsSubjects || subjects.length > 0) ? priceFor(batch, cur, subjects.length) : null;
+  const unit = batch ? per(unitFor(batch, cur)) : '';
+  function toggleSubject(sub: string) {
+    if (!batch) return;
+    setSubjects((cur0) => cur0.includes(sub) ? cur0.filter((x) => x !== sub) : cur0.length >= batch.max_subjects ? [...cur0.slice(1), sub] : [...cur0, sub]);
+  }
   const student = students.find((s) => s.id === studentId);
   const alreadyIn = !!enrolments.find((e) => e.batch_id === batchId && e.student_id === studentId && e.status === 'paid');
+  const bankHref = `/contact?program=${batch?.program_slug ?? program ?? ''}`;
   const programName = program ? PROGRAM_NAMES[program] : batch ? PROGRAM_NAMES[batch.program_slug] : 'a program';
 
   async function addStudent(e: FormEvent<HTMLFormElement>) {
@@ -72,10 +83,10 @@ export default function Checkout() {
   }
 
   async function pay() {
-    if (!batch || !student) return;
+    if (!batch || !student || amount == null) return;
     setBusy(true);
     setError('');
-    const { data, error: err } = await supabase.functions.invoke('razorpay-order', { body: { batch_id: batch.id, student_id: student.id, currency: cur } });
+    const { data, error: err } = await supabase.functions.invoke('razorpay-order', { body: { batch_id: batch.id, student_id: student.id, currency: cur, subjects } });
     if (err || !data?.order_id) {
       let msg = 'Could not start the payment. Please try again.';
       try { const j = await (err as { context?: Response })?.context?.json(); if (j?.error) msg = j.error; } catch { /* keep default */ }
@@ -119,7 +130,7 @@ export default function Checkout() {
 
           <div className="p-card">
             <h2>1. Choose a batch</h2>
-            <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>{cur === 'INR' ? 'Prices are shown in rupees (₹) for families in India.' : 'Prices are shown in US dollars ($) for families outside India.'}</p>
+            <RegionNote style={{ margin: '0 0 12px' }} />
             {options.length === 0 ? (
               <div className="p-empty">Registration for this program isn't open right now. <Link to={`/contact${program ? `?program=${program}` : ''}`}>Send us an enquiry</Link> and we'll let you know when it opens.</div>
             ) : (
@@ -129,14 +140,31 @@ export default function Checkout() {
                     <input type="radio" name="batch" checked={b.id === batchId} onChange={() => setBatchId(b.id)} style={{ marginTop: 4, accentColor: '#101828' }} />
                     <span style={{ flex: 1 }}>
                       <strong style={{ display: 'block', fontWeight: 600 }}>{b.name}</strong>
-                      <span className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null, b.fee_note].filter(Boolean).join(' · ')}</span>
+                      <span className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null, noteFor(b, cur) !== b.schedule ? noteFor(b, cur) : null].filter(Boolean).join(' · ')}</span>
                     </span>
-                    <strong style={{ fontWeight: 600 }}>{feeFor(b, cur) != null ? money(feeFor(b, cur), cur) : 'Fee coming soon'}</strong>
+                    <strong style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{!offeredIn(b, cur) ? (b.india_only ? 'India only' : 'Fee coming soon') : `From ${money(priceFor(b, cur, 1), cur)}${per(unitFor(b, cur))}`}</strong>
                   </label>
                 ))}
               </div>
             )}
           </div>
+
+          {batch && needsSubjects && available && (
+            <div className="p-card">
+              <h2>Choose subjects</h2>
+              <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>{batch.max_subjects > 1 ? `Pick up to ${batch.max_subjects} subjects.` : 'Pick one subject.'} {batch.subjects.length === 2 && batch.max_subjects === 2 && priceFor(batch, cur, 2) != null ? `Both together: ${money(priceFor(batch, cur, 2), cur)}${unit}.` : ''}</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                {batch.subjects.map((sub) => (
+                  <label key={sub} className={`p-chip${subjects.includes(sub) ? ' on' : ''}`} style={{ padding: '10px 16px', cursor: 'pointer' }}>
+                    <input type="checkbox" checked={subjects.includes(sub)} onChange={() => toggleSubject(sub)} style={{ accentColor: '#101828' }} />{sub}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+          {batch && !available && (
+            <div className="p-card"><div className="p-empty">{batch.india_only ? 'This batch is currently available only to students in India.' : 'The fee for your region has not been announced yet.'} <Link to={bankHref}>Send us an enquiry</Link> for updates.</div></div>
+          )}
 
           <div className="p-card">
             <h2>2. Student</h2>
@@ -162,26 +190,27 @@ export default function Checkout() {
           <h2>3. Review and pay</h2>
           <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 16px', margin: '18px 0', fontSize: 14 }}>
             <dt className="p-muted">Batch</dt><dd style={{ margin: 0, textAlign: 'right' }}>{batch?.name ?? '—'}</dd>
+            {needsSubjects && <><dt className="p-muted">Subjects</dt><dd style={{ margin: 0, textAlign: 'right' }}>{subjects.length ? subjects.join(' + ') : '—'}</dd></>}
+            {needsSubjects && subjects.length > 0 && batch && <><dt className="p-muted">Fee</dt><dd style={{ margin: 0, textAlign: 'right' }}>{subjects.length > 1 ? 'Combo price' : 'Single subject'}</dd></>}
             <dt className="p-muted">Student</dt><dd style={{ margin: 0, textAlign: 'right' }}>{student ? `${student.full_name} · ${student.grade}` : '—'}</dd>
             <dt className="p-muted">Parent</dt><dd style={{ margin: 0, textAlign: 'right' }}>{profile?.full_name ?? (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email}</dd>
           </dl>
           <div style={{ borderTop: '2px dashed #101828', paddingTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span style={{ fontWeight: 500 }}>Total</span>
-            <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{feeFor(batch, cur) != null ? money(feeFor(batch, cur), cur) : '—'}</span>
+            <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{amount != null ? money(amount, cur) : '—'}{amount != null && <small style={{ fontSize: 14, fontWeight: 500 }}>{unit}</small>}</span>
           </div>
-          {batch && feeFor(batch, cur) == null ? (
-            <div style={{ marginTop: 18 }}>
-              <p className="p-muted">Fees for this batch will be announced soon. Send an enquiry and we'll share the details.</p>
-              <Link className="p-btn" style={{ width: '100%', marginTop: 14 }} to={`/contact?program=${batch.program_slug}`}>Ask about fees</Link>
-            </div>
-          ) : alreadyIn ? (
-            <p className="notice-ok" style={{ marginTop: 18 }}>{student?.full_name} is already enrolled in this batch. <Link to="/dashboard">Go to dashboard</Link></p>
+          {batch && !available ? (
+            <p className="p-muted" style={{ marginTop: 18 }}>{batch.india_only ? 'Available only to students in India.' : 'Fee not announced for your region yet.'}</p>
           ) : (
-            <button type="button" className="p-btn" style={{ width: '100%', marginTop: 18 }} disabled={!batch || !student || busy || geo === undefined} onClick={() => void pay()}>
-              {busy ? 'Opening secure payment…' : `Pay ${money(feeFor(batch, cur), cur)}`}
-            </button>
+            <>
+              {alreadyIn && <p className="notice-ok" style={{ marginTop: 18 }}>{student?.full_name} is already enrolled in this batch. Paying again adds another month. <Link to="/dashboard">Go to dashboard</Link></p>}
+              <button type="button" className="p-btn" style={{ width: '100%', marginTop: 18 }} disabled={!batch || !student || busy || amount == null || !regionCur} onClick={() => void pay()}>
+                {busy ? 'Opening secure payment…' : amount == null ? (needsSubjects ? 'Choose subjects to continue' : 'Pay') : `Pay ${money(amount, cur)}${unitFor(batch!, cur) === 'month' ? ' for this month' : ''}`}
+              </button>
+              <p className="p-muted" style={{ fontSize: 13, marginTop: 10, textAlign: 'center' }}>Prefer a bank transfer? <Link to={bankHref}>Ask us for the details</Link></p>
+            </>
           )}
-          <p className="p-muted" style={{ fontSize: 12, marginTop: 14 }}>🔒 Secure payment by Razorpay: UPI, cards, netbanking and wallets. See our <Link to="/policies#enrollment-payment">enrollment &amp; payment policy</Link>.</p>
+          <p className="p-muted" style={{ fontSize: 12, marginTop: 14 }}>🔒 Secure payment by Razorpay. {cur === 'INR' ? 'UPI, cards, netbanking and wallets in rupees.' : 'International cards in US dollars.'} See our <Link to="/policies#enrollment-payment">enrollment &amp; payment policy</Link>.</p>
         </aside>
       </div>
     </section>

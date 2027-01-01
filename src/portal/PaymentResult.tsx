@@ -99,9 +99,10 @@ export function PaymentSuccess() {
 }
 
 function Receipt({ full }: { full: Full }) {
-  const { pay, batch, student } = full;
+  const { pay, batch, student, enrol } = full;
   const rows: [string, string][] = [
     ['Student', `${student.full_name} · ${student.grade}`],
+    ...(enrol.subjects?.length ? [['Subjects', enrol.subjects.join(' + ')] as [string, string]] : []),
     ['Receipt no.', pay.receipt_no ?? 'Issued once confirmed'],
     ['Date', day(pay.paid_at ?? pay.created_at)],
     ['Payment method', pay.method ? pay.method.toUpperCase() : '—'],

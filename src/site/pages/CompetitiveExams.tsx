@@ -1,6 +1,8 @@
 import { EXAM_APPROACH, EXAM_UPCOMING } from '../content';
 import EnquiryForm from '../EnquiryForm';
 import { Art, Cta, FlowSteps, Obj, PageHero, Rows, SecHead } from '../ui';
+import { PriceCard, RegionNote } from '../Pricing';
+import { useRegion } from '../../lib/region';
 
 const FORMATS = ['Small-group live online sessions', 'Subject-specific preparation', 'Focused revision batches', 'Topic-wise practice sessions', 'Individual academic support, where available'];
 const WINDOWS = ['Examination schedules', 'Student interest and demand', 'Subject availability', 'Batch planning and faculty availability'];
@@ -12,14 +14,16 @@ const AFTER: [string, string][] = [
 ];
 
 export default function CompetitiveExams() {
+  // The NEET Revision Batch is offered only to students in India; international visitors don't see it.
+  const india = useRegion().region === 'IN';
   return (
     <>
       <PageHero
         crumb={[['Home', '/'], ['Programs', '/programs'], ['Competitive Exams']]}
-        eyebrow={<><span className="pill" style={{ background: '#0E1B2E', color: '#fff', border: 0, padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>● Now offered</span>NEET-UG</>}
+        eyebrow={<><span className="pill" style={{ background: '#0E1B2E', color: '#fff', border: 0, padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>{india ? '● Now open' : 'Launching soon'}</span>{india ? 'NEET Revision Batch' : 'Competitive examinations'}</>}
         title={<>Competitive<br />Exam Prep</>}
-        lead="Competitive exams test reasoning, not memory. We build conceptual clarity, analytical thinking and exam practice, starting with NEET-UG."
-        actions={[['Register for NEET-UG', '/checkout?program=competitive-exams'], ['Register interest', '#enquire']]}
+        lead={india ? 'Competitive exams test reasoning, not memory. We build conceptual clarity, analytical thinking and exam practice, starting with a NEET Revision Batch in Biology and Chemistry.' : 'Competitive exams test reasoning, not memory. Our preparation programs are launching soon. Enquire now and we will keep you updated.'}
+        actions={india ? [['Register for NEET revision', '/checkout?program=competitive-exams'], ['Other exams', '#other']] : [['Enquire for updates', '#enquire'], ['Our approach', '#approach']]}
         art={<Art image="program-competitive-exams" bg="linear-gradient(150deg,#E4E9EC,#C6D2D6)" objects={[
           { name: 'dna', style: { left: '10%', top: '10%', width: '18%' }, r: -10 },
           { name: 'flask', style: { right: '12%', top: '10%', width: '20%' }, r: 8 },
@@ -27,36 +31,37 @@ export default function CompetitiveExams() {
           { name: 'books', style: { left: '6%', bottom: '8%', width: '24%' } },
           { name: 'cap', style: { right: '8%', bottom: '10%', width: '22%' }, r: 6 },
         ]} />}
-        stats={[['NEET-UG', 'Offered now'], ['2', 'Subjects: Bio, Chem'], ['30+', 'Exams in the pipeline']]}
+        stats={india ? [['NEET', 'Revision batch, India'], ['2', 'Subjects: Bio, Chem'], ['~12', 'Classes a month per subject']] : [['Soon', 'Programs launching'], ['30+', 'Exams in the pipeline']]}
       />
 
-      <section className="wrap sec split" style={{ alignItems: 'center' }}>
-        <div>
-          <p className="eyebrow">Currently offered</p>
-          <h2 className="h2">NEET-UG preparation</h2>
-          <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Focused Biology and Chemistry preparation for students aspiring to medical and allied health sciences.</p>
-        </div>
-        <div className="panel">
-          <table className="tbl"><tbody>
-            <tr><th scope="row">Subjects</th><td>Biology, Chemistry</td></tr>
-            <tr><th scope="row">Format</th><td>Live online sessions</td></tr>
-            <tr><th scope="row">Batch</th><td>Small group, subject to availability</td></tr>
-            <tr><th scope="row">Includes</th><td>Topic-wise learning and revision, application questions, exam-style problem-solving, regular progress evaluation</td></tr>
-            <tr><th scope="row">Registration</th><td>During announced enrolment windows</td></tr>
-          </tbody></table>
-        </div>
-      </section>
+      {india && (
+        <section id="neet" className="wrap sec split" style={{ alignItems: 'center', scrollMarginTop: 16 }}>
+          <div>
+            <p className="eyebrow">Now open · India only</p>
+            <h2 className="h2">NEET Revision Batch</h2>
+            <p className="body" style={{ marginTop: 14, maxWidth: 460 }}>Focused revision in Biology and Chemistry for NEET-UG aspirants in India. Choose Biology, Chemistry or both. Each subject has 3 live classes a week, about 12 classes a month.</p>
+            <table className="tbl" style={{ marginTop: 16 }}><tbody>
+              <tr><th scope="row">Subjects</th><td>Biology, Chemistry</td></tr>
+              <tr><th scope="row">Classes</th><td>3 a week per subject (about 12 a month)</td></tr>
+              <tr><th scope="row">Format</th><td>Live online, small group</td></tr>
+              <tr><th scope="row">Includes</th><td>Topic-wise revision, application questions, exam-style problem-solving, regular progress evaluation</td></tr>
+            </tbody></table>
+          </div>
+          <PriceCard slug="competitive-exams" title="Monthly fees" action={['Choose subjects and register', '/checkout?program=competitive-exams']} />
+        </section>
+      )}
 
-      <section className="wrap sec">
+      <section id="approach" className="wrap sec" style={{ scrollMarginTop: 16 }}>
         <SecHead eyebrow="Our approach" title="Preparation begins with understanding" />
         <Rows items={EXAM_APPROACH} min={300} />
       </section>
 
-      <section className="wrap sec">
+      <section id="other" className="wrap sec" style={{ scrollMarginTop: 16 }}>
         <div className="band on-dark">
           <span className="deco-sm"><Obj name="globe" style={{ right: 20, top: 14, width: 80 }} /></span>
-          <p className="eyebrow" style={{ color: '#A3A5AB' }}>Upcoming programs</p>
-          <h2 className="h2" style={{ maxWidth: 620, marginBottom: 24 }}>Exams we're working towards</h2>
+          <p className="eyebrow" style={{ color: '#A3A5AB' }}><span className="pill" style={{ background: '#FFD23F', color: '#101828', border: 0, padding: '3px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 12 }}>Launching soon</span>Other competitive examinations</p>
+          <h2 className="h2" style={{ maxWidth: 620, marginBottom: 12 }}>Exams we're working towards</h2>
+          <p className="body" style={{ maxWidth: 620, marginBottom: 24, color: '#D0D5DD', position: 'relative' }}>These programs are not open for registration yet. <a href="#enquire" style={{ color: '#FFD23F', fontWeight: 700 }}>Enquire now</a> to tell us which exam you are preparing for and get updates when it launches.</p>
           <div className="exams" style={{ position: 'relative' }}>
             {EXAM_UPCOMING.map((part) => (
               <div key={part.part} className="exam-part">
@@ -129,7 +134,8 @@ export default function CompetitiveExams() {
         </div>
       </section>
 
-      <Cta title="Let your preparation begin with understanding." primary={['Register for NEET-UG', '/checkout?program=competitive-exams']} secondary={['Send a message', '/contact']} />
+      <Cta title="Let your preparation begin with understanding." primary={india ? ['Register for NEET revision', '/checkout?program=competitive-exams'] : ['Enquire for updates', '#enquire']} secondary={['Send a message', '/contact']} />
+      <div className="wrap" style={{ padding: '14px 0 28px' }}><RegionNote /></div>
     </>
   );
 }

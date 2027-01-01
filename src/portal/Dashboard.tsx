@@ -274,7 +274,7 @@ export function Payments() {
               const b = f.batches.find((x) => x.id === e?.batch_id);
               const s = f.students.find((x) => x.id === e?.student_id);
               return (
-                <tr key={p.id}><td>{day(p.paid_at ?? p.created_at)}</td><td>{b?.name ?? '—'}</td><td>{s?.full_name ?? '—'}</td><td><strong>{money(p.amount_inr, p.currency)}</strong></td><td><StatusTag s={p.status} /></td>
+                <tr key={p.id}><td>{day(p.paid_at ?? p.created_at)}</td><td>{b?.name ?? '—'}{e?.subjects?.length ? <div className="p-muted" style={{ fontSize: 12 }}>{e.subjects.join(' + ')}</div> : null}</td><td>{s?.full_name ?? '—'}</td><td><strong>{money(p.amount_inr, p.currency)}</strong></td><td><StatusTag s={p.status} /></td>
                   <td style={{ textAlign: 'right' }}>{p.status === 'paid' && <Link to={`/payment/success?id=${p.id}`} style={{ fontSize: 13, fontWeight: 500 }}>Receipt ↓</Link>}</td></tr>
               );
             })}</tbody>

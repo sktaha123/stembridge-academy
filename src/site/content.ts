@@ -25,7 +25,7 @@ export const PROGRAMS: ProgramSummary[] = [
     name: 'Advanced Program',
     audience: 'Standards 8–12',
     short: 'Biology, Chemistry, Physics and Maths, matched to each standard.',
-    meta: '5 months · 11 classes per month per subject',
+    meta: '5 months · choose 1 or 2 subjects',
     tag: 'Std 8–12 · Winter 2027',
     bg: 'linear-gradient(150deg,#E6E1FB,#C8BDF3)',
   },
@@ -41,10 +41,10 @@ export const PROGRAMS: ProgramSummary[] = [
   {
     slug: 'competitive-exams',
     name: 'Competitive Exams',
-    audience: 'NEET-UG now offered',
-    short: 'Focused Biology and Chemistry preparation. More exams coming soon.',
+    audience: 'NEET revision · more exams soon',
+    short: 'NEET Revision Batch in Biology and Chemistry for students in India. More exams launching soon.',
     meta: 'Live online · small groups',
-    tag: 'NEET-UG · Now offered',
+    tag: 'NEET Revision · India',
     bg: 'linear-gradient(150deg,#DCE8E1,#9BB0A5)',
   },
   {
@@ -198,6 +198,7 @@ export const P11_FORMAT: [string, string][] = [
   ['Programme duration', 'Individually determined'],
   ['Learning resources', 'Customised materials'],
   ['Assessment', 'Regular progress evaluation'],
+  ['Fees', 'No fixed fee. We review your enquiry and send personalised fee details'],
   ['Fees', 'Individually quoted based on the requested learning requirements'],
 ];
 export const P11_WHO = [
@@ -211,6 +212,14 @@ export const P11_WHO = [
 ];
 
 // ---- Competitive exams ----
+/** What international visitors see for Competitive Exams (the NEET Revision Batch is India only). */
+export const COMPETITIVE_INTL = {
+  audience: 'Launching soon',
+  short: 'Preparation for competitive examinations is launching soon. Enquire to get updates.',
+  meta: 'Live online · enquire for updates',
+  tag: 'Launching soon',
+};
+
 export const EXAM_APPROACH = [
   ['Conceptual clarity', 'Understand the underlying principles rather than relying on memorisation.'],
   ['Subject-specific learning', 'Build strong understanding of the topics relevant to the selected examination.'],

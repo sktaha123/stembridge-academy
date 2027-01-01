@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthProvider';
+import { RegionProvider } from './lib/region';
 import { RequireAdmin, RequireAuth } from './auth/Guards';
 import SiteLayout from './site/SiteLayout';
 
@@ -54,6 +55,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+      <RegionProvider>
         <Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F3EE' }} />}>
         <Routes>
           <Route element={<SiteLayout />}>
@@ -107,6 +109,7 @@ export default function App() {
           <Route element={<SiteLayout />}><Route path="*" element={<NotFoundPage />} /></Route>
         </Routes>
         </Suspense>
+      </RegionProvider>
       </AuthProvider>
     </BrowserRouter>
   );

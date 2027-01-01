@@ -14,7 +14,7 @@ const FAQ: { group: string; items: [string, string][] }[] = [
     ['How does Personalized 1:1 learning work?', 'You tell us what you want to learn. We have an initial discussion, prepare an individual learning roadmap, and schedule live one-on-one sessions at mutually agreed times. The plan adapts as you progress.'],
     ['Can students request their own subjects and topics?', 'Yes, in Personalized 1:1. There is no fixed syllabus: students can request any STEM subject, chapter or topic, inside or beyond their curriculum.'],
     ['Can a student join more than one program?', '[Answer to be confirmed by the academy.]'],
-    ['Do you offer academic counselling?', 'Yes. Private one-on-one academic counselling with Maria is available online, by appointment, for students, parents or both. It covers learning gaps, subject choices, study approaches, homeschooling and exam readiness. It is academic guidance, not clinical or psychological counselling. Fees are shared before booking.'],
+    ['Do you offer academic counselling?', 'Yes. Private one-on-one academic counselling with Maria is available online, by appointment, for students, parents or both. It covers learning gaps, subject choices, study approaches, homeschooling and exam readiness. It is academic guidance, not clinical or psychological counselling. The session fee is shown on the Academic Counselling page for your region.'],
     ['Is competitive examination preparation available?', 'Yes. NEET-UG preparation in Biology and Chemistry is offered now. Other examinations are planned; you can register your interest on the Competitive Exams page.'],
   ] },
   { group: 'Classes and teaching', items: [
@@ -25,11 +25,11 @@ const FAQ: { group: string; items: [string, string][] }[] = [
     ['Can parents receive progress updates?', 'Yes. Parents receive regular reports on what the student is learning, their progress and where support is needed.'],
   ] },
   { group: 'Enrollment and fees', items: [
-    ['How can students enroll?', 'Send an enquiry through this website. We will discuss the right program, share details and fees, and then complete enrollment.'],
+    ['How can students enroll?', 'For Foundation, Advanced and the NEET Revision Batch (India), create an account, choose the program and subjects, review the fee summary and pay online. For Personalised classes and Academic Counselling, send an enquiry and we will get back to you.'],
     ['Can parents request a trial session?', '[Answer to be confirmed by the academy.]'],
-    ['How are fees determined?', 'Batch program fees are shared when you enquire. Personalized 1:1 fees are quoted individually, based on the learning requirements.'],
-    ['Are international students accepted?', 'Yes. Learners from outside India are welcome.'],
-    ['What payment methods are available?', '[Payment methods to be confirmed by the academy.]'],
+    ['How are fees determined?', 'Each program page shows its monthly fees. Families in India see prices in rupees and families outside India see prices in US dollars; the two are set separately. Combo prices apply when you choose two subjects. Personalised class fees are quoted individually after we review your enquiry.'],
+    ['Are international students accepted?', 'Yes. Learners from outside India are welcome and see international prices in US dollars. The NEET Revision Batch is currently available only to students in India.'],
+    ['What payment methods are available?', 'Online payments are handled by Razorpay. In India you can pay in rupees by UPI, cards, netbanking or wallets. International families pay in US dollars by card, where international payments are enabled. If you prefer a bank transfer, ask us for the details.'],
   ] },
 ];
 
