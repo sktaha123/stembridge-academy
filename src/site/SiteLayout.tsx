@@ -20,7 +20,7 @@ const TITLES: Record<string, string> = {
   '/programs': 'Programs', '/programs/foundation': 'Foundation Program (Grades 4–7)', '/programs/advanced': 'Advanced Program (Std 8–12)',
   '/programs/personalized': 'Personalized 1:1 Learning', '/programs/competitive-exams': 'Competitive Exam Preparation (NEET-UG)',
   '/programs/academic-counselling': 'Academic Counselling', '/about': 'About', '/how-we-teach': 'How We Teach', '/homeschooling': 'Homeschooling',
-  '/learning-experiences': 'Learning Experiences', '/faq': 'FAQ', '/contact': 'Contact & Enrolment', '/policies': 'Policies', '/checkout': 'Register',
+  '/learning-experiences': 'Learning Experiences', '/faq': 'FAQ', '/contact': 'Contact & Enrolment', '/free-demo': 'Free Demo Class', '/policies': 'Policies', '/checkout': 'Register',
 };
 
 function ScrollManager() {
@@ -112,6 +112,7 @@ function Header() {
         <NavLink end to="/how-we-teach">How We Teach</NavLink>
         <NavLink end to="/about">About Maria</NavLink>
         <NavLink end to="/faq">FAQ</NavLink>
+        <NavLink end to="/free-demo">Free demo class</NavLink>
         <NavLink end to="/contact">Contact</NavLink>
         <NavLink end to={account}>{session ? 'My account' : 'Log in'}</NavLink>
       </nav>
@@ -138,6 +139,7 @@ function Footer() {
       </div>
       <div>
         <h4>Contact</h4>
+        <Link to="/free-demo">Book a free demo</Link>
         <Link to="/contact">Send a message</Link>
         <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><WhatsAppIcon size={14} />WhatsApp</a>
         <a href={THREADS} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><ThreadsIcon size={14} />@bridgingstemwith_maria</a>

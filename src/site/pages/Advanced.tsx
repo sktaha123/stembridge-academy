@@ -108,7 +108,7 @@ export default function Advanced() {
         </div>
       </section>
 
-      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/checkout?program=advanced']} secondary={['Send a message', '/contact']} />
+      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/checkout?program=advanced']} secondary={['Book a free demo', '/free-demo?program=advanced']} />
     </>
   );
 }

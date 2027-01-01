@@ -150,3 +150,7 @@
   .nb-co .co-promo-saves > div { flex: 1 1 100%; }
   .nb-co .co-promo .p-btn { width: 100%; justify-self: stretch; }
 }
+.nb-co .co-promo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.nb-co .co-demo-link { font-size: 14px; font-weight: 600; color: #101828; text-decoration: underline; text-decoration-color: #FF4F8B; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.p-demo-tag { display: inline-block; background: #FF4F8B; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 6px; border: 1.5px solid #101828; }
+@media (max-width: 560px) { .nb-co .co-promo-actions { flex-direction: column; align-items: stretch; text-align: center; } }

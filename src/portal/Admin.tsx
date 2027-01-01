@@ -75,6 +75,7 @@ export function AdminToday() {
   const today = new Date().toDateString();
   const todays = cls.rows.filter((c) => new Date(c.starts_at).toDateString() === today);
   const fresh = enq.rows.filter((e) => e.status === 'new');
+  const demos = enq.rows.filter((e) => e.kind === 'demo' && e.status !== 'closed');
   const paid = pay.rows.filter((p) => p.status === 'paid');
   const stuck = pay.rows.filter((p) => p.status === 'failed').slice(0, 5);
   const month = paid.filter((p) => new Date(p.paid_at ?? p.created_at).getMonth() === new Date().getMonth() && new Date(p.paid_at ?? p.created_at).getFullYear() === new Date().getFullYear());
@@ -107,6 +108,16 @@ export function AdminToday() {
           ))}
         </div>
         <div className="p-card">
+          <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>Free demo requests {demos.length > 0 && <span className="p-demo-tag">{demos.length}</span>}</h2>
+          {demos.length === 0 ? <p className="p-muted">No pending demo requests.</p> : demos.slice(0, 6).map((e) => (
+            <Link key={e.id} to={`/admin/inbox?id=${e.id}`} style={{ display: 'block', textDecoration: 'none', padding: '10px 0', borderBottom: '1px solid #f0f1ee' }}>
+              <strong style={{ fontWeight: 600, fontSize: 14 }}>{String(e.details?.student_name ?? e.name)}</strong> <span className="p-muted" style={{ fontSize: 12 }}>· {String(e.details?.grade ?? '')} · {day(e.created_at)}{e.status === 'new' ? ' · new' : ''}</span>
+              <span className="p-muted" style={{ display: 'block', fontSize: 13 }}>{[e.program, Array.isArray(e.details?.subjects) ? (e.details.subjects as string[]).join(', ') : null, e.details?.preferred_time as string | undefined].filter(Boolean).join(' · ')}</span>
+            </Link>
+          ))}
+          {demos.length > 0 && <Link to="/admin/inbox" className="p-btn light sm" style={{ marginTop: 10 }}>Open inbox</Link>}
+        </div>
+        <div className="p-card">
           <h2>Classes today</h2>
           {todays.length === 0 ? <p className="p-muted">No classes scheduled today.</p> : todays.map((c) => (
             <p key={c.id} style={{ margin: '0 0 10px', fontSize: 14 }}><strong style={{ fontWeight: 500 }}>{new Date(c.starts_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</strong> · {c.subject} · {bat.rows.find((b) => b.id === c.batch_id)?.name}</p>
@@ -122,7 +133,7 @@ export function AdminToday() {
 }
 
 // ---------- Inbox ----------
-const KIND: Record<string, string> = { message: 'Message', contact: 'Program enquiry', personalized: '1:1 request', homeschool: 'Homeschool', competitive: 'Competitive exams', counselling: 'Counselling', program: 'Program' };
+const KIND: Record<string, string> = { demo: 'Free demo', message: 'Message', contact: 'Program enquiry', personalized: '1:1 request', homeschool: 'Homeschool', competitive: 'Competitive exams', counselling: 'Counselling', program: 'Program' };
 const STATUS = ['new', 'open', 'waiting', 'closed'] as const;
 const label = (k: string) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
@@ -130,7 +141,7 @@ export function AdminInbox() {
   const [params, setParams] = useSearchParams();
   const enq = useTable<Enquiry>('enquiries');
   const [msgs, setMsgs] = useState<EnquiryMessage[]>([]);
-  const [filter, setFilter] = useState<'active' | 'all' | (typeof STATUS)[number]>('active');
+  const [filter, setFilter] = useState<'active' | 'all' | 'demo' | (typeof STATUS)[number]>('active');
   const [err, setErr] = useState('');
   const openId = params.get('id');
 
@@ -140,7 +151,7 @@ export function AdminInbox() {
   }, []);
   useEffect(() => { void loadMsgs(); }, [loadMsgs]);
 
-  const shown = enq.rows.filter((r) => filter === 'all' || (filter === 'active' ? r.status !== 'closed' : r.status === filter));
+  const shown = enq.rows.filter((r) => filter === 'all' || (filter === 'demo' ? r.kind === 'demo' : filter === 'active' ? r.status !== 'closed' : r.status === filter));
   const open = enq.rows.find((r) => r.id === openId);
 
   async function update(id: string, patch: Partial<Pick<Enquiry, 'status' | 'admin_note'>>) {
@@ -171,6 +182,7 @@ export function AdminInbox() {
         <label className="p-field" style={{ minWidth: 180 }}>Show
           <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
             <option value="active">Not closed</option>
+            <option value="demo">Free demo requests</option>
             {STATUS.map((s) => <option key={s} value={s}>{label(s === 'waiting' ? 'waiting on parent' : s)}</option>)}
             <option value="all">All</option>
           </select>
@@ -187,7 +199,7 @@ export function AdminInbox() {
                 <strong style={{ fontWeight: r.status === 'new' ? 700 : 500, fontSize: 14 }}>{r.name}</strong>
                 <span className="p-muted" style={{ fontSize: 12, marginLeft: 'auto' }}>{day(r.created_at)}</span>
               </span>
-              <span className="p-muted" style={{ display: 'block', fontSize: 12 }}>{KIND[r.kind] ?? r.kind}{r.program ? ` · ${r.program}` : ''}</span>
+              <span className="p-muted" style={{ display: 'block', fontSize: 12 }}>{r.kind === 'demo' && <span className="p-demo-tag">Free demo</span>}{KIND[r.kind] ?? r.kind}{r.program ? ` · ${r.program}` : ''}</span>
               <span className="p-muted" style={{ display: 'block', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.message}</span>
             </button>
           ))}

@@ -104,7 +104,7 @@ export default function Foundation() {
 
 
 
-      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/checkout?program=foundation']} secondary={['Send a message', '/contact']} />
+      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/checkout?program=foundation']} secondary={['Book a free demo', '/free-demo?program=foundation']} />
     </>
   );
 }

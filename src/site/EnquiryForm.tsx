@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
 
-export type EnquiryKind = 'contact' | 'message' | 'personalized' | 'homeschool' | 'competitive' | 'counselling' | 'program';
+export type EnquiryKind = 'contact' | 'message' | 'personalized' | 'homeschool' | 'competitive' | 'counselling' | 'program' | 'demo';
 
 export type Field =
   | { name: string; label: string; type?: 'text' | 'email' | 'tel' | 'number'; required?: boolean; full?: boolean; placeholder?: string }

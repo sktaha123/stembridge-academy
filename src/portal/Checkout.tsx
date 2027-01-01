@@ -180,7 +180,10 @@ export default function Checkout() {
                   <div key={x.name}><span>{x.name}</span><strong>Save {money(x.save, cur)} per month</strong></div>
                 ))}
               </div>
+              <div className="co-promo-actions">
               <button type="button" className="p-btn" onClick={() => document.getElementById('co-choose')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Explore Programs &amp; Save</button>
+              <Link className="co-demo-link" to={`/free-demo${program ? `?program=${program}` : ''}`}>Not sure yet? Book a free demo class</Link>
+              </div>
             </div>
           )}
 

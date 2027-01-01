@@ -16,6 +16,7 @@ const About = lazy(() => import('./site/pages/About'));
 const HowWeTeach = lazy(() => import('./site/pages/HowWeTeach'));
 const Faq = lazy(() => import('./site/pages/Faq'));
 const Contact = lazy(() => import('./site/pages/Contact'));
+const FreeDemo = lazy(() => import('./site/pages/FreeDemo'));
 const Policies = lazy(() => import('./site/pages/Policies'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/learning-experiences" element={<Navigate to="/" replace />} />
             <Route path="/faq" element={<Faq />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/free-demo" element={<FreeDemo />} />
             <Route path="/policies" element={<Policies />} />
             <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
             <Route path="/payment/success" element={<RequireAuth><PaymentSuccess /></RequireAuth>} />
