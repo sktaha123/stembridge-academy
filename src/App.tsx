@@ -102,7 +102,7 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/account" element={<Navigate to="/dashboard/profile" replace />} />
-          <Route path="*" element={<NotFoundPage />} />
+          <Route element={<SiteLayout />}><Route path="*" element={<NotFoundPage />} /></Route>
         </Routes>
         </Suspense>
       </AuthProvider>

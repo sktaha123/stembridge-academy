@@ -39,7 +39,7 @@ export default function Faq() {
         <Crumb items={[['Home', '/'], ['FAQ']]} />
         <div className="sec-head" style={{ paddingTop: 'clamp(20px,3vw,36px)' }}>
           <h1 className="h1">FAQ</h1>
-          <p className="body">More questions? <Link to="/contact">Message us</Link> or WhatsApp +91 81698 72466.</p>
+          <p className="body">More questions? <Link to="/contact">Message us</Link> or WhatsApp <span style={{ whiteSpace: 'nowrap' }}>+91 81698 72466</span>.</p>
         </div>
       </section>
       <section className="wrap faq" style={{ display: 'grid', gap: 'clamp(28px,4vw,44px)', paddingTop: 12 }}>
