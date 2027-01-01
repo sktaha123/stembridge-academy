@@ -36,8 +36,12 @@ export default function Checkout() {
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // Rupees for families in India, dollars elsewhere. Worked out from the account's phone number and location, with the device time zone as a last resort.
-  const cur: Cur = regionCurrency(profile?.phone, profile?.location);
+  // Rupees for visitors in India, dollars elsewhere. Detected from the visitor's location (IP), falling back to the account's phone, location and time zone.
+  const [geo, setGeo] = useState<Cur | null | undefined>(undefined);
+  useEffect(() => {
+    fetch('/api/geo').then((r) => (r.ok ? r.json() : null)).then((g) => setGeo(g?.country ? (g.country === 'IN' ? 'INR' : 'USD') : null)).catch(() => setGeo(null));
+  }, []);
+  const cur: Cur = geo ?? regionCurrency(profile?.phone, profile?.location);
 
   const options = useMemo(
     () => batches.filter((b) => b.registration_open && (!program || b.program_slug === program)),
@@ -173,7 +177,7 @@ export default function Checkout() {
           ) : alreadyIn ? (
             <p className="notice-ok" style={{ marginTop: 18 }}>{student?.full_name} is already enrolled in this batch. <Link to="/dashboard">Go to dashboard</Link></p>
           ) : (
-            <button type="button" className="p-btn" style={{ width: '100%', marginTop: 18 }} disabled={!batch || !student || busy} onClick={() => void pay()}>
+            <button type="button" className="p-btn" style={{ width: '100%', marginTop: 18 }} disabled={!batch || !student || busy || geo === undefined} onClick={() => void pay()}>
               {busy ? 'Opening secure payment…' : `Pay ${money(feeFor(batch, cur), cur)}`}
             </button>
           )}
