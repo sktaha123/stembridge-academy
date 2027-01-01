@@ -1,3 +1,4 @@
+import RouteErrorBoundary from './components/RouteErrorBoundary';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthProvider';
@@ -57,6 +58,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
       <RegionProvider>
+        <RouteErrorBoundary>
         <Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F3EE' }} />}>
         <Routes>
           <Route element={<SiteLayout />}>
@@ -111,6 +113,7 @@ export default function App() {
           <Route element={<SiteLayout />}><Route path="*" element={<NotFoundPage />} /></Route>
         </Routes>
         </Suspense>
+        </RouteErrorBoundary>
       </RegionProvider>
       </AuthProvider>
     </BrowserRouter>
