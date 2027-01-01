@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase, type Profile } from '../lib/supabase';
+import AdminInbox from './AdminInbox';
 
 export default function AdminPage() {
   const { signOut } = useAuth();
@@ -9,6 +10,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [tab, setTab] = useState<'inbox' | 'users'>('inbox');
 
   useEffect(() => {
     supabase
@@ -40,6 +42,14 @@ export default function AdminPage() {
         </div>
       </header>
       <section className="dash__body dash__body--wide">
+        <div role="tablist" aria-label="Admin sections" style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
+          {(['inbox', 'users'] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'btn' : 'btn btn--ghost'} onClick={() => setTab(t)}>
+              {t === 'inbox' ? 'Inbox' : 'Registered users'}
+            </button>
+          ))}
+        </div>
+        {tab === 'inbox' ? <AdminInbox /> : <>
         <div className="dash__row">
           <div>
             <h1 className="dash__title">Registered users</h1>
@@ -72,6 +82,7 @@ export default function AdminPage() {
             </tbody>
           </table>
         </div>
+        </>}
       </section>
     </main>
   );
