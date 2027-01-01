@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Art, Cta, FlowSteps, Obj, ProgramCards, SecHead } from '../ui';
+import { Cta, Doodles, FlowSteps, NOTES, Obj, ProgramCards, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
 
 const FLOW: [string, string][] = [
@@ -10,67 +10,41 @@ const FLOW: [string, string][] = [
 ];
 const SUBJECTS: [string, ObjectName][] = [['Biology', 'dna'], ['Chemistry', 'flask'], ['Physics', 'atom'], ['Mathematics', 'pi']];
 
-function InlinePill({ bg, w, children }: { bg: string; w: string; children: React.ReactNode }) {
-  return (
-    <span aria-hidden="true" style={{ position: 'relative', display: 'inline-block', width: w, height: '.74em', borderRadius: 999, overflow: 'hidden', background: bg, verticalAlign: 'middle', margin: '0 .08em' }}>
-      {children}
-    </span>
-  );
-}
 
 export default function Home() {
   return (
     <>
-      <section className="wrap float-ok" style={{ textAlign: 'center', paddingTop: 'clamp(28px,4.4vw,56px)' }}>
-        <h1 className="h1" style={{ fontSize: 'clamp(40px,7vw,104px)' }}>
-          Building Thinkers,<br />
-          <InlinePill bg="#E2E8F6" w="1.9em">
-            <Obj name="flask" style={{ left: '8%', top: '8%', width: '30%' }} r={-8} />
-            <Obj name="atom" style={{ left: '36%', top: '4%', width: '34%' }} delay={0.4} />
-            <Obj name="pencil" style={{ left: '66%', top: '10%', width: '30%' }} r={-10} delay={0.8} />
-          </InlinePill>
-          {' '}Not Just{' '}
-          <InlinePill bg="#0E1B2E" w="1.3em">
-            <Obj name="molecule" style={{ left: '22%', top: '6%', width: '56%' }} />
-          </InlinePill>
-          <br />Learners.
-        </h1>
-        <p className="lead" style={{ margin: '18px auto 0', maxWidth: 460 }}>Live online Maths and Science that teaches the why behind every concept.</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 22 }}>
-          <a className="btn btn-dark" href="#programs">Explore programs</a>
-          <Link className="btn btn-light" to="/contact">Enquire now</Link>
-        </div>
-      </section>
-
-      <section className="wrap" style={{ paddingTop: 'clamp(28px,4vw,48px)' }}>
-        <div className="home-vis float-ok">
-          <Art image="home-hero" className="tile" bg="linear-gradient(160deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)" style={{ height: 'clamp(220px,26vw,320px)' }} objects={[
-            { name: 'dna', style: { left: '6%', top: '12%', width: '13%' } },
-            { name: 'cap', style: { left: '22%', bottom: '8%', width: '17%' }, r: -8 },
-            { name: 'books', style: { left: '44%', top: '30%', width: '18%' } },
-            { name: 'flask', style: { right: '20%', top: '8%', width: '13%' }, r: 8 },
-            { name: 'globe', style: { right: '4%', bottom: '10%', width: '14%' } },
-            { name: 'pencil', style: { left: '30%', top: '8%', width: '10%' }, r: -24 },
-          ]}>
-            <span className="sm-hide" style={{ position: 'absolute', left: 16, bottom: 16, display: 'flex', gap: 6, flexWrap: 'wrap', zIndex: 2 }}>
-              {['Live & interactive', 'Small batches', 'India + international'].map((t) => <span key={t} className="pill" style={{ background: 'rgba(255,255,255,.8)', border: 0, fontSize: 12 }}>{t}</span>)}
-            </span>
-          </Art>
-          <div className="tile home-dark" style={{ color: '#fff', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220 }}>
-            <p className="eyebrow" style={{ color: '#A9B3C6', margin: 0 }}>Subjects</p>
-            <ul style={{ listStyle: 'none', margin: '12px 0', padding: 0 }}>
-              {SUBJECTS.map(([t, o]) => (
-                <li key={t} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderTop: '1px solid rgba(255,255,255,.1)', fontSize: 15, fontWeight: 500 }}>
-                  <span style={{ position: 'relative', width: 26, height: 26 }}><Obj name={o} style={{ inset: 0, width: 26 }} float={false} /></span>{t}
-                </li>
-              ))}
-            </ul>
-            <p className="small" style={{ color: '#A9B3C6' }}><b style={{ color: '#fff', fontSize: 20, fontWeight: 600 }} data-count="">9+</b> years teaching, Grade 4 to university</p>
+      <section className="wrap nb-top nb-home">
+        <Doodles />
+        <div className="nb-hero">
+          <div className="nb-copy">
+            <p className="eyebrow">Live online · Grade 4 to Std 12</p>
+            <h1 className="h1">Building <span className="mark">thinkers</span>, not just <span className="scribble">learners</span>.</h1>
+            <p className="lead">Live online Maths and Science that teaches the <b className="ink-blue">why</b> behind every concept.</p>
+            <div className="actions">
+              <a className="btn btn-dark" href="#programs">Explore programs</a>
+              <Link className="btn btn-light" to="/contact">Enquire now</Link>
+            </div>
+            <p className="hand nb-note" aria-hidden="true">ask why! ↘</p>
+          </div>
+          <div className="nb-board" aria-label="Subjects: Biology, Chemistry, Physics and Mathematics">
+            {SUBJECTS.map(([t, o], i) => (
+              <div key={t} className={`stick s${i}`} style={{ background: NOTES[i] }}>
+                <span className="tape" aria-hidden="true" />
+                <span className="stick-obj" aria-hidden="true"><Obj name={o} style={{ inset: 0, width: '100%' }} delay={i * 0.4} /></span>
+                <span className="hand">{t}</span>
+              </div>
+            ))}
+            <span className="hand nb-formula" aria-hidden="true">E = mc²</span>
           </div>
         </div>
+        <div className="nb-strip">
+          <span><b data-count="">9+</b> years teaching</span>
+          <span>Small live batches</span>
+          <span>Monthly tests and reports</span>
+          <span>India and international</span>
+        </div>
       </section>
-
-
 
       <section id="programs" className="wrap sec" style={{ scrollMarginTop: 16 }}>
         <SecHead eyebrow="Programs" title="One academy, Grade 4 to university" />

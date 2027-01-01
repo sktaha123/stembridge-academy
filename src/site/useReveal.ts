@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const TARGETS = [
-  'main section > :not(.rows):not(.pgrid):not(.stats):not(.grid):not(.keys):not(.split):not(.no-rv):not(.marquee)',
+  'main section > :not(.rows):not(.pgrid):not(.stats):not(.grid):not(.keys):not(.split):not(.no-rv):not(.marquee):not(.doodles)',
   'main .split > *', 'main .hero > *', 'main .rows > .row', 'main .pgrid > *', 'main .stats > div', 'main .grid > *', 'main .keys > div',
 ].join(',');
 

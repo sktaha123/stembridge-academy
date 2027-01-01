@@ -9,6 +9,7 @@ import { PROGRAMS } from './content';
 import { Logo } from './Brand';
 import { useReveal } from './useReveal';
 import './site.css';
+import './notebook.css';
 
 export const THREADS = 'https://www.threads.net/@bridgingstemwith_maria';
 

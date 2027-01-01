@@ -4,10 +4,14 @@ import { Obj, Ball } from './Obj';
 import type { ObjectName } from './objects';
 import { PROGRAMS } from './content';
 import { NoiseBg } from './Brand';
-import { hash, toneBase, toneFromBg, type Tone } from './noise';
+import { hash, type Tone } from './noise';
 import { hasImage, imageUrl } from './images';
 
 export type Placed = { name: ObjectName; style: CSSProperties; r?: number; delay?: number };
+
+/** Bright sticky-note colours for the notebook look. */
+export const NOTES = ['#FFE14D', '#7FD3FF', '#FF9DC4', '#7BEDBE', '#C3B1FF', '#FFBE5C'];
+export const noteFor = (key: string) => NOTES[hash(key) % NOTES.length];
 
 const go = (to: string, label: ReactNode, cls: string) =>
   to.startsWith('http') ? <a className={cls} href={to} target="_blank" rel="noreferrer">{label}</a>
@@ -27,15 +31,13 @@ export function Crumb({ items }: { items: [string, string?][] }) {
   );
 }
 
-export function Art({ bg, objects, children, className = 'art', style, caption, tone, image }: { bg: string; objects: Placed[]; children?: ReactNode; className?: string; style?: CSSProperties; caption?: string; tone?: Tone; image?: string }) {
-  const t = tone ?? toneFromBg(bg);
-  const dark = t === 'dark' || t === 'ink';
+export function Art({ bg, objects, children, className = 'art', style, image }: { bg: string; objects: Placed[]; children?: ReactNode; className?: string; style?: CSSProperties; caption?: string; tone?: Tone; image?: string }) {
   const photo = hasImage(image);
   return (
-    <div className={className} aria-hidden="true" data-px={className === 'art' ? '0.05' : undefined} style={{ background: toneBase(t), ...style }}>
-      {photo ? <img className="photo" src={imageUrl(image!)} alt="" loading="lazy" decoding="async" /> : <NoiseBg tone={t} seed={hash(bg + objects.map((o) => o.name).join())} />}
+    <div className={`${className} note`} aria-hidden="true" style={{ background: noteFor(image ?? bg), ...style }}>
+      <span className="tape" />
+      {photo && <img className="photo" src={imageUrl(image!)} alt="" loading="lazy" decoding="async" />}
       {!photo && objects.map((o, i) => <Obj key={i} name={o.name} style={o.style} r={o.r} delay={o.delay ?? i * 0.4} />)}
-      {(caption ?? (className === 'art' ? 'FIG. 01' : undefined)) && <span className="fig" style={dark ? { color: 'rgba(255,255,255,.7)' } : undefined}>{caption ?? 'FIG. 01'}</span>}
       {children}
     </div>
   );
@@ -51,7 +53,8 @@ export function PageHero({ crumb, eyebrow, title, lead, actions, art, stats }: {
   stats?: [ReactNode, string][];
 }) {
   return (
-    <section className="wrap">
+    <section className="wrap nb-top">
+      <Doodles />
       <Crumb items={crumb} />
       <div className="hero">
         <div>
@@ -114,6 +117,7 @@ export function Cta({ title, text, primary, secondary }: { title: ReactNode; tex
     <section className="wrap">
       <div className="cta">
         {hasImage('cta') ? <><img className="photo" src={imageUrl('cta')} alt="" loading="lazy" /><span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(14,27,46,.86),rgba(14,27,46,.55))' }} /></> : <NoiseBg tone="dark" seed={hash(String(title))} />}
+        <Doodles chalk />
         <span className="deco">
           <Obj name="pencil" style={{ left: '8%', top: '18%', width: 76 }} r={-10} />
           <Obj name="cap" style={{ right: '8%', top: '14%', width: 96 }} r={8} delay={0.6} />
@@ -143,7 +147,7 @@ export function KeyTable({ rows }: { rows: [string, string][] }) {
   );
 }
 
-const TONE: Record<string, Tone> = { foundation: 'peach', advanced: 'lavender', personalized: 'dark', 'competitive-exams': 'sage', 'academic-counselling': 'rose' };
+const PNOTE: Record<string, string> = { foundation: '#FFE14D', advanced: '#7FD3FF', personalized: '#FF9DC4', 'competitive-exams': '#7BEDBE', 'academic-counselling': '#C3B1FF' };
 
 const CARD_ART: Record<string, [ObjectName, string, string, number?][]> = {
   foundation: [['pencil', '12%', '22%', -20], ['books', '40%', '40%'], ['globe', '68%', '14%']],
@@ -159,11 +163,10 @@ export function ProgramCards({ only }: { only?: string[] }) {
     <div className="pgrid">
       {list.map((p) => (
         <Link key={p.slug} to={`/programs/${p.slug}`} className="pcard lift">
-          <div className="tile" style={{ background: toneBase(TONE[p.slug]) }} aria-hidden="true">
-            {hasImage(`program-${p.slug}`) ? <img className="photo" src={imageUrl(`program-${p.slug}`)} alt="" loading="lazy" decoding="async" /> : <NoiseBg tone={TONE[p.slug]} seed={hash(p.slug)} />}
+          <div className="tile note" style={{ background: PNOTE[p.slug] }} aria-hidden="true">
+            {hasImage(`program-${p.slug}`) && <img className="photo" src={imageUrl(`program-${p.slug}`)} alt="" loading="lazy" decoding="async" />}
             {!hasImage(`program-${p.slug}`) && CARD_ART[p.slug].map(([n, left, top, r], i) => <Obj key={i} name={n} style={{ left, top, width: 'clamp(64px,7vw,88px)' }} r={r} delay={i * 0.5} />)}
-            <span className="tag" style={p.slug === 'personalized' ? { background: 'rgba(255,255,255,.14)', color: '#fff' } : undefined}>{p.tag}</span>
-            <span className="fig" style={p.slug === 'personalized' ? { color: 'rgba(255,255,255,.7)' } : undefined}>FIG. {String(PROGRAMS.indexOf(p) + 1).padStart(2, '0')}</span>
+            <span className="tag">{p.tag}</span>
           </div>
           <div>
             <h3>{p.name}</h3>
@@ -269,5 +272,30 @@ export function Journey({ start, final, months = 5 }: { start?: string; final: s
         ))}
       </div>
     </div>
+  );
+}
+
+/** Hand-drawn doodles that drift with the scroll. Decorative only. */
+const DOODLES = {
+  star: <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" />,
+  spiral: <path d="M12 12c0-1 1-2 2-1.5s1.5 2.2.5 3.5-3.5 2-5 .5-2-4.5 0-6.5 6-2.5 8.5-.5 3 6.5 0 9.5" fill="none" strokeWidth="1.8" strokeLinecap="round" />,
+  arrow: <path d="M3 18c5-1 10-5 13-11m0 0l-5 1m5-1l1 5" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />,
+  squiggle: <path d="M2 14c2-4 4-4 6 0s4 4 6 0 4-4 6 0" fill="none" strokeWidth="2" strokeLinecap="round" />,
+  ring: <path d="M12 3c5 0 9 3.5 9 8.5S17 21 12 21 3 17 3 12.5 6.5 4 11 4" fill="none" strokeWidth="1.8" strokeLinecap="round" />,
+} as const;
+type D = [keyof typeof DOODLES | string, string, string, string, number];
+const LIGHT: D[] = [['star', '#FFC400', '0.5%', '42%', 30], ['spiral', '#FF4F8B', '95.5%', '10%', 36], ['squiggle', '#2A56F5', '91%', '90%', 48], ['π', '#FF6B3D', '46%', '2%', 38], ['ring', '#1FC78E', '1%', '92%', 28]];
+const CHALK: D[] = [['star', '#FFE14D', '6%', '10%', 30], ['E=mc²', '#FFFFFF', '78%', '14%', 26], ['squiggle', '#7FD3FF', '10%', '84%', 56], ['H₂O', '#FF9DC4', '86%', '82%', 26], ['spiral', '#7BEDBE', '50%', '88%', 34]];
+export function Doodles({ chalk, items }: { chalk?: boolean; items?: D[] }) {
+  return (
+    <span className="doodles" aria-hidden="true">
+      {(items ?? (chalk ? CHALK : LIGHT)).map(([k, c, left, top, size], i) => (
+        <span key={i} className={`dd dd-${i % 3}`} data-px={String(0.04 + (i % 3) * 0.03)} style={{ left, top }}>
+          {k in DOODLES
+            ? <svg width={size} height={size} viewBox="0 0 24 24" fill={c} stroke={c}>{DOODLES[k as keyof typeof DOODLES]}</svg>
+            : <span className="hand" style={{ color: c, fontSize: size }}>{k}</span>}
+        </span>
+      ))}
+    </span>
   );
 }
