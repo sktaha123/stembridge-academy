@@ -210,7 +210,13 @@ export default function Checkout() {
 
           {batch && needsSubjects && available && (
             <div className="p-card">
-              <h2>Choose subjects</h2>
+              <div className="co-sub-head">
+                <h2>Choose subjects</h2>
+              <div className="co-slots">
+                {batch.subjects.filter((x) => (batch.subject_seats ?? {})[x] != null).map((x) => <SlotBadge key={x} left={slotsLeft(batch, taken, x)} total={batch.subject_seats[x]} label={x} />)}
+                {batchLeft != null && <SlotBadge left={batchLeft} total={batch.seats} label={batch.subjects.length > 1 ? `${batch.name} · all ${batch.subjects.length} subjects` : undefined} />}
+              </div>
+              </div>
               <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>
                 {canPathway ? `Pick 1 or 2 subjects for 5 months, or 3 or 4 for a ${batch.pathway_months}-month pathway in two phases.` : batch.max_subjects > 1 ? `Pick up to ${batch.max_subjects} subjects.` : 'Pick one subject.'}
 
@@ -236,12 +242,6 @@ export default function Checkout() {
               {needsSubjects && subjects.length > batch.max_subjects && !isPathway && (
                 <p className="notice-err" style={{ marginTop: 12 }}>Choose up to {batch.max_subjects} subjects.</p>
               )}
-              {Object.keys(batch.subject_seats ?? {}).length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-                  {batch.subjects.filter((x) => batch.subject_seats[x] != null).map((x) => <SlotBadge key={x} left={slotsLeft(batch, taken, x)} total={batch.subject_seats[x]} label={x} />)}
-                </div>
-              )}
-              {batchLeft != null && <div style={{ marginTop: 12 }}><SlotBadge left={batchLeft} total={batch.seats} label={batch.subjects.length > 1 ? `${batch.name} · all ${batch.subjects.length} subjects` : undefined} /></div>}
               {isFull && <p className="notice-err" style={{ marginTop: 12 }}>{fullSubjects.length ? `${fullSubjects.join(' and ')} ${fullSubjects.length > 1 ? 'are' : 'is'} full.` : 'This batch is full.'} <Link to={bankHref}>Ask us</Link> about the next opening.</p>}
             </div>
           )}
