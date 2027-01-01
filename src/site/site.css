@@ -334,3 +334,4 @@
 .jr-label { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 @media (max-width: 560px) { .jr-label { font-size: 9.5px; } .jr-ticks i { height: 7px; } }
 @media (max-width: 760px) { .lvl-bar { font-size: 10px; padding: 0 6px; } }
+.pcard .meta b { white-space: nowrap; }
