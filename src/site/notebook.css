@@ -184,3 +184,10 @@
 .site .tile:not(.note) > img { display: none; }
 .site .pill.tag-dark { background: var(--pink); color: #fff; border-color: var(--ink); font-family: 'Sora', sans-serif; font-weight: 600; }
 .site .stats b { white-space: nowrap; }
+
+/* Hero marks draw on load (they are above the fold, so no scroll trigger needed) */
+@keyframes nb-mark { to { background-size: 100% 100%; } }
+@keyframes nb-scrib { to { clip-path: inset(0 0 0 0); } }
+.site .mark { animation: nb-mark .8s cubic-bezier(.65,0,.35,1) .5s forwards; }
+.site .scribble::after { animation: nb-scrib .7s cubic-bezier(.65,0,.35,1) .9s forwards; }
+@media (prefers-reduced-motion: reduce) { .site .mark, .site .scribble::after { animation: none; } }
