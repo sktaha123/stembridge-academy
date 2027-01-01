@@ -77,3 +77,17 @@ export function classPlan(b: Batch, n: number): { phases: PlanPhase[]; months: n
   const m = b.program_months ?? 1;
   return { phases: [{ label: '', subjects: n, perMonth: per * n, months: m, total: per * n * m }], months: m, total: per * n * m, per };
 }
+
+/** Monthly saving when two subjects are taken together: 2 × single price − two-subject price. Null when there is no saving. */
+export function comboSaving(b: Batch | undefined, cur: Cur): { single: number; combo: number; separate: number; save: number } | null {
+  if (!b || b.max_subjects < 2 || b.subjects.length < 2) return null;
+  const single = priceFor(b, cur, 1);
+  const combo = priceFor(b, cur, 2);
+  if (single == null || combo == null) return null;
+  const separate = single * 2;
+  const save = Math.round((separate - combo) * 100) / 100;
+  return save > 0 ? { single, combo, separate, save } : null;
+}
+
+/** Cost of one class, rounded to 2 decimals. */
+export const perClass = (monthly: number, classesPerMonth: number) => Math.round((monthly / classesPerMonth) * 100) / 100;

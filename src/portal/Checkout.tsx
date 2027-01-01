@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PROGRAM_NAMES, day, money, type Student } from '../lib/db';
 import { useRegion } from '../lib/region';
-import { hasPathway, isPathwayPick, monthsLabel, noteFor, offeredIn, per, priceFor, unitFor } from '../lib/pricing';
+import { classPlan, comboSaving, hasPathway, isPathwayPick, monthsLabel, perClass, noteFor, offeredIn, per, priceFor, unitFor } from '../lib/pricing';
 import { ClassPlanView, RegionNote, SlotBadge, slotsLeft, useTaken } from '../site/Pricing';
 import { useAuth } from '../auth/AuthProvider';
 import { useFamily } from './useFamily';
@@ -85,6 +85,19 @@ export default function Checkout() {
   const unit = batch ? per(unitFor(batch, cur)) : '';
   const monthlyUnit = !!batch && unitFor(batch, cur) === 'month';
   const programMonths = isPathway ? batch!.pathway_months : batch?.program_months ?? null;
+  // Two-subject saving and per-class cost, all from the same price arrays used for payment.
+  const saving = comboSaving(batch, cur);
+  const comboApplies = !!saving && priceCount === 2 && monthly != null;
+  const plan = batch && validPick && subjects.length ? classPlan(batch, subjects.length) : null;
+  const classesPerMonth = plan ? plan.phases[0].perMonth : null;
+  const lecture = monthly != null && monthlyUnit && classesPerMonth ? perClass(monthly, classesPerMonth) : null;
+  // Savings shown in the promo panel: the chosen batch, else one per program on this page.
+  const promo = (batch ? [batch] : options).reduce<{ name: string; save: number }[]>((acc, b) => {
+    const sv = offeredIn(b, cur) ? comboSaving(b, cur) : null;
+    const name = PROGRAM_NAMES[b.program_slug] ?? b.name;
+    if (sv && !acc.some((x) => x.name === name)) acc.push({ name, save: sv.save });
+    return acc;
+  }, []);
   function toggleSubject(sub: string) {
     if (!batch) return;
     setPhase1([]);
@@ -157,7 +170,21 @@ export default function Checkout() {
             <h1 className="h2">Register for {programName}</h1>
           </div>
 
-          <div className="p-card">
+          {promo.length > 0 && regionCur && (
+            <div className="co-promo">
+              <span className="co-promo-tag">Two-subject offer</span>
+              <h2>Choose Two Subjects &amp; Get a Special Discount!</h2>
+              <p>Learn more, achieve more and save more! Choose any two eligible subjects and enjoy a discounted combination price.</p>
+              <div className="co-promo-saves">
+                {promo.map((x) => (
+                  <div key={x.name}><span>{x.name}</span><strong>Save {money(x.save, cur)} per month</strong></div>
+                ))}
+              </div>
+              <button type="button" className="p-btn" onClick={() => document.getElementById('co-choose')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Explore Programs &amp; Save</button>
+            </div>
+          )}
+
+          <div className="p-card" id="co-choose" style={{ scrollMarginTop: 100 }}>
             <h2>Choose a batch</h2>
             <RegionNote style={{ margin: '0 0 12px' }} />
             {options.length === 0 ? (
@@ -183,7 +210,7 @@ export default function Checkout() {
               <h2>Choose subjects</h2>
               <p className="p-muted" style={{ fontSize: 13, margin: '0 0 12px' }}>
                 {canPathway ? `Pick 1 or 2 subjects for 5 months, or 3 or 4 for a ${batch.pathway_months}-month pathway in two phases.` : batch.max_subjects > 1 ? `Pick up to ${batch.max_subjects} subjects.` : 'Pick one subject.'}
-                {' '}{batch.subjects.length === 2 && batch.max_subjects === 2 && priceFor(batch, cur, 2) != null ? `Both together: ${money(priceFor(batch, cur, 2), cur)}${unit}.` : ''}
+
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {batch.subjects.map((sub) => (
@@ -192,6 +219,12 @@ export default function Checkout() {
                   </label>
                 ))}
               </div>
+              {saving && subjects.length === 2 && (
+                <div className="co-save" role="status">
+                  <strong>You save {money(saving.save, cur)} every month with two subjects!</strong>
+                  <span>{money(saving.single, cur)} × 2 = {money(saving.separate, cur)} separately · together {money(saving.combo, cur)}/month</span>
+                </div>
+              )}
               {canPathway && !isPathway && (
                 <button type="button" className="p-btn light sm" style={{ marginTop: 12 }} onClick={() => { setSubjects([...batch.subjects]); setPhase1([]); }}>
                   Select all {batch.subjects.length} ({batch.pathway_months}-month pathway)
@@ -288,19 +321,30 @@ export default function Checkout() {
           <span className="co-tape" aria-hidden />
           <h2>Fee summary</h2>
           <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 16px', margin: '18px 0', fontSize: 14 }}>
+            <dt className="p-muted">Program</dt><dd style={{ margin: 0, textAlign: 'right' }}>{batch ? PROGRAM_NAMES[batch.program_slug] ?? programName : programName}</dd>
             <dt className="p-muted">Batch</dt><dd style={{ margin: 0, textAlign: 'right' }}>{batch?.name ?? '—'}</dd>
             {needsSubjects && <><dt className="p-muted">Subjects</dt><dd style={{ margin: 0, textAlign: 'right' }}>{subjects.length ? subjects.join(' + ') : '—'}</dd></>}
             {isPathway && <><dt className="p-muted">Phase 1</dt><dd style={{ margin: 0, textAlign: 'right' }}>{phase1.length === batch!.max_subjects ? phase1.join(' + ') : 'Choose subjects'}</dd>
               <dt className="p-muted">Phase 2</dt><dd style={{ margin: 0, textAlign: 'right' }}>{phase1.length === batch!.max_subjects ? phase2.join(' + ') : '—'}</dd></>}
-            {monthly != null && <><dt className="p-muted">{isPathway ? 'Phase 1 monthly fee' : monthlyUnit ? 'Monthly fee' : 'Fee'}</dt><dd style={{ margin: 0, textAlign: 'right' }}>{money(monthly, cur)}{unit}</dd></>}
-            {isPathway && phase2Monthly != null && monthly != null && phase2Monthly !== monthly && <><dt className="p-muted">Phase 2 monthly fee</dt><dd style={{ margin: 0, textAlign: 'right' }}>{money(phase2Monthly, cur)}{unit}</dd></>}
+            {plan && <>
+              <dt className="p-muted">Classes per subject per month</dt><dd style={{ margin: 0, textAlign: 'right' }}>{plan.per}</dd>
+              <dt className="p-muted">Total classes per month</dt><dd style={{ margin: 0, textAlign: 'right' }}>{isPathway ? plan.phases.map((ph) => ph.perMonth).join(' → ') : plan.phases[0].perMonth}</dd>
+            </>}
             {programMonths != null && <><dt className="p-muted">Program duration</dt><dd style={{ margin: 0, textAlign: 'right' }}>{monthsLabel(programMonths)}{isPathway ? ' (2 phases)' : ''}</dd></>}
+            {plan && <><dt className="p-muted">Total classes over {monthsLabel(plan.months)}</dt><dd style={{ margin: 0, textAlign: 'right' }}>{plan.total}</dd></>}
+            {monthly != null && comboApplies && <>
+              <dt className="p-muted">{isPathway ? 'Phase 1 fee, subjects separately' : 'Monthly fee, subjects separately'}</dt><dd style={{ margin: 0, textAlign: 'right' }}>{money(saving!.separate, cur)}{unit}</dd>
+              <dt className="p-muted">Two-subject saving</dt><dd style={{ margin: 0, textAlign: 'right', color: '#0B8A5E' }}>− {money(saving!.save, cur)}{unit}</dd>
+            </>}
+            {monthly != null && <><dt className="p-muted">{comboApplies ? (isPathway ? 'Phase 1 monthly payable' : 'Final monthly payable') : isPathway ? 'Phase 1 monthly fee' : monthlyUnit ? 'Monthly program fee' : 'Fee'}</dt><dd style={{ margin: 0, textAlign: 'right' }}>{money(monthly, cur)}{unit}</dd></>}
+            {isPathway && phase2Monthly != null && monthly != null && phase2Monthly !== monthly && <><dt className="p-muted">Phase 2 monthly fee</dt><dd style={{ margin: 0, textAlign: 'right' }}>{money(phase2Monthly, cur)}{unit}</dd></>}
+            {lecture != null && <><dt className="p-muted">Cost per lecture</dt><dd style={{ margin: 0, textAlign: 'right' }}>{money(lecture, cur)}<span className="p-muted" style={{ display: 'block', fontSize: 11, fontWeight: 400 }}>{money(monthly, cur)} ÷ {classesPerMonth} classes</span></dd></>}
             {durations.length > 1 && <><dt className="p-muted">Paying for</dt><dd style={{ margin: 0, textAlign: 'right' }}>{monthsLabel(months)}</dd></>}
             <dt className="p-muted">Student</dt><dd style={{ margin: 0, textAlign: 'right' }}>{student ? `${student.full_name} · ${student.grade}` : '—'}</dd>
             <dt className="p-muted">Parent</dt><dd style={{ margin: 0, textAlign: 'right' }}>{profile?.full_name ?? (session?.user.user_metadata?.full_name as string | undefined) ?? session?.user.email}</dd>
           </dl>
           <div style={{ borderTop: '2px dashed #101828', paddingTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontWeight: 500 }}>Amount payable now</span>
+            <span style={{ fontWeight: 500 }}>{durations.length > 1 && amount != null ? `Total for ${monthsLabel(months)}` : 'Amount payable now'}</span>
             <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{amount != null ? money(amount, cur) : '—'}</span>
           </div>
           {batch && !available ? (
