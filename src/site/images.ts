@@ -2,6 +2,7 @@
 // Until a file is listed, the procedural artwork is shown instead.
 export const AVAILABLE_IMAGES = new Set<string>([
   'program-foundation', 'program-advanced', 'program-personalized', 'program-competitive-exams', 'program-academic-counselling',
+  'subject-biology', 'subject-chemistry', 'subject-physics', 'subject-maths',
   // 'home-hero', 'program-foundation', 'program-advanced', 'program-personalized',
   // 'program-competitive-exams', 'program-academic-counselling', 'about', 'how-we-teach',
   // 'homeschooling', 'learning-experiences', 'cta',

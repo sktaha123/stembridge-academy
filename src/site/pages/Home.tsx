@@ -1,3 +1,4 @@
+import { hasImage, imageUrl } from '../images';
 import { Link } from 'react-router-dom';
 import { Cta, Doodles, FlowSteps, NOTES, Obj, ProgramCards, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
@@ -8,7 +9,7 @@ const FLOW: [string, string][] = [
   ['Live classes', 'Small, interactive, online.'],
   ['Tests and reports', 'Monthly tests and progress reports for parents.'],
 ];
-const SUBJECTS: [string, ObjectName][] = [['Biology', 'dna'], ['Chemistry', 'flask'], ['Physics', 'atom'], ['Mathematics', 'pi']];
+const SUBJECTS: [string, ObjectName, string][] = [['Biology', 'dna', 'subject-biology'], ['Chemistry', 'flask', 'subject-chemistry'], ['Physics', 'atom', 'subject-physics'], ['Mathematics', 'pi', 'subject-maths']];
 
 
 export default function Home() {
@@ -28,10 +29,12 @@ export default function Home() {
             <p className="hand nb-note" aria-hidden="true">ask why! ↘</p>
           </div>
           <div className="nb-board" aria-label="Subjects: Biology, Chemistry, Physics and Mathematics">
-            {SUBJECTS.map(([t, o], i) => (
-              <div key={t} className={`stick s${i}`} style={{ background: NOTES[i] }}>
+            {SUBJECTS.map(([t, o, img], i) => (
+              <div key={t} className={`stick s${i}${hasImage(img) ? ' polaroid' : ''}`} style={{ background: hasImage(img) ? '#fff' : NOTES[i] }}>
                 <span className="tape" aria-hidden="true" />
-                <span className="stick-obj" aria-hidden="true"><Obj name={o} style={{ inset: 0, width: '100%' }} delay={i * 0.4} /></span>
+                {hasImage(img)
+                  ? <img className="stick-photo" src={imageUrl(img)} alt="" loading="eager" decoding="async" />
+                  : <span className="stick-obj" aria-hidden="true"><Obj name={o} style={{ inset: 0, width: '100%' }} delay={i * 0.4} /></span>}
                 <span className="hand">{t}</span>
               </div>
             ))}

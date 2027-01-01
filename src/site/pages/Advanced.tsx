@@ -1,3 +1,4 @@
+import { hasImage, imageUrl } from '../images';
 import { useState } from 'react';
 import { ADV_DELIVERY, ADV_MONTHS, ADV_SUBJECTS, CLASS_STEPS } from '../content';
 import { PriceCard } from '../Pricing';
@@ -12,6 +13,8 @@ const SUBJ = [
 ] as const;
 type Key = (typeof SUBJ)[number]['key'];
 
+
+const SUBJ_IMG = ['subject-biology', 'subject-chemistry', 'subject-physics', 'subject-maths'];
 
 export default function Advanced() {
   const [focus, setFocus] = useState<Key | null>(null);
@@ -37,10 +40,12 @@ export default function Advanced() {
       <section className="wrap sec">
         <div className="grid" style={{ ['--min' as string]: '220px' }}>
           {ADV_SUBJECTS.map((x, i) => (
-            <div key={x.name} className="subj">
-              <span className="tile" aria-hidden="true" style={{ width: 72, height: 72, flex: '0 0 auto', background: SUBJ[i].bg }}>
-                <Obj name={x.obj as ObjectName} style={{ left: 12, top: 10, width: 48 }} delay={i * 0.3} />
-              </span>
+            <div key={x.name} className={hasImage(SUBJ_IMG[i]) ? 'subj-card' : 'subj'}>
+              {hasImage(SUBJ_IMG[i])
+                ? <img src={imageUrl(SUBJ_IMG[i])} alt="" loading="lazy" decoding="async" />
+                : <span className="tile" aria-hidden="true" style={{ width: 72, height: 72, flex: '0 0 auto', background: SUBJ[i].bg }}>
+                    <Obj name={x.obj as ObjectName} style={{ left: 12, top: 10, width: 48 }} delay={i * 0.3} />
+                  </span>}
               <div><h2 className="h3">{x.name}</h2><p className="small">{x.text}</p></div>
             </div>
           ))}

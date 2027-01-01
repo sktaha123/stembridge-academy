@@ -250,3 +250,12 @@
   .site .flow li:has(+ li.on)::before { background: var(--pink); }
   .site .flow-dark li:has(+ li.on)::before { background: var(--yellow); }
 }
+
+/* Subject photos: polaroids on the home board, photo cards on the Advanced page */
+.site .stick.polaroid { padding: 9px 9px 0; justify-content: flex-start; }
+.site .stick-photo { display: block; width: 100%; aspect-ratio: 1 / .86; object-fit: cover; border-radius: 2px; }
+.site .stick.polaroid .hand { text-align: center; padding: 6px 0 8px; line-height: 1; }
+.site .subj-card { background: #fff; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column; }
+.site .subj-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 2px solid var(--ink); }
+.site .subj-card > div { padding: 14px 16px 16px; }
+.site .subj-card .small { margin: 4px 0 0; }
