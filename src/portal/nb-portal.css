@@ -1,0 +1,67 @@
+/* Notebook look for login, parent portal and admin. Simple, calm, easy to read. */
+:root { --nb-ink:#101828; --nb-paper:#FCF8EE; --nb-yellow:#FFD23F; --nb-pink:#FF4F8B; --nb-sky:#1EA7FF; --nb-green:#12C98A; }
+.pshell, .auth { background: var(--nb-paper) url(/art/paper.webp) 0 0 / 512px 512px !important; color: var(--nb-ink); font-family: 'Sora', system-ui, sans-serif; }
+.pshell .portal { background: none; }
+
+/* Sidebar */
+.pshell .p-side { background: rgba(255,255,255,.55); border-right: 2px solid var(--nb-ink); }
+.pshell .p-side .brand { color: var(--nb-ink); }
+.pshell .p-side nav a { border-radius: 12px; border: 2px solid transparent; color: var(--nb-ink); font-weight: 600; }
+.pshell .p-side nav a:hover { background: #fff; border-color: var(--nb-ink); }
+.pshell .p-side nav a.active { background: var(--nb-yellow); color: var(--nb-ink); border-color: var(--nb-ink); box-shadow: 3px 3px 0 var(--nb-ink); }
+.pshell .p-side nav a .badge, .pshell .p-side nav a.active .badge { background: var(--nb-pink); color: #fff; border: 2px solid var(--nb-ink); }
+.pshell .p-side .help { background: #DDF3FF; border: 2px solid var(--nb-ink); border-radius: 16px; box-shadow: 3px 3px 0 var(--nb-ink); }
+.pshell .p-side .help .obj, .pshell .p-side .help svg { display: none; }
+.pshell .p-side .out { color: var(--nb-ink); font-weight: 600; }
+
+/* Page heading */
+.pshell .p-top h1 { font-weight: 700; letter-spacing: -0.02em; }
+.pshell .p-top p { font-family: 'Caveat', cursive; font-weight: 700; font-size: 22px; color: var(--nb-pink); margin: 0; }
+
+/* Cards */
+.pshell .p-card { background: #fff; border: 2px solid var(--nb-ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--nb-ink); }
+.pshell .p-card h2 { font-weight: 700; }
+.pshell .p-dark { background: #13233F; color: #fff; }
+.pshell .p-muted { color: #475467; }
+.pshell .p-empty { border: 2px dashed var(--nb-ink); background: rgba(255,255,255,.6); border-radius: 16px; }
+.pshell .p-chip { border: 2px solid var(--nb-ink); font-weight: 600; }
+.pshell .p-chip.on { background: var(--nb-yellow); color: var(--nb-ink); }
+
+/* Tables and tags */
+.pshell .p-table th { color: #475467; border-bottom: 2px solid var(--nb-ink); }
+.pshell .p-table td { border-bottom: 1px solid #E6E1D3; }
+.pshell .tag { border: 2px solid var(--nb-ink); font-weight: 600; background: #fff; color: var(--nb-ink); }
+.pshell .tag.ok { background: #BFF3DD; color: var(--nb-ink); }
+.pshell .tag.warn { background: #FFE9A8; color: var(--nb-ink); }
+.pshell .tag.bad { background: #FFC9DB; color: var(--nb-ink); }
+.pshell .tag.new { background: #CDE9FF; color: var(--nb-ink); }
+
+/* Forms and buttons (portal + login) */
+.pshell .p-field, .auth .field__label { font-weight: 600; color: var(--nb-ink); }
+.pshell .p-field input, .pshell .p-field select, .pshell .p-field textarea, .auth .field__input { border: 2px solid var(--nb-ink); border-radius: 12px; background: #fff; }
+.pshell .p-field input:focus, .pshell .p-field select:focus, .pshell .p-field textarea:focus, .auth .field__input:focus { outline: 0; box-shadow: 3px 3px 0 var(--nb-sky); }
+.pshell .p-btn, .auth .btn--primary { background: var(--nb-yellow); color: var(--nb-ink) !important; border: 2px solid var(--nb-ink); border-radius: 12px; font-weight: 700; box-shadow: 3px 3px 0 var(--nb-ink); transition: transform .12s, box-shadow .12s; }
+.pshell .p-btn:hover, .auth .btn--primary:hover { background: var(--nb-yellow); transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--nb-ink); }
+.pshell .p-btn:active, .auth .btn--primary:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--nb-ink); }
+.pshell .p-btn.light, .auth .btn--ghost { background: #fff; border: 2px solid var(--nb-ink); color: var(--nb-ink) !important; border-radius: 12px; font-weight: 700; box-shadow: 3px 3px 0 var(--nb-ink); }
+.pshell .p-btn.light:hover, .auth .btn--ghost:hover { background: #FFF6CC; }
+.pshell .p-bubble.me { background: var(--nb-sky); color: #fff; border: 2px solid var(--nb-ink); }
+.pshell .p-bubble.them { background: #fff; border: 2px solid var(--nb-ink); }
+
+/* Login and sign-up */
+.auth { gap: 22px; }
+.auth__brand { color: var(--nb-ink) !important; }
+.auth__card { border: 2px solid var(--nb-ink); border-radius: 22px; box-shadow: 6px 6px 0 var(--nb-ink); position: relative; }
+.auth__card::before { content: ''; position: absolute; top: -13px; left: 50%; width: 88px; height: 24px; transform: translateX(-50%) rotate(-2deg); background: rgba(255,210,63,.85); border: 1px solid rgba(16,24,40,.15); }
+.auth__title { font-weight: 700; letter-spacing: -0.02em; }
+.auth__muted, .auth__footer { color: #475467; }
+.auth__link, .auth__footer a { color: #1B47E0; font-weight: 700; }
+.notice { border: 2px solid var(--nb-ink); font-weight: 600; }
+.notice--error { background: #FFC9DB; color: var(--nb-ink); }
+.notice--success { background: #BFF3DD; color: var(--nb-ink); }
+
+@media (max-width: 860px) {
+  .pshell .p-mobile-nav { background: rgba(255,255,255,.7); border-bottom: 2px solid var(--nb-ink); }
+  .pshell .p-mobile-nav a { border: 2px solid var(--nb-ink); font-weight: 600; background: #fff; color: var(--nb-ink); }
+  .pshell .p-mobile-nav a.active { background: var(--nb-yellow); color: var(--nb-ink); border-color: var(--nb-ink); }
+}

@@ -5,13 +5,14 @@ import { ObjectDefs, Obj } from '../site/Obj';
 import { Logo } from '../site/Brand';
 import '../site/site.css';
 import './portal.css';
+import './nb-portal.css';
 
 export type NavItem = { to: string; label: string; end?: boolean; badge?: number };
 
 export default function PortalShell({ nav, help, extra, outletContext }: { nav: NavItem[]; help?: ReactNode; extra?: ReactNode; outletContext?: unknown }) {
   const { signOut } = useAuth();
   return (
-    <div className="site" style={{ background: '#EDEEEC' }}>
+    <div className="site pshell">
       <ObjectDefs />
       <div className="portal">
         <aside className="p-side">

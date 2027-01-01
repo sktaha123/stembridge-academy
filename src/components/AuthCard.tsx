@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../site/Brand';
+import '../portal/nb-portal.css';
 
 export default function AuthCard({
   title,
