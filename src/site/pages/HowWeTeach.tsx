@@ -25,8 +25,11 @@ export default function HowWeTeach() {
         art={<Art bg="#FFE36E" style={{ background: '#FFE36E' }} objects={[]}>
           <span className="qm" aria-hidden="true">
             <span className="qm-ring" />
-            <span className="qm-orbit o1"><i /></span>
-            <span className="qm-orbit o2"><i /></span>
+            <span className="qm-track">
+              <i className="qm-ball b1" />
+              <i className="qm-ball b2" />
+              <i className="qm-spark" />
+            </span>
             <span className="qm-mark">?</span>
           </span>
         </Art>}
