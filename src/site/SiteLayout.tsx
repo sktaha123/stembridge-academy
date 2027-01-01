@@ -35,7 +35,7 @@ function Header() {
   const { session, isAdmin } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
-  const account = session ? (isAdmin ? '/admin' : '/account') : '/login';
+  const account = session ? (isAdmin ? '/admin' : '/dashboard') : '/login';
 
   return (
     <>

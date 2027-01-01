@@ -15,7 +15,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
   if (loading) return <Loading />;
   // Keep the hash so email-link errors (e.g. an expired link) reach the login page.
-  if (!session) return <Navigate to={{ pathname: '/login', hash: location.hash }} replace state={{ from: location.pathname }} />;
+  if (!session) return <Navigate to={{ pathname: '/login', hash: location.hash }} replace state={{ from: location.pathname + location.search }} />;
   return <>{children}</>;
 }
 
@@ -25,6 +25,6 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   const { session, isAdmin, loading } = useAuth();
   if (loading) return <Loading />;
   if (!session) return <Navigate to="/login" replace state={{ from: '/admin' }} />;
-  if (!isAdmin) return <Navigate to="/account" replace />;
+  if (!isAdmin) return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 }

@@ -1,0 +1,613 @@
+import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { supabase, type Profile } from '../lib/supabase';
+import {
+  PROGRAM_NAMES, dateTime, day, inr,
+  type Announcement, type Batch, type ClassSession, type Enquiry, type EnquiryMessage, type Enrolment, type Material, type Payment, type ProgressReport, type Student,
+} from '../lib/db';
+import PortalShell, { PTop, StatusTag } from './PortalShell';
+
+// ---------- data helpers ----------
+function useTable<T>(table: string, order = 'created_at', asc = false) {
+  const [rows, setRows] = useState<T[]>([]);
+  const [loading, setLoading] = useState(true);
+  const reload = useCallback(async () => {
+    const { data } = await supabase.from(table).select('*').order(order, { ascending: asc }).limit(1000);
+    setRows((data as T[]) ?? []);
+    setLoading(false);
+  }, [table, order, asc]);
+  useEffect(() => { void reload(); }, [reload]);
+  return { rows, loading, reload };
+}
+const fd = (e: FormEvent<HTMLFormElement>) => Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+const orNull = (v?: string) => (v && v.trim() ? v.trim() : null);
+
+function BatchSelect({ batches, name = 'batch_id', all, defaultValue, required }: { batches: Batch[]; name?: string; all?: string; defaultValue?: string; required?: boolean }) {
+  return (
+    <select name={name} defaultValue={defaultValue ?? ''} required={required}>
+      {all ? <option value="">{all}</option> : <option value="" disabled>Choose a batch…</option>}
+      {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+    </select>
+  );
+}
+
+// ---------- layout ----------
+export function AdminLayout() {
+  const [newCount, setNewCount] = useState(0);
+  useEffect(() => {
+    supabase.from('enquiries').select('id', { count: 'exact', head: true }).eq('status', 'new').then(({ count }) => setNewCount(count ?? 0));
+  }, []);
+  return (
+    <PortalShell
+      nav={[
+        { to: '/admin', label: 'Today', end: true },
+        { to: '/admin/inbox', label: 'Inbox', badge: newCount },
+        { to: '/admin/students', label: 'Students' },
+        { to: '/admin/batches', label: 'Programs & batches' },
+        { to: '/admin/classes', label: 'Classes' },
+        { to: '/admin/progress', label: 'Progress' },
+        { to: '/admin/materials', label: 'Materials' },
+        { to: '/admin/announcements', label: 'Announcements' },
+        { to: '/admin/payments', label: 'Payments' },
+        { to: '/admin/users', label: 'All accounts' },
+      ]}
+      help={<><strong style={{ display: 'block', marginBottom: 4 }}>Admin portal</strong><Link to="/">View the website</Link></>}
+    />
+  );
+}
+
+// ---------- Today ----------
+export function AdminToday() {
+  const enq = useTable<Enquiry>('enquiries');
+  const pay = useTable<Payment>('payments');
+  const cls = useTable<ClassSession>('class_sessions', 'starts_at', true);
+  const bat = useTable<Batch>('batches', 'sort', true);
+  const today = new Date().toDateString();
+  const todays = cls.rows.filter((c) => new Date(c.starts_at).toDateString() === today);
+  const fresh = enq.rows.filter((e) => e.status === 'new');
+  const paid = pay.rows.filter((p) => p.status === 'paid');
+  const stuck = pay.rows.filter((p) => p.status === 'failed').slice(0, 5);
+  const month = paid.filter((p) => new Date(p.paid_at ?? p.created_at).getMonth() === new Date().getMonth() && new Date(p.paid_at ?? p.created_at).getFullYear() === new Date().getFullYear());
+  const noFee = bat.rows.filter((b) => b.registration_open && b.fee_inr == null);
+
+  return (
+    <>
+      <PTop eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} title="Today" />
+      {noFee.length > 0 && (
+        <p className="notice-err" style={{ background: '#FFF4E6', color: '#7A3E00', marginBottom: 16 }}>
+          {noFee.length} open batch{noFee.length > 1 ? 'es have' : ' has'} no fee yet, so parents can't pay. <Link to="/admin/batches">Set fees</Link>
+        </p>
+      )}
+      <div className="p-grid" style={{ marginBottom: 16 }}>
+        {[[fresh.length, 'New messages', '/admin/inbox'], [todays.length, 'Classes today', '/admin/classes'], [month.length, 'Payments this month', '/admin/payments'], [inr(month.reduce((a, p) => a + Number(p.amount_inr), 0)), 'Collected this month', '/admin/payments']].map(([n, l, to], i) => (
+          <Link key={String(l)} to={String(to)} className={`p-card lift${i === 3 ? ' p-dark' : ''}`} style={{ textDecoration: 'none' }}>
+            <p style={{ margin: 0, fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em' }}>{n}</p>
+            <p className="p-muted" style={{ color: i === 3 ? '#A3A5AB' : undefined }}>{l}</p>
+          </Link>
+        ))}
+      </div>
+      <div className="p-grid">
+        <div className="p-card">
+          <h2>New messages</h2>
+          {fresh.length === 0 ? <p className="p-muted">All caught up.</p> : fresh.slice(0, 6).map((e) => (
+            <Link key={e.id} to={`/admin/inbox?id=${e.id}`} style={{ display: 'block', textDecoration: 'none', padding: '10px 0', borderBottom: '1px solid #f0f1ee' }}>
+              <strong style={{ fontWeight: 600, fontSize: 14 }}>{e.name}</strong> <span className="p-muted" style={{ fontSize: 12 }}>· {e.program ?? e.kind} · {day(e.created_at)}</span>
+              <span className="p-muted" style={{ display: 'block', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.message}</span>
+            </Link>
+          ))}
+        </div>
+        <div className="p-card">
+          <h2>Classes today</h2>
+          {todays.length === 0 ? <p className="p-muted">No classes scheduled today.</p> : todays.map((c) => (
+            <p key={c.id} style={{ margin: '0 0 10px', fontSize: 14 }}><strong style={{ fontWeight: 500 }}>{new Date(c.starts_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</strong> · {c.subject} · {bat.rows.find((b) => b.id === c.batch_id)?.name}</p>
+          ))}
+        </div>
+        <div className="p-card">
+          <h2>Failed payments</h2>
+          {stuck.length === 0 ? <p className="p-muted">None.</p> : stuck.map((p) => <p key={p.id} style={{ margin: '0 0 8px', fontSize: 13 }}>{inr(p.amount_inr)} · {day(p.created_at)} · {p.razorpay_order_id}</p>)}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---------- Inbox ----------
+const KIND: Record<string, string> = { message: 'Message', contact: 'Program enquiry', personalized: '1:1 request', homeschool: 'Homeschool', competitive: 'Competitive exams', counselling: 'Counselling', program: 'Program' };
+const STATUS = ['new', 'open', 'waiting', 'closed'] as const;
+const label = (k: string) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
+export function AdminInbox() {
+  const [params, setParams] = useSearchParams();
+  const enq = useTable<Enquiry>('enquiries');
+  const [msgs, setMsgs] = useState<EnquiryMessage[]>([]);
+  const [filter, setFilter] = useState<'active' | 'all' | (typeof STATUS)[number]>('active');
+  const [err, setErr] = useState('');
+  const openId = params.get('id');
+
+  const loadMsgs = useCallback(async () => {
+    const { data } = await supabase.from('enquiry_messages').select('*').order('created_at');
+    setMsgs((data as EnquiryMessage[]) ?? []);
+  }, []);
+  useEffect(() => { void loadMsgs(); }, [loadMsgs]);
+
+  const shown = enq.rows.filter((r) => filter === 'all' || (filter === 'active' ? r.status !== 'closed' : r.status === filter));
+  const open = enq.rows.find((r) => r.id === openId);
+
+  async function update(id: string, patch: Partial<Pick<Enquiry, 'status' | 'admin_note'>>) {
+    const { error } = await supabase.from('enquiries').update(patch).eq('id', id);
+    if (error) return setErr(error.message);
+    await enq.reload();
+  }
+  function pick(r: Enquiry) {
+    setParams({ id: r.id });
+    if (r.status === 'new') void update(r.id, { status: 'open' });
+  }
+  async function reply(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!open) return;
+    const form = e.currentTarget;
+    const body = String(new FormData(form).get('body') ?? '').trim();
+    if (!body) return;
+    const { error } = await supabase.from('enquiry_messages').insert({ enquiry_id: open.id, sender: 'admin', body });
+    if (error) return setErr(error.message);
+    form.reset();
+    if (open.status !== 'closed') await update(open.id, { status: 'waiting' });
+    await loadMsgs();
+  }
+
+  return (
+    <>
+      <PTop title="Inbox" right={
+        <label className="p-field" style={{ minWidth: 180 }}>Show
+          <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
+            <option value="active">Not closed</option>
+            {STATUS.map((s) => <option key={s} value={s}>{label(s === 'waiting' ? 'waiting on parent' : s)}</option>)}
+            <option value="all">All</option>
+          </select>
+        </label>
+      } />
+      {err && <p className="notice-err">{err}</p>}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+        <div className="p-card" style={{ flex: '1 1 320px', padding: 8, maxHeight: '75vh', overflow: 'auto' }}>
+          {shown.length === 0 && <p className="p-muted" style={{ padding: 16 }}>{enq.loading ? 'Loading…' : 'Nothing here.'}</p>}
+          {shown.map((r) => (
+            <button key={r.id} type="button" onClick={() => pick(r)} style={{ all: 'unset', boxSizing: 'border-box', display: 'block', width: '100%', cursor: 'pointer', padding: '12px 14px', borderRadius: 14, background: r.id === openId ? '#F3F0FF' : undefined }}>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                {r.status === 'new' && <span aria-label="New" style={{ width: 8, height: 8, borderRadius: 4, background: '#5B3FD9', flex: '0 0 auto' }} />}
+                <strong style={{ fontWeight: r.status === 'new' ? 700 : 500, fontSize: 14 }}>{r.name}</strong>
+                <span className="p-muted" style={{ fontSize: 12, marginLeft: 'auto' }}>{day(r.created_at)}</span>
+              </span>
+              <span className="p-muted" style={{ display: 'block', fontSize: 12 }}>{KIND[r.kind] ?? r.kind}{r.program ? ` · ${r.program}` : ''}</span>
+              <span className="p-muted" style={{ display: 'block', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.message}</span>
+            </button>
+          ))}
+        </div>
+        <div className="p-card" style={{ flex: '2 1 460px' }}>
+          {!open ? <p className="p-muted">Choose a message to read it.</p> : (
+            <>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 }}>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 20 }}>{open.name}</h2>
+                  <p className="p-muted" style={{ fontSize: 13 }}>{KIND[open.kind] ?? open.kind}{open.program ? ` · ${open.program}` : ''} · {dateTime(open.created_at)}</p>
+                </div>
+                <label className="p-field" style={{ minWidth: 170 }}>Status
+                  <select value={open.status} onChange={(e) => void update(open.id, { status: e.target.value as Enquiry['status'] })}>
+                    {STATUS.map((s) => <option key={s} value={s}>{label(s === 'waiting' ? 'waiting on parent' : s)}</option>)}
+                  </select>
+                </label>
+              </div>
+              <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(120px,200px) 1fr', gap: '6px 14px', margin: '16px 0', fontSize: 14 }}>
+                <dt className="p-muted">Email</dt><dd style={{ margin: 0 }}><a href={`mailto:${open.email}`}>{open.email}</a></dd>
+                {open.phone && <><dt className="p-muted">Phone</dt><dd style={{ margin: 0 }}><a href={`https://wa.me/${open.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{open.phone}</a> (WhatsApp)</dd></>}
+                {open.country && <><dt className="p-muted">Country</dt><dd style={{ margin: 0 }}>{open.country}</dd></>}
+                {Object.entries(open.details ?? {}).map(([k, v]) => <Fragment key={k}><dt className="p-muted">{label(k)}</dt><dd style={{ margin: 0 }}>{Array.isArray(v) ? v.join(', ') : v}</dd></Fragment>)}
+                <dt className="p-muted">Account</dt><dd style={{ margin: 0 }}>{open.user_id ? 'Has an account: replies appear in their portal' : 'No account yet: reply by email too'}</dd>
+              </dl>
+              <div className="p-thread">
+                {open.message && <div className="p-bubble them">{open.message}<small>{dateTime(open.created_at)}</small></div>}
+                {msgs.filter((m) => m.enquiry_id === open.id).map((m) => (
+                  <div key={m.id} className={`p-bubble ${m.sender === 'admin' ? 'me' : 'them'}`}>{m.body}<small>{m.sender === 'admin' ? 'You · ' : ''}{dateTime(m.created_at)}</small></div>
+                ))}
+              </div>
+              <form onSubmit={(e) => void reply(e)} style={{ display: 'grid', gap: 8, marginTop: 16 }}>
+                <label className="p-field">Reply<textarea name="body" required maxLength={4000} placeholder={open.user_id ? 'Your reply appears in their portal' : 'Saved here; also send it by email below'} /></label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <button className="p-btn">Send reply</button>
+                  <a className="p-btn light" href={`mailto:${open.email}?subject=${encodeURIComponent('Re: your STEMbridge enquiry')}`}>Reply by email</a>
+                  {open.phone && <a className="p-btn light" href={`https://wa.me/${open.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+                </div>
+              </form>
+              <label className="p-field" style={{ marginTop: 16 }}>Private note (only admins see this)
+                <input key={open.id} defaultValue={open.admin_note ?? ''} onBlur={(e) => e.target.value !== (open.admin_note ?? '') && void update(open.id, { admin_note: e.target.value })} />
+              </label>
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---------- Students ----------
+export function AdminStudents() {
+  const st = useTable<Student>('students');
+  const pr = useTable<Profile>('profiles');
+  const en = useTable<Enrolment>('enrolments');
+  const ba = useTable<Batch>('batches', 'sort', true);
+  const [q, setQ] = useState('');
+  const shown = st.rows.filter((s) => {
+    const p = pr.rows.find((x) => x.id === s.parent_id);
+    return !q || [s.full_name, s.grade, p?.full_name, p?.email, p?.phone].some((v) => v?.toLowerCase().includes(q.toLowerCase()));
+  });
+  function exportCsv() {
+    const lines = [['Student', 'Grade', 'Board', 'Parent', 'Email', 'Phone', 'Location', 'Enrolled in']];
+    for (const s of shown) {
+      const p = pr.rows.find((x) => x.id === s.parent_id);
+      const b = en.rows.filter((e) => e.student_id === s.id && e.status === 'paid').map((e) => ba.rows.find((x) => x.id === e.batch_id)?.name).join('; ');
+      lines.push([s.full_name, s.grade, s.school_board ?? '', p?.full_name ?? '', p?.email ?? '', p?.phone ?? '', p?.location ?? '', b]);
+    }
+    const csv = lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'stembridge-students.csv';
+    a.click();
+  }
+  return (
+    <>
+      <PTop title="Students" eyebrow={`${st.rows.length} students`} right={<div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+        <label className="p-field">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, parent, email, phone" /></label>
+        <button className="p-btn light" onClick={exportCsv}>Export CSV</button>
+      </div>} />
+      <div className="p-card p-wrap">
+        <table className="p-table">
+          <thead><tr><th>Student</th><th>Grade</th><th>Parent</th><th>Contact</th><th>Enrolments</th></tr></thead>
+          <tbody>
+            {shown.map((s) => {
+              const p = pr.rows.find((x) => x.id === s.parent_id);
+              const mine = en.rows.filter((e) => e.student_id === s.id);
+              return (
+                <tr key={s.id}>
+                  <td><strong style={{ fontWeight: 500 }}>{s.full_name}</strong></td>
+                  <td>{s.grade}{s.school_board ? ` · ${s.school_board}` : ''}</td>
+                  <td>{p?.full_name ?? '—'}<div className="p-muted" style={{ fontSize: 12 }}>{p?.location}</div></td>
+                  <td style={{ fontSize: 13 }}>{p?.email}<br />{p?.phone}</td>
+                  <td>{mine.length === 0 ? <span className="p-muted">—</span> : mine.map((e) => <div key={e.id} style={{ fontSize: 13, marginBottom: 4 }}>{ba.rows.find((b) => b.id === e.batch_id)?.name} <StatusTag s={e.status} /></div>)}</td>
+                </tr>
+              );
+            })}
+            {!st.loading && shown.length === 0 && <tr><td colSpan={5} className="p-muted">No students yet. Parents add students when they register for a program.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+// ---------- Programs & batches ----------
+export function AdminBatches() {
+  const ba = useTable<Batch>('batches', 'sort', true);
+  const en = useTable<Enrolment>('enrolments');
+  const [edit, setEdit] = useState<Batch | 'new' | null>(null);
+  const [err, setErr] = useState('');
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const v = fd(e);
+    const row = {
+      program_slug: v.program_slug, name: v.name.trim(), audience: orNull(v.audience), schedule: orNull(v.schedule),
+      start_date: orNull(v.start_date), seats: v.seats ? Number(v.seats) : null, fee_inr: v.fee_inr ? Number(v.fee_inr) : null,
+      registration_open: v.registration_open === 'on', sort: Number(v.sort || 0),
+    };
+    const res = edit === 'new' ? await supabase.from('batches').insert(row) : await supabase.from('batches').update(row).eq('id', (edit as Batch).id);
+    if (res.error) return setErr(res.error.message);
+    setErr('');
+    setEdit(null);
+    await ba.reload();
+  }
+  const b = edit === 'new' ? null : edit;
+  return (
+    <>
+      <PTop title="Programs & batches" right={<button className="p-btn" onClick={() => setEdit('new')}>+ New batch</button>} />
+      <p className="p-muted" style={{ marginBottom: 16, maxWidth: 640 }}>Each batch has its own fee. Parents can pay only when a batch is open for registration and has a fee. Leave the fee empty to show "Fee coming soon".</p>
+      {edit && (
+        <form className="p-card p-form" style={{ marginBottom: 16 }} onSubmit={save} key={b?.id ?? 'new'}>
+          <h2 className="full" style={{ margin: 0 }}>{b ? 'Edit batch' : 'New batch'}</h2>
+          <label className="p-field">Program
+            <select name="program_slug" defaultValue={b?.program_slug ?? 'foundation'}>{Object.entries(PROGRAM_NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+          </label>
+          <label className="p-field">Batch name<input name="name" required maxLength={120} defaultValue={b?.name} placeholder="e.g. Foundation · Winter Batch 2027" /></label>
+          <label className="p-field">Who it's for<input name="audience" maxLength={80} defaultValue={b?.audience ?? ''} placeholder="e.g. Grades 4–7" /></label>
+          <label className="p-field">Schedule<input name="schedule" maxLength={200} defaultValue={b?.schedule ?? ''} placeholder="e.g. Mon, Wed, Fri · 5 pm IST" /></label>
+          <label className="p-field">Start date<input name="start_date" type="date" defaultValue={b?.start_date ?? ''} /></label>
+          <label className="p-field">Seats (optional)<input name="seats" type="number" min={1} max={500} defaultValue={b?.seats ?? ''} /></label>
+          <label className="p-field">Fee in ₹ (optional)<input name="fee_inr" type="number" min={1} step="0.01" defaultValue={b?.fee_inr ?? ''} placeholder="Full fee for the batch" /></label>
+          <label className="p-field">Order on page<input name="sort" type="number" defaultValue={b?.sort ?? 0} /></label>
+          <label className="p-field" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input name="registration_open" type="checkbox" defaultChecked={b?.registration_open ?? true} style={{ minHeight: 0, width: 18, height: 18 }} /> Open for registration</label>
+          {err && <p className="notice-err full">{err}</p>}
+          <div className="full" style={{ display: 'flex', gap: 8 }}><button className="p-btn">Save</button><button type="button" className="p-btn light" onClick={() => setEdit(null)}>Cancel</button></div>
+        </form>
+      )}
+      <div className="p-card p-wrap">
+        <table className="p-table">
+          <thead><tr><th>Batch</th><th>Program</th><th>Starts</th><th>Fee</th><th>Enrolled</th><th>Registration</th><th></th></tr></thead>
+          <tbody>{ba.rows.map((x) => {
+            const n = en.rows.filter((e) => e.batch_id === x.id && e.status === 'paid').length;
+            return (
+              <tr key={x.id}>
+                <td><strong style={{ fontWeight: 500 }}>{x.name}</strong><div className="p-muted" style={{ fontSize: 12 }}>{x.audience}</div></td>
+                <td>{PROGRAM_NAMES[x.program_slug]}</td><td>{day(x.start_date)}</td>
+                <td>{x.fee_inr != null ? inr(x.fee_inr) : <span className="tag warn">Not set</span>}</td>
+                <td>{n}{x.seats ? ` / ${x.seats}` : ''}</td>
+                <td>{x.registration_open ? <span className="tag ok">Open</span> : <span className="tag">Closed</span>}</td>
+                <td style={{ textAlign: 'right' }}><button className="p-btn light sm" onClick={() => setEdit(x)}>Edit</button></td>
+              </tr>
+            );
+          })}</tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+// ---------- Classes ----------
+export function AdminClasses() {
+  const ba = useTable<Batch>('batches', 'sort', true);
+  const cl = useTable<ClassSession>('class_sessions', 'starts_at', true);
+  const [batch, setBatch] = useState('');
+  const [err, setErr] = useState('');
+  async function add(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const v = fd(e);
+    const repeat = Math.max(1, Math.min(30, Number(v.repeat || 1)));
+    const start = new Date(v.starts_at);
+    const rows = Array.from({ length: repeat }, (_, i) => ({
+      batch_id: v.batch_id, subject: v.subject.trim(), title: orNull(v.title), duration_min: Number(v.duration_min || 60), join_url: orNull(v.join_url),
+      starts_at: new Date(start.getTime() + i * 7 * 864e5).toISOString(),
+    }));
+    const { error } = await supabase.from('class_sessions').insert(rows);
+    if (error) return setErr(error.message.includes('join_url') ? 'The class link must start with https://' : error.message);
+    setErr('');
+    form.reset();
+    await cl.reload();
+  }
+  async function remove(id: string) {
+    if (!confirm('Delete this class from the timetable?')) return;
+    await supabase.from('class_sessions').delete().eq('id', id);
+    await cl.reload();
+  }
+  const shown = cl.rows.filter((c) => (!batch || c.batch_id === batch) && new Date(c.starts_at).getTime() > Date.now() - 864e5);
+  return (
+    <>
+      <PTop title="Classes" />
+      <form className="p-card p-form" style={{ marginBottom: 16 }} onSubmit={add}>
+        <h2 className="full" style={{ margin: 0 }}>Add a class</h2>
+        <label className="p-field">Batch<BatchSelect batches={ba.rows} required /></label>
+        <label className="p-field">Subject<input name="subject" required maxLength={60} placeholder="e.g. Mathematics" /></label>
+        <label className="p-field">Topic (optional)<input name="title" maxLength={160} placeholder="e.g. Ratio and proportion" /></label>
+        <label className="p-field">Date and time<input name="starts_at" type="datetime-local" required /></label>
+        <label className="p-field">Minutes<input name="duration_min" type="number" min={10} max={300} defaultValue={60} /></label>
+        <label className="p-field">Live class link<input name="join_url" type="url" placeholder="https://meet.google.com/…" /></label>
+        <label className="p-field">Repeat weekly for<select name="repeat" defaultValue="1">{[1, 2, 4, 8, 12, 20].map((n) => <option key={n} value={n}>{n === 1 ? 'Just once' : `${n} weeks`}</option>)}</select></label>
+        {err && <p className="notice-err full">{err}</p>}
+        <div><button className="p-btn">Add to timetable</button></div>
+      </form>
+      <div className="p-card p-wrap">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 8 }}>
+          <h2 style={{ margin: 0 }}>Upcoming</h2>
+          <label className="p-field" style={{ minWidth: 220 }}>Batch<select value={batch} onChange={(e) => setBatch(e.target.value)}><option value="">All batches</option>{ba.rows.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+        </div>
+        <table className="p-table">
+          <thead><tr><th>When</th><th>Batch</th><th>Subject</th><th>Topic</th><th>Link</th><th></th></tr></thead>
+          <tbody>{shown.map((c) => (
+            <tr key={c.id}><td>{dateTime(c.starts_at)}</td><td>{ba.rows.find((b) => b.id === c.batch_id)?.name}</td><td>{c.subject}</td><td>{c.title ?? '—'}</td>
+              <td>{c.join_url ? <a href={c.join_url} target="_blank" rel="noreferrer">Open</a> : <span className="tag warn">Missing</span>}</td>
+              <td style={{ textAlign: 'right' }}><button className="p-btn light sm" onClick={() => void remove(c.id)}>Delete</button></td></tr>
+          ))}
+          {shown.length === 0 && <tr><td colSpan={6} className="p-muted">No upcoming classes.</td></tr>}</tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+// ---------- Progress ----------
+export function AdminProgress() {
+  const st = useTable<Student>('students', 'full_name', true);
+  const en = useTable<Enrolment>('enrolments');
+  const ba = useTable<Batch>('batches', 'sort', true);
+  const pr = useTable<ProgressReport>('progress_reports');
+  const [sid, setSid] = useState('');
+  const [err, setErr] = useState('');
+  const enrolledIds = useMemo(() => new Set(en.rows.filter((e) => e.status === 'paid').map((e) => e.student_id)), [en.rows]);
+  const students = st.rows.filter((s) => enrolledIds.has(s.id));
+  async function add(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const v = fd(e);
+    const batch = en.rows.find((x) => x.student_id === sid && x.status === 'paid')?.batch_id ?? null;
+    const { error } = await supabase.from('progress_reports').insert({ student_id: sid, batch_id: batch, month: Number(v.month), subject: v.subject.trim(), score: v.score ? Number(v.score) : null, feedback: orNull(v.feedback) });
+    if (error) return setErr(error.message);
+    setErr('');
+    form.reset();
+    await pr.reload();
+  }
+  const mine = pr.rows.filter((r) => r.student_id === sid);
+  return (
+    <>
+      <PTop title="Progress" />
+      <div className="p-card" style={{ marginBottom: 16 }}>
+        <label className="p-field" style={{ maxWidth: 360 }}>Student
+          <select value={sid} onChange={(e) => setSid(e.target.value)}>
+            <option value="" disabled>Choose an enrolled student…</option>
+            {students.map((s) => <option key={s.id} value={s.id}>{s.full_name} · {s.grade} · {ba.rows.find((b) => b.id === en.rows.find((x) => x.student_id === s.id && x.status === 'paid')?.batch_id)?.name}</option>)}
+          </select>
+        </label>
+        {students.length === 0 && <p className="p-muted" style={{ marginTop: 10 }}>Students appear here once they are enrolled.</p>}
+      </div>
+      {sid && (
+        <>
+          <form className="p-card p-form" style={{ marginBottom: 16 }} onSubmit={add}>
+            <h2 className="full" style={{ margin: 0 }}>Add a monthly result</h2>
+            <label className="p-field">Month of program<select name="month" defaultValue="1">{[1, 2, 3, 4, 5, 6].map((m) => <option key={m} value={m}>Month {m}</option>)}</select></label>
+            <label className="p-field">Subject<input name="subject" required maxLength={60} /></label>
+            <label className="p-field">Score %<input name="score" type="number" min={0} max={100} step="0.5" /></label>
+            <label className="p-field full">Feedback for parents<textarea name="feedback" maxLength={3000} /></label>
+            {err && <p className="notice-err full">{err}</p>}
+            <div><button className="p-btn">Save result</button></div>
+          </form>
+          <div className="p-card p-wrap">
+            <table className="p-table">
+              <thead><tr><th>Month</th><th>Subject</th><th>Score</th><th>Feedback</th><th></th></tr></thead>
+              <tbody>{mine.map((r) => <tr key={r.id}><td>{r.month}</td><td>{r.subject}</td><td>{r.score ?? '—'}</td><td>{r.feedback ?? '—'}</td>
+                <td style={{ textAlign: 'right' }}><button className="p-btn light sm" onClick={async () => { if (confirm('Delete this result?')) { await supabase.from('progress_reports').delete().eq('id', r.id); await pr.reload(); } }}>Delete</button></td></tr>)}
+              {mine.length === 0 && <tr><td colSpan={5} className="p-muted">No results yet.</td></tr>}</tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+// ---------- Materials ----------
+export function AdminMaterials() {
+  const ba = useTable<Batch>('batches', 'sort', true);
+  const ma = useTable<Material>('materials');
+  const [err, setErr] = useState('');
+  async function add(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const v = fd(e);
+    const { error } = await supabase.from('materials').insert({ batch_id: orNull(v.batch_id), title: v.title.trim(), url: v.url.trim(), note: orNull(v.note) });
+    if (error) return setErr(error.message.includes('url') ? 'The link must start with https://' : error.message);
+    setErr('');
+    form.reset();
+    await ma.reload();
+  }
+  return (
+    <>
+      <PTop title="Materials" />
+      <form className="p-card p-form" style={{ marginBottom: 16 }} onSubmit={add}>
+        <h2 className="full" style={{ margin: 0 }}>Share a material</h2>
+        <label className="p-field">Title<input name="title" required maxLength={160} placeholder="e.g. Fractions worksheet 1" /></label>
+        <label className="p-field">Link<input name="url" type="url" required placeholder="https://drive.google.com/…" /></label>
+        <label className="p-field">Who sees it<BatchSelect batches={ba.rows} all="All enrolled students" /></label>
+        <label className="p-field">Note (optional)<input name="note" maxLength={500} /></label>
+        {err && <p className="notice-err full">{err}</p>}
+        <div><button className="p-btn">Share</button></div>
+      </form>
+      <p className="p-muted" style={{ marginBottom: 12, fontSize: 13 }}>Tip: upload files to Google Drive and share the link set to "Anyone with the link can view".</p>
+      <div className="p-card p-wrap">
+        <table className="p-table">
+          <thead><tr><th>Title</th><th>For</th><th>Added</th><th></th></tr></thead>
+          <tbody>{ma.rows.map((m) => <tr key={m.id}><td><a href={m.url} target="_blank" rel="noreferrer">{m.title}</a><div className="p-muted" style={{ fontSize: 12 }}>{m.note}</div></td><td>{m.batch_id ? ba.rows.find((b) => b.id === m.batch_id)?.name : 'All enrolled students'}</td><td>{day(m.created_at)}</td>
+            <td style={{ textAlign: 'right' }}><button className="p-btn light sm" onClick={async () => { if (confirm('Remove this material?')) { await supabase.from('materials').delete().eq('id', m.id); await ma.reload(); } }}>Remove</button></td></tr>)}
+          {ma.rows.length === 0 && <tr><td colSpan={4} className="p-muted">Nothing shared yet.</td></tr>}</tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+// ---------- Announcements ----------
+export function AdminAnnouncements() {
+  const ba = useTable<Batch>('batches', 'sort', true);
+  const an = useTable<Announcement>('announcements');
+  const [err, setErr] = useState('');
+  async function add(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const v = fd(e);
+    const { error } = await supabase.from('announcements').insert({ batch_id: orNull(v.batch_id), title: v.title.trim(), body: v.body.trim() });
+    if (error) return setErr(error.message);
+    setErr('');
+    form.reset();
+    await an.reload();
+  }
+  return (
+    <>
+      <PTop title="Announcements" />
+      <form className="p-card p-form" style={{ marginBottom: 16 }} onSubmit={add}>
+        <h2 className="full" style={{ margin: 0 }}>Post an announcement</h2>
+        <label className="p-field">Title<input name="title" required maxLength={160} /></label>
+        <label className="p-field">Who sees it<BatchSelect batches={ba.rows} all="Every parent with an account" /></label>
+        <label className="p-field full">Message<textarea name="body" required maxLength={3000} /></label>
+        {err && <p className="notice-err full">{err}</p>}
+        <div><button className="p-btn">Post</button></div>
+      </form>
+      <div style={{ display: 'grid', gap: 10 }}>
+        {an.rows.map((a) => (
+          <div key={a.id} className="p-card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+            <div style={{ flex: 1 }}>
+              <strong style={{ fontWeight: 600 }}>{a.title}</strong> <span className="p-muted" style={{ fontSize: 12 }}>· {a.batch_id ? ba.rows.find((b) => b.id === a.batch_id)?.name : 'Everyone'} · {day(a.created_at)}</span>
+              <p className="p-muted" style={{ marginTop: 6 }}>{a.body}</p>
+            </div>
+            <button className="p-btn light sm" onClick={async () => { if (confirm('Delete this announcement?')) { await supabase.from('announcements').delete().eq('id', a.id); await an.reload(); } }}>Delete</button>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// ---------- Payments ----------
+export function AdminPayments() {
+  const pa = useTable<Payment>('payments');
+  const en = useTable<Enrolment>('enrolments');
+  const ba = useTable<Batch>('batches', 'sort', true);
+  const st = useTable<Student>('students');
+  const pr = useTable<Profile>('profiles');
+  const [f, setF] = useState<'paid' | 'all'>('paid');
+  const [q, setQ] = useState('');
+  const rows = pa.rows.filter((p) => (f === 'all' ? p.status !== 'created' : p.status === 'paid')).filter((p) => {
+    if (!q) return true;
+    const e = en.rows.find((x) => x.id === p.enrolment_id);
+    const s = st.rows.find((x) => x.id === e?.student_id);
+    const par = pr.rows.find((x) => x.id === p.parent_id);
+    return [p.receipt_no, p.razorpay_payment_id, p.razorpay_order_id, s?.full_name, par?.full_name, par?.email].some((v) => v?.toLowerCase().includes(q.toLowerCase()));
+  });
+  return (
+    <>
+      <PTop title="Payments" eyebrow={`${inr(pa.rows.filter((p) => p.status === 'paid').reduce((a, p) => a + Number(p.amount_inr), 0))} collected in total`} right={
+        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+          <label className="p-field">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, receipt, payment ID" /></label>
+          <label className="p-field">Show<select value={f} onChange={(e) => setF(e.target.value as 'paid' | 'all')}><option value="paid">Paid</option><option value="all">Paid and failed</option></select></label>
+        </div>
+      } />
+      <div className="p-card p-wrap">
+        <table className="p-table">
+          <thead><tr><th>Date</th><th>Receipt</th><th>Student</th><th>Parent</th><th>Batch</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>{rows.map((p) => {
+            const e = en.rows.find((x) => x.id === p.enrolment_id);
+            const s = st.rows.find((x) => x.id === e?.student_id);
+            const par = pr.rows.find((x) => x.id === p.parent_id);
+            return (
+              <tr key={p.id}><td>{day(p.paid_at ?? p.created_at)}</td><td style={{ fontSize: 13 }}>{p.receipt_no ?? '—'}<div className="p-muted" style={{ fontSize: 11 }}>{p.razorpay_payment_id}</div></td><td>{s?.full_name}</td>
+                <td style={{ fontSize: 13 }}>{par?.full_name}<div className="p-muted" style={{ fontSize: 12 }}>{par?.email}</div></td><td>{ba.rows.find((b) => b.id === e?.batch_id)?.name}</td><td><strong>{inr(p.amount_inr)}</strong></td><td><StatusTag s={p.status} /></td></tr>
+            );
+          })}
+          {rows.length === 0 && <tr><td colSpan={7} className="p-muted">No payments yet.</td></tr>}</tbody>
+        </table>
+      </div>
+      <p className="p-muted" style={{ marginTop: 12, fontSize: 13 }}>Refunds are issued from your Razorpay dashboard.</p>
+    </>
+  );
+}
+
+// ---------- All accounts ----------
+export function AdminUsers() {
+  const pr = useTable<Profile>('profiles');
+  const [q, setQ] = useState('');
+  const shown = pr.rows.filter((u) => !q || [u.full_name, u.email, u.phone ?? '', u.location ?? ''].some((v) => v.toLowerCase().includes(q.toLowerCase())));
+  return (
+    <>
+      <PTop title="All accounts" eyebrow={`${pr.rows.length} registered`} right={<label className="p-field">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, email, phone, location" /></label>} />
+      <div className="p-card p-wrap">
+        <table className="p-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Location</th><th>Joined</th></tr></thead>
+          <tbody>{shown.map((u) => <tr key={u.id}><td>{u.full_name}</td><td>{u.email}</td><td>{u.phone ?? '—'}</td><td>{u.location ?? '—'}</td><td>{day(u.created_at)}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </>
+  );
+}

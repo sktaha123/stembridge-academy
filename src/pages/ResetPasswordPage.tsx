@@ -19,7 +19,7 @@ export default function ResetPasswordPage() {
     const { error: err } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (err) return setError(err.message);
-    navigate('/account', { replace: true });
+    navigate('/dashboard', { replace: true });
   }
 
   if (!loading && !session) {

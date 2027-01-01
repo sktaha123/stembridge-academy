@@ -22,7 +22,7 @@ export default function Advanced() {
         eyebrow={<><span className="pill" style={{ background: '#18191B', color: '#fff', border: 0, padding: '5px 12px', marginRight: 8, letterSpacing: 0, textTransform: 'none' }}>Open</span>Winter Batch 2027 registration</>}
         title={<>Advanced<br />Program</>}
         lead="A structured five-month live online programme in Biology, Chemistry, Physics and Maths for Standards 8–12. It strengthens conceptual understanding, scientific reasoning and problem-solving, from middle school through to board and entrance-exam foundations."
-        actions={<><Link className="btn btn-dark" to="/contact?program=advanced">Register now</Link><a className="btn btn-light" href="#roadmap">View roadmap</a></>}
+        actions={<><Link className="btn btn-dark" to="/checkout?program=advanced">Register now</Link><a className="btn btn-light" href="#roadmap">View roadmap</a></>}
         art={<Art bg="linear-gradient(150deg,#E6E1FB,#C8BDF3)" objects={[
           { name: 'dna', style: { left: '10%', top: '12%', width: 110 }, r: -12 },
           { name: 'flask', style: { right: '12%', top: '10%', width: 120 }, r: 8 },
@@ -142,7 +142,7 @@ export default function Advanced() {
         <IconCards items={WHY} />
       </section>
 
-      <Cta eyebrow="Registration open · Standards 8–12" title="Reserve your seat for the winter batch." text="Send us your details and our team will contact you with the next steps and complete details." primary={['Register now', '/contact?program=advanced']} secondary={['Ask on WhatsApp', 'https://wa.me/918169872466']} />
+      <Cta eyebrow="Registration open · Standards 8–12" title="Reserve your seat for the winter batch." text="Send us your details and our team will contact you with the next steps and complete details." primary={['Register now', '/checkout?program=advanced']} secondary={['Ask on WhatsApp', 'https://wa.me/918169872466']} />
     </>
   );
 }

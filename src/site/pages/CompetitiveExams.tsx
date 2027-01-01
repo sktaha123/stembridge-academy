@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { EXAM_APPROACH, EXAM_UPCOMING } from '../content';
 import EnquiryForm from '../EnquiryForm';
 import { Art, Cta, Obj, PageHero, SecHead, Steps } from '../ui';
@@ -10,7 +11,7 @@ export default function CompetitiveExams() {
         eyebrow={<><span className="pill" style={{ background: '#1E5A3C', color: '#fff', border: 0, padding: '5px 12px', marginRight: 8, letterSpacing: 0, textTransform: 'none' }}>● Now offered</span>NEET-UG preparation</>}
         title={<>Competitive<br />Examination<br />Preparation</>}
         lead="Prepare with purpose. Think beyond the ordinary. We help students build the subject knowledge and reasoning needed to approach challenging examinations with clarity, confidence and a deeper understanding of their subjects."
-        actions={<><a className="btn btn-dark" href="#neet">NEET-UG preparation</a><a className="btn btn-light" href="#enquire">Enquire about an exam</a></>}
+        actions={<><Link className="btn btn-dark" to="/checkout?program=competitive-exams">Register for NEET-UG</Link><a className="btn btn-light" href="#enquire">Enquire about an exam</a></>}
         art={<Art bg="linear-gradient(150deg,#DCE8E1,#9BB0A5)" objects={[
           { name: 'dna', style: { left: '12%', top: '10%', width: 110 }, r: -10 },
           { name: 'flask', style: { right: '14%', top: '12%', width: 120 }, r: 8 },

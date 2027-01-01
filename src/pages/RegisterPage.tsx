@@ -22,7 +22,7 @@ export default function RegisterPage() {
       email: form.email.trim(),
       password: form.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/account`,
+        emailRedirectTo: `${window.location.origin}/dashboard`,
         data: { full_name: form.fullName.trim(), phone: form.phone.trim(), location: form.location.trim() },
       },
     });

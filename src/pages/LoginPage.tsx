@@ -35,7 +35,7 @@ export default function LoginPage() {
     }
   }, []);
 
-  if (!loading && session) return <Navigate to={from ?? (isAdmin ? '/admin' : '/account')} replace />;
+  if (!loading && session) return <Navigate to={from ?? (isAdmin ? '/admin' : '/dashboard')} replace />;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -44,7 +44,7 @@ export default function LoginPage() {
     setBusy(true);
     const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
-    if (!err) return navigate(from ?? '/account', { replace: true });
+    if (!err) return navigate(from ?? '/dashboard', { replace: true });
     if (err.code === 'email_not_confirmed') {
       setNeedsConfirm(true);
       return setError('Please confirm your email first. Check your inbox, or send a new link below.');
