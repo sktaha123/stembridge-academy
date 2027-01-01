@@ -218,3 +218,8 @@
 .slot-bar-blocks { display: flex; gap: 3px; }
 .slot-bar-blocks i { flex: 1; min-width: 0; height: 8px; border-radius: 3px; border: 1.5px solid #101828; background: #fff; }
 @media (max-width: 560px) { .nb-co .co-save-tag { min-width: 96px; padding: 10px 12px; } .nb-co .co-save-body { padding: 10px 12px; } .slot-bar { min-width: 0; flex: 1 1 100%; } }
+
+/* Checkbox pills: the checkbox must not inherit text-box padding or height */
+.site .field .checks input[type="checkbox"] { padding: 0; min-height: 0; width: 16px; height: 16px; border-radius: 4px; flex: 0 0 auto; accent-color: var(--ink); background: #fff; }
+.site .checks label { padding: 8px 14px; gap: 8px; line-height: 1.2; background: #fff; border: 2px solid var(--ink); font-size: 14px; font-weight: 500; }
+.site .checks label:has(input:checked) { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
