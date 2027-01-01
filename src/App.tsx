@@ -41,6 +41,7 @@ const AdminToday = lazy(() => adm().then((m) => ({ default: m.AdminToday })));
 const AdminInbox = lazy(() => adm().then((m) => ({ default: m.AdminInbox })));
 const AdminStudents = lazy(() => adm().then((m) => ({ default: m.AdminStudents })));
 const AdminBatches = lazy(() => adm().then((m) => ({ default: m.AdminBatches })));
+const AdminFees = lazy(() => adm().then((m) => ({ default: m.AdminFees })));
 const AdminClasses = lazy(() => adm().then((m) => ({ default: m.AdminClasses })));
 const AdminProgress = lazy(() => adm().then((m) => ({ default: m.AdminProgress })));
 const AdminMaterials = lazy(() => adm().then((m) => ({ default: m.AdminMaterials })));
@@ -90,6 +91,7 @@ export default function App() {
             <Route path="inbox" element={<AdminInbox />} />
             <Route path="students" element={<AdminStudents />} />
             <Route path="batches" element={<AdminBatches />} />
+            <Route path="fees" element={<AdminFees />} />
             <Route path="classes" element={<AdminClasses />} />
             <Route path="progress" element={<AdminProgress />} />
             <Route path="materials" element={<AdminMaterials />} />

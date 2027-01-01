@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent } f
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase, type Profile } from '../lib/supabase';
 import {
-  PROGRAM_NAMES, dateTime, day, inr,
+  PROGRAM_NAMES, dateTime, day, inr, money, type Cur,
   type Announcement, type Batch, type ClassSession, type Enquiry, type EnquiryMessage, type Enrolment, type Material, type Payment, type ProgressReport, type Student,
 } from '../lib/db';
 import PortalShell, { PTop, StatusTag } from './PortalShell';
@@ -18,6 +18,13 @@ function useTable<T>(table: string, order = 'created_at', asc = false) {
   }, [table, order, asc]);
   useEffect(() => { void reload(); }, [reload]);
   return { rows, loading, reload };
+}
+/** Totals per currency, e.g. "₹12,000.00 + $150.00". */
+function collected(rows: { amount_inr: number; currency: Cur }[]) {
+  const t: Record<Cur, number> = { INR: 0, USD: 0 };
+  for (const r of rows) t[r.currency ?? 'INR'] += Number(r.amount_inr);
+  const parts = (['INR', 'USD'] as Cur[]).filter((c) => t[c] > 0).map((c) => money(t[c], c));
+  return parts.length ? parts.join(' + ') : money(0, 'INR');
 }
 const fd = (e: FormEvent<HTMLFormElement>) => Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
 const orNull = (v?: string) => (v && v.trim() ? v.trim() : null);
@@ -44,6 +51,7 @@ export function AdminLayout() {
         { to: '/admin/inbox', label: 'Inbox', badge: newCount },
         { to: '/admin/students', label: 'Students' },
         { to: '/admin/batches', label: 'Programs & batches' },
+        { to: '/admin/fees', label: 'Fees' },
         { to: '/admin/classes', label: 'Classes' },
         { to: '/admin/progress', label: 'Progress' },
         { to: '/admin/materials', label: 'Materials' },
@@ -70,18 +78,18 @@ export function AdminToday() {
   const paid = pay.rows.filter((p) => p.status === 'paid');
   const stuck = pay.rows.filter((p) => p.status === 'failed').slice(0, 5);
   const month = paid.filter((p) => new Date(p.paid_at ?? p.created_at).getMonth() === new Date().getMonth() && new Date(p.paid_at ?? p.created_at).getFullYear() === new Date().getFullYear());
-  const noFee = bat.rows.filter((b) => b.registration_open && b.fee_inr == null);
+  const noFee = bat.rows.filter((b) => b.registration_open && (b.fee_inr == null || b.fee_usd == null));
 
   return (
     <>
       <PTop eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} title="Today" />
       {noFee.length > 0 && (
         <p className="notice-err" style={{ background: '#FFF4E6', color: '#5C4A1E', marginBottom: 16 }}>
-          {noFee.length} open batch{noFee.length > 1 ? 'es have' : ' has'} no fee yet, so parents can't pay. <Link to="/admin/batches">Set fees</Link>
+          {noFee.length} open batch{noFee.length > 1 ? 'es are' : ' is'} missing a rupee or dollar fee. <Link to="/admin/fees">Set fees</Link>
         </p>
       )}
       <div className="p-grid" style={{ marginBottom: 16 }}>
-        {[[fresh.length, 'New messages', '/admin/inbox'], [newFam.length, 'New sign-ups (7 days)', '/admin/students'], [todays.length, 'Classes today', '/admin/classes'], [month.length, 'Payments this month', '/admin/payments'], [inr(month.reduce((a, p) => a + Number(p.amount_inr), 0)), 'Collected this month', '/admin/payments']].map(([n, l, to], i) => (
+        {[[fresh.length, 'New messages', '/admin/inbox'], [newFam.length, 'New sign-ups (7 days)', '/admin/students'], [todays.length, 'Classes today', '/admin/classes'], [month.length, 'Payments this month', '/admin/payments'], [collected(month), 'Collected this month', '/admin/payments']].map(([n, l, to], i) => (
           <Link key={String(l)} to={String(to)} className={`p-card lift${i === 3 ? ' p-dark' : ''}`} style={{ textDecoration: 'none' }}>
             <p style={{ margin: 0, fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em' }}>{n}</p>
             <p className="p-muted" style={{ color: i === 3 ? '#A3A5AB' : undefined }}>{l}</p>
@@ -106,7 +114,7 @@ export function AdminToday() {
         </div>
         <div className="p-card">
           <h2>Failed payments</h2>
-          {stuck.length === 0 ? <p className="p-muted">None.</p> : stuck.map((p) => <p key={p.id} style={{ margin: '0 0 8px', fontSize: 13 }}>{inr(p.amount_inr)} · {day(p.created_at)} · {p.razorpay_order_id}</p>)}
+          {stuck.length === 0 ? <p className="p-muted">None.</p> : stuck.map((p) => <p key={p.id} style={{ margin: '0 0 8px', fontSize: 13 }}>{money(p.amount_inr, p.currency)} · {day(p.created_at)} · {p.razorpay_order_id}</p>)}
         </div>
       </div>
     </>
@@ -285,6 +293,81 @@ export function AdminStudents() {
   );
 }
 
+
+// ---------- Fees ----------
+function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => void }) {
+  const [inrV, setInrV] = useState(b.fee_inr != null ? String(b.fee_inr) : '');
+  const [usdV, setUsdV] = useState(b.fee_usd != null ? String(b.fee_usd) : '');
+  const [note, setNote] = useState(b.fee_note ?? '');
+  const [open, setOpen] = useState(b.registration_open);
+  const [seats, setSeats] = useState(b.seats != null ? String(b.seats) : '');
+  const [msg, setMsg] = useState('');
+  const dirty = inrV !== (b.fee_inr != null ? String(b.fee_inr) : '') || usdV !== (b.fee_usd != null ? String(b.fee_usd) : '') || note !== (b.fee_note ?? '') || open !== b.registration_open || seats !== (b.seats != null ? String(b.seats) : '');
+  const state = b.fee_inr != null && b.fee_usd != null ? ['ok', 'Both prices set'] : b.fee_inr != null ? ['warn', '₹ only'] : b.fee_usd != null ? ['warn', '$ only'] : ['bad', 'No price'];
+  async function save() {
+    setMsg('');
+    const res = await supabase.from('batches').update({
+      fee_inr: inrV ? Number(inrV) : null, fee_usd: usdV ? Number(usdV) : null, fee_note: note.trim() || null,
+      registration_open: open, seats: seats ? Number(seats) : null,
+    }).eq('id', b.id);
+    if (res.error) return setMsg('Could not save. Prices must be between 1 and the allowed maximum.');
+    setMsg('Saved.');
+    onSaved();
+  }
+  return (
+    <div style={{ borderTop: '2px solid #101828', padding: '16px 0' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
+        <div><strong style={{ fontSize: 16 }}>{b.name}</strong><div className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null].filter(Boolean).join(' · ') || 'No schedule set'}</div></div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span className={`tag ${state[0]}`}>{state[1]}</span><span className="p-muted" style={{ fontSize: 13 }}>{stat}</span></div>
+      </div>
+      <div className="p-form">
+        <label className="p-field">Fee in India (₹)<input type="number" min={1} step="0.01" value={inrV} onChange={(e) => setInrV(e.target.value)} placeholder="e.g. 4999" /></label>
+        <label className="p-field">Fee outside India ($)<input type="number" min={1} step="0.01" value={usdV} onChange={(e) => setUsdV(e.target.value)} placeholder="e.g. 99" /></label>
+        <label className="p-field">Seats (optional)<input type="number" min={1} value={seats} onChange={(e) => setSeats(e.target.value)} placeholder="No limit" /></label>
+        <label className="p-field">Registration<select value={open ? 'open' : 'closed'} onChange={(e) => setOpen(e.target.value === 'open')}><option value="open">Open</option><option value="closed">Closed</option></select></label>
+        <label className="p-field full">Note shown at checkout (optional)<input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Full fee for the 5 month batch" /></label>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><button type="button" className="p-btn" disabled={!dirty} onClick={() => void save()}>Save fees</button>{msg && <span className="p-muted">{msg}</span>}</div>
+      </div>
+    </div>
+  );
+}
+
+export function AdminFees() {
+  const ba = useTable<Batch>('batches', 'sort', true);
+  const en = useTable<Enrolment>('enrolments');
+  const paid = en.rows.filter((e) => e.status === 'paid');
+  const ready = ba.rows.filter((b) => b.fee_inr != null && b.fee_usd != null).length;
+  return (
+    <>
+      <PTop eyebrow={`${ready} of ${ba.rows.length} batches fully priced`} title="Fees" right={<Link className="p-btn light" to="/admin/batches">Add or edit batches</Link>} />
+      <div className="p-card" style={{ marginBottom: 16 }}>
+        <h2>How pricing works</h2>
+        <p className="p-muted">Each batch has two prices. Families in India pay in rupees (₹) and families outside India pay in dollars ($). Parents choose where they are paying from at checkout, and the price they see is the one you set here. A batch with no price for a region shows "Fee coming soon" to those families.</p>
+        <p className="p-muted" style={{ marginTop: 8 }}>Dollar payments need international payments switched on in your Razorpay account.</p>
+      </div>
+      <div style={{ display: 'grid', gap: 16 }}>
+        {Object.entries(PROGRAM_NAMES).map(([slug, name]) => {
+          const list = ba.rows.filter((b) => b.program_slug === slug);
+          return (
+            <div className="p-card" key={slug}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
+                <h2 style={{ margin: 0 }}>{name}</h2>
+                <span className="p-muted" style={{ fontSize: 13 }}>{list.length} batch{list.length === 1 ? '' : 'es'}</span>
+              </div>
+              {list.length === 0 ? (
+                <p className="p-muted" style={{ marginTop: 12 }}>No batch yet. Add one in <Link to="/admin/batches">Programs and batches</Link>, then set its prices here.</p>
+              ) : list.map((b) => {
+                const mine = paid.filter((e) => e.batch_id === b.id);
+                return <FeeRow key={b.id} b={b} onSaved={() => void ba.reload()} stat={mine.length ? `${mine.length} paid · ${collected(mine)}` : 'No payments yet'} />;
+              })}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 // ---------- Programs & batches ----------
 export function AdminBatches() {
   const ba = useTable<Batch>('batches', 'sort', true);
@@ -296,7 +379,7 @@ export function AdminBatches() {
     const v = fd(e);
     const row = {
       program_slug: v.program_slug, name: v.name.trim(), audience: orNull(v.audience), schedule: orNull(v.schedule),
-      start_date: orNull(v.start_date), seats: v.seats ? Number(v.seats) : null, fee_inr: v.fee_inr ? Number(v.fee_inr) : null,
+      start_date: orNull(v.start_date), seats: v.seats ? Number(v.seats) : null, fee_inr: v.fee_inr ? Number(v.fee_inr) : null, fee_usd: v.fee_usd ? Number(v.fee_usd) : null,
       registration_open: v.registration_open === 'on', sort: Number(v.sort || 0),
     };
     const res = edit === 'new' ? await supabase.from('batches').insert(row) : await supabase.from('batches').update(row).eq('id', (edit as Batch).id);
@@ -321,6 +404,7 @@ export function AdminBatches() {
           <label className="p-field">Schedule<input name="schedule" maxLength={200} defaultValue={b?.schedule ?? ''} placeholder="e.g. Mon, Wed, Fri · 5 pm IST" /></label>
           <label className="p-field">Start date<input name="start_date" type="date" defaultValue={b?.start_date ?? ''} /></label>
           <label className="p-field">Seats (optional)<input name="seats" type="number" min={1} max={500} defaultValue={b?.seats ?? ''} /></label>
+          <label className="p-field">Fee in $ (optional)<input name="fee_usd" type="number" min={1} step="0.01" defaultValue={b?.fee_usd ?? ''} placeholder="For families outside India" /></label>
           <label className="p-field">Fee in ₹ (optional)<input name="fee_inr" type="number" min={1} step="0.01" defaultValue={b?.fee_inr ?? ''} placeholder="Full fee for the batch" /></label>
           <label className="p-field">Order on page<input name="sort" type="number" defaultValue={b?.sort ?? 0} /></label>
           <label className="p-field" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input name="registration_open" type="checkbox" defaultChecked={b?.registration_open ?? true} style={{ minHeight: 0, width: 18, height: 18 }} /> Open for registration</label>
@@ -337,7 +421,7 @@ export function AdminBatches() {
               <tr key={x.id}>
                 <td><strong style={{ fontWeight: 500 }}>{x.name}</strong><div className="p-muted" style={{ fontSize: 12 }}>{x.audience}</div></td>
                 <td>{PROGRAM_NAMES[x.program_slug]}</td><td>{day(x.start_date)}</td>
-                <td>{x.fee_inr != null ? inr(x.fee_inr) : <span className="tag warn">Not set</span>}</td>
+                <td>{x.fee_inr != null ? inr(x.fee_inr) : <span className="tag warn">₹ not set</span>}<br />{x.fee_usd != null ? money(x.fee_usd, 'USD') : <span className="tag warn">$ not set</span>}</td>
                 <td>{n}{x.seats ? ` / ${x.seats}` : ''}</td>
                 <td>{x.registration_open ? <span className="tag ok">Open</span> : <span className="tag">Closed</span>}</td>
                 <td style={{ textAlign: 'right' }}><button className="p-btn light sm" onClick={() => setEdit(x)}>Edit</button></td>
@@ -583,7 +667,7 @@ export function AdminPayments() {
   });
   return (
     <>
-      <PTop title="Payments" eyebrow={`${inr(pa.rows.filter((p) => p.status === 'paid').reduce((a, p) => a + Number(p.amount_inr), 0))} collected in total`} right={
+      <PTop title="Payments" eyebrow={`${collected(pa.rows.filter((p) => p.status === 'paid'))} collected in total`} right={
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
           <label className="p-field">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, receipt, payment ID" /></label>
           <label className="p-field">Show<select value={f} onChange={(e) => setF(e.target.value as 'paid' | 'all')}><option value="paid">Paid</option><option value="all">Paid and failed</option></select></label>
@@ -598,7 +682,7 @@ export function AdminPayments() {
             const par = pr.rows.find((x) => x.id === p.parent_id);
             return (
               <tr key={p.id}><td>{day(p.paid_at ?? p.created_at)}</td><td style={{ fontSize: 13 }}>{p.receipt_no ?? '—'}<div className="p-muted" style={{ fontSize: 11 }}>{p.razorpay_payment_id}</div></td><td>{s?.full_name}</td>
-                <td style={{ fontSize: 13 }}>{par?.full_name}<div className="p-muted" style={{ fontSize: 12 }}>{par?.email}</div></td><td>{ba.rows.find((b) => b.id === e?.batch_id)?.name}</td><td><strong>{inr(p.amount_inr)}</strong></td><td><StatusTag s={p.status} /></td></tr>
+                <td style={{ fontSize: 13 }}>{par?.full_name}<div className="p-muted" style={{ fontSize: 12 }}>{par?.email}</div></td><td>{ba.rows.find((b) => b.id === e?.batch_id)?.name}</td><td><strong>{money(p.amount_inr, p.currency)}</strong></td><td><StatusTag s={p.status} /></td></tr>
             );
           })}
           {rows.length === 0 && <tr><td colSpan={7} className="p-muted">No payments yet.</td></tr>}</tbody>

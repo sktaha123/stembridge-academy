@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { day, inr, type Batch, type Enrolment, type Payment, type Student } from '../lib/db';
+import { day, money, type Batch, type Enrolment, type Payment, type Student } from '../lib/db';
 import { useAuth } from '../auth/AuthProvider';
 import { Obj } from '../site/ui';
 import './portal.css';
@@ -122,7 +122,7 @@ function Receipt({ full }: { full: Full }) {
       </dl>
       <div style={{ borderTop: '1px solid #ecedea', marginTop: 14, paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <strong style={{ fontSize: 14 }}>Amount paid</strong>
-        <strong style={{ fontSize: 22, letterSpacing: '-0.02em' }}>{inr(pay.amount_inr)}</strong>
+        <strong style={{ fontSize: 22, letterSpacing: '-0.02em' }}>{money(pay.amount_inr, pay.currency)}</strong>
       </div>
       <p className="p-muted" style={{ fontSize: 11, marginTop: 14 }}>STEMbridge Academy · bridgingstemwithmaria.com</p>
     </aside>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { PROGRAM_NAMES, dateTime, day, inr, type Announcement, type ClassSession, type Enquiry, type EnquiryMessage, type Material, type ProgressReport } from '../lib/db';
+import { PROGRAM_NAMES, dateTime, day, money, type Announcement, type ClassSession, type Enquiry, type EnquiryMessage, type Material, type ProgressReport } from '../lib/db';
 import { useAuth } from '../auth/AuthProvider';
 import PortalShell, { PTop, StatusTag } from './PortalShell';
 import { useFamily } from './useFamily';
@@ -274,7 +274,7 @@ export function Payments() {
               const b = f.batches.find((x) => x.id === e?.batch_id);
               const s = f.students.find((x) => x.id === e?.student_id);
               return (
-                <tr key={p.id}><td>{day(p.paid_at ?? p.created_at)}</td><td>{b?.name ?? '—'}</td><td>{s?.full_name ?? '—'}</td><td><strong>{inr(p.amount_inr)}</strong></td><td><StatusTag s={p.status} /></td>
+                <tr key={p.id}><td>{day(p.paid_at ?? p.created_at)}</td><td>{b?.name ?? '—'}</td><td>{s?.full_name ?? '—'}</td><td><strong>{money(p.amount_inr, p.currency)}</strong></td><td><StatusTag s={p.status} /></td>
                   <td style={{ textAlign: 'right' }}>{p.status === 'paid' && <Link to={`/payment/success?id=${p.id}`} style={{ fontSize: 13, fontWeight: 500 }}>Receipt ↓</Link>}</td></tr>
               );
             })}</tbody>

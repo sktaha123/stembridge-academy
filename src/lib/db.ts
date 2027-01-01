@@ -9,10 +9,12 @@ export type Batch = {
   start_date: string | null;
   seats: number | null;
   fee_inr: number | null;
+  fee_usd: number | null;
+  fee_note: string | null;
   registration_open: boolean;
   sort: number;
 };
-export type Enrolment = { id: string; parent_id: string; student_id: string; batch_id: string; status: 'pending' | 'paid' | 'cancelled' | 'refunded'; amount_inr: number; created_at: string; paid_at: string | null };
+export type Enrolment = { id: string; parent_id: string; student_id: string; batch_id: string; status: 'pending' | 'paid' | 'cancelled' | 'refunded'; amount_inr: number; currency: Cur; created_at: string; paid_at: string | null };
 export type Payment = {
   id: string;
   enrolment_id: string;
@@ -20,6 +22,7 @@ export type Payment = {
   razorpay_order_id: string;
   razorpay_payment_id: string | null;
   amount_inr: number;
+  currency: Cur;
   status: 'created' | 'paid' | 'failed' | 'refunded';
   method: string | null;
   receipt_no: string | null;
@@ -57,6 +60,11 @@ export const PROGRAM_NAMES: Record<string, string> = {
 
 export const inr = (n: number | null | undefined) =>
   n == null ? '—' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(n));
+export type Cur = 'INR' | 'USD';
+/** Formats an amount in the given currency (rupees for India, dollars elsewhere). */
+export const money = (n: number | null | undefined, c: Cur = 'INR') =>
+  n == null ? '—' : c === 'USD' ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(n)) : inr(n);
+export const feeFor = (b: { fee_inr: number | null; fee_usd: number | null } | undefined, c: Cur) => (b ? (c === 'USD' ? b.fee_usd : b.fee_inr) : null);
 export const day = (d: string | null | undefined) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 export const dateTime = (d: string) =>
