@@ -22,13 +22,14 @@ export default function HowWeTeach() {
         eyebrow="Our method"
         title={<>We teach<br />the <span style={{ color: '#2A56F5' }}>why</span></>}
         lead="Five principles shape every live class, in every program."
-        art={<Art image="how-we-teach" bg="linear-gradient(160deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)" objects={[
-          { name: 'flask', style: { left: '10%', top: '10%', width: '20%' }, r: -8 },
-          { name: 'dna', style: { right: '12%', top: '8%', width: '18%' } },
-          { name: 'bulb', style: { left: '38%', top: '30%', width: '26%' } },
-          { name: 'pi', style: { left: '8%', bottom: '10%', width: '16%' }, r: 8 },
-          { name: 'protractor', style: { right: '8%', bottom: '12%', width: '22%' } },
-        ]} />}
+        art={<Art bg="#FFE36E" style={{ background: '#FFE36E' }} objects={[]}>
+          <span className="qm" aria-hidden="true">
+            <span className="qm-ring" />
+            <span className="qm-orbit o1"><i /></span>
+            <span className="qm-orbit o2"><i /></span>
+            <span className="qm-mark">?</span>
+          </span>
+        </Art>}
       />
       <section className="wrap sec">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(340px,100%),1fr))', columnGap: 'clamp(20px,3vw,40px)' }}>

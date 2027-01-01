@@ -223,3 +223,19 @@
 .site .field .checks input[type="checkbox"] { padding: 0; min-height: 0; width: 16px; height: 16px; border-radius: 4px; flex: 0 0 auto; accent-color: var(--ink); background: #fff; }
 .site .checks label { padding: 8px 14px; gap: 8px; line-height: 1.2; background: #fff; border: 2px solid var(--ink); font-size: 14px; font-weight: 500; }
 .site .checks label:has(input:checked) { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
+
+/* How We Teach: big question mark */
+.site .qm { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.site .qm-ring { position: absolute; height: min(84%, 330px); aspect-ratio: 1; border: 3px dashed var(--ink); border-radius: 50%; }
+.site .qm-mark { position: relative; font: 700 clamp(170px, 24vw, 290px)/1 'Sora', sans-serif; color: #fff; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 9px 9px 0 var(--ink); transform: rotate(-5deg); display: block; padding-bottom: .04em; }
+.site .qm-orbit { position: absolute; height: min(84%, 330px); aspect-ratio: 1; border-radius: 50%; }
+.site .qm-orbit i { position: absolute; top: -13px; left: 50%; margin-left: -13px; width: 26px; height: 26px; border-radius: 50%; background: var(--pink); border: 3px solid var(--ink); }
+.site .qm-orbit.o2 i { width: 20px; height: 20px; margin-left: -10px; top: -10px; background: var(--sky, #1EA7FF); }
+@media (max-width: 860px) { .site .qm-mark { font-size: 120px; -webkit-text-stroke-width: 5px; text-shadow: 6px 6px 0 var(--ink); } }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes qm-orbit { to { transform: rotate(360deg); } }
+  @keyframes qm-sway { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(-10px); } }
+  .site .qm-orbit.o1 { animation: qm-orbit 9s linear infinite; }
+  .site .qm-orbit.o2 { animation: qm-orbit 14s linear infinite reverse; }
+  .site .qm-mark { animation: qm-sway 4.5s ease-in-out infinite; }
+}
