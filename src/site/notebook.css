@@ -12,16 +12,15 @@
   --sky: #1EA7FF;
   --green: #12C98A;
   --board: #13233F;
-  --paper: #FFFDF6;
+  --paper: #FCF8EE;
   --rule: #E3EAF6;
   --line: #E6E1D3;
   --line-2: #EFEADF;
   background-color: var(--paper);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 35px, var(--rule) 35px 36px);
-  background-position: 0 14px;
+  background-image: url(/art/paper.webp);
+  background-size: 512px 512px;
 }
 .site .hand { font-family: 'Caveat', 'Comic Sans MS', cursive; font-weight: 700; letter-spacing: 0; line-height: 1; }
-.site::before { content: ''; position: absolute; top: 0; bottom: 0; left: max(14px, calc(50% - 640px)); width: 2px; background: #FFB4B4; opacity: .7; pointer-events: none; z-index: 0; }
 .site main, .site .s-footer { position: relative; z-index: 1; }
 
 /* Header: clean paper strip */
