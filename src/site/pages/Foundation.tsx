@@ -8,10 +8,10 @@ const SYL: Record<string, { tag: string; months: Month[] }> = {"4": {"tag": "Cur
 
 
 const EMPHASIS: [string, string, string][] = [
-  ['4', 'Hands-on examples, curiosity-led science, fluent number skills', '#FFF0DE'],
-  ['5', 'Formal arithmetic, first geometry tools, simple scientific explanations', '#E6E1FB'],
-  ['6', 'Stronger calculation, introductory algebra, guided inquiry', '#DCE8E1'],
-  ['7', 'Algebraic thinking, proportional reasoning, structured experiments', '#F5E6F0'],
+  ['4', 'Hands-on examples, curiosity-led science, fluent number skills', '#EEE9DF'],
+  ['5', 'Formal arithmetic, first geometry tools, simple scientific explanations', '#E2E8F6'],
+  ['6', 'Stronger calculation, introductory algebra, guided inquiry', '#E4E9EC'],
+  ['7', 'Algebraic thinking, proportional reasoning, structured experiments', '#ECE7E3'],
 ];
 
 const DELIVERY: [string, string][] = [
@@ -34,7 +34,7 @@ export default function Foundation() {
         title={<>Foundation<br />Program</>}
         lead="Live online Science and Maths for Grades 4–7: strong concepts, structured problem-solving and the confidence for harder school work."
         actions={[['Register now', '/checkout?program=foundation'], ['See syllabus', '#syllabus']]}
-        art={<Art bg="linear-gradient(150deg,#FFE9D1,#F5D0E0 55%,#D9CFF5)" objects={[
+        art={<Art image="program-foundation" bg="linear-gradient(150deg,#FFE9D1,#F5D0E0 55%,#D9CFF5)" objects={[
           { name: 'pencil', style: { left: '8%', top: '10%', width: '20%' }, r: -20 },
           { name: 'globe', style: { right: '10%', top: '8%', width: '24%' } },
           { name: 'books', style: { left: '12%', bottom: '8%', width: '30%' } },
@@ -47,8 +47,8 @@ export default function Foundation() {
       <section className="wrap sec">
         <div className="grid" style={{ ['--min' as string]: '320px' }}>
           {[
-            { t: 'Science', d: 'Biology, Chemistry and Physics together, with observation, experiments and data.', bg: 'linear-gradient(150deg,#DCE8E1,#B9CFC3)', o: [['flask', '10%'], ['molecule', '40%'], ['atom', '70%']] },
-            { t: 'Mathematics', d: 'Number sense to algebra, geometry, data handling and multi-step problems.', bg: 'linear-gradient(150deg,#E6E1FB,#CFC6F2)', o: [['pi', '12%'], ['protractor', '40%'], ['pencil', '70%']] },
+            { t: 'Science', d: 'Biology, Chemistry and Physics together, with observation, experiments and data.', bg: 'linear-gradient(150deg,#E4E9EC,#B9CFC3)', o: [['flask', '10%'], ['molecule', '40%'], ['atom', '70%']] },
+            { t: 'Mathematics', d: 'Number sense to algebra, geometry, data handling and multi-step problems.', bg: 'linear-gradient(150deg,#E2E8F6,#DCE2EC)', o: [['pi', '12%'], ['protractor', '40%'], ['pencil', '70%']] },
           ].map((s) => (
             <div key={s.t} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,38%) 1fr', gap: 18, alignItems: 'center' }}>
               <div className="tile" aria-hidden="true" style={{ height: 130, background: s.bg }}>
@@ -68,11 +68,11 @@ export default function Foundation() {
         } />
         <div className="panel scroll-x" style={{ padding: '6px clamp(12px,2.4vw,24px)' }}>
           <table className="tbl syl wide">
-            <thead><tr><th style={{ width: 70 }}>Month</th><th><span className="dotc" style={{ background: '#2E9E5B' }} />Science</th><th><span className="dotc" style={{ background: '#5B3FD9' }} />Maths</th></tr></thead>
+            <thead><tr><th style={{ width: 70 }}>Month</th><th><span className="dotc" style={{ background: '#1F8A70' }} />Science</th><th><span className="dotc" style={{ background: '#2A56F5' }} />Maths</th></tr></thead>
             <tbody>
               {d.months.map((m, i) => (
                 <tr key={i}>
-                  <td><span className="num" style={{ background: ['#FFF0DE', '#E6E1FB', '#DCE8E1', '#F5E6F0', '#18191B'][i], color: i === 4 ? '#fff' : '#111214' }}>{i + 1}</span></td>
+                  <td><span className="num" style={{ background: ['#EEE9DF', '#E2E8F6', '#E4E9EC', '#ECE7E3', '#0E1B2E'][i], color: i === 4 ? '#fff' : '#0F1729' }}>{i + 1}</span></td>
                   <td data-label="Science"><strong>{m[0]}</strong><span>{m[1].join(' · ')}</span></td>
                   <td data-label="Maths"><strong>{m[2]}</strong><span>{m[3].join(' · ')}</span></td>
                 </tr>

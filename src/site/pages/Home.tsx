@@ -17,13 +17,13 @@ export default function Home() {
       <section className="wrap" style={{ textAlign: 'center', paddingTop: 'clamp(28px,4.4vw,56px)' }}>
         <h1 className="h1" style={{ fontSize: 'clamp(40px,7vw,104px)' }}>
           Building Thinkers,<br />
-          <InlinePill bg="linear-gradient(120deg,#FFF4D9,#FFD9A8)" w="1.9em">
+          <InlinePill bg="#E2E8F6" w="1.9em">
             <Obj name="flask" style={{ left: '8%', top: '8%', width: '30%' }} r={-8} />
             <Obj name="atom" style={{ left: '36%', top: '4%', width: '34%' }} delay={0.4} />
             <Obj name="pencil" style={{ left: '66%', top: '10%', width: '30%' }} r={-10} delay={0.8} />
           </InlinePill>
           {' '}Not Just{' '}
-          <InlinePill bg="#9BB0A5" w="1.3em">
+          <InlinePill bg="#0E1B2E" w="1.3em">
             <Obj name="molecule" style={{ left: '22%', top: '6%', width: '56%' }} />
           </InlinePill>
           <br />Learners.
@@ -37,7 +37,7 @@ export default function Home() {
 
       <section className="wrap" style={{ paddingTop: 'clamp(28px,4vw,48px)' }}>
         <div className="home-vis">
-          <Art className="tile" bg="linear-gradient(160deg,#F3D7C6,#E9C7D9 45%,#CFC6F2)" style={{ height: 'clamp(220px,26vw,320px)' }} objects={[
+          <Art image="home-hero" className="tile" bg="linear-gradient(160deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)" style={{ height: 'clamp(220px,26vw,320px)' }} objects={[
             { name: 'dna', style: { left: '6%', top: '12%', width: '13%' } },
             { name: 'cap', style: { left: '22%', bottom: '8%', width: '17%' }, r: -8 },
             { name: 'books', style: { left: '44%', top: '30%', width: '18%' } },
@@ -49,10 +49,10 @@ export default function Home() {
               {['Live & interactive', 'Small batches', 'India + international'].map((t) => <span key={t} className="pill" style={{ background: 'rgba(255,255,255,.8)', border: 0, fontSize: 12 }}>{t}</span>)}
             </span>
           </Art>
-          <div className="tile home-dark" style={{ background: '#18191B', color: '#fff', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220 }}>
+          <div className="tile home-dark" style={{ background: '#0E1B2E', color: '#fff', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220 }}>
             <Obj name="bulb" style={{ right: 18, top: 16, width: 64 }} />
             <div style={{ display: 'flex' }}>
-              {['sp', 'so', 'sb', 'sc'].map((c, i) => <span key={c} className={c} aria-hidden="true" style={{ width: 38, height: 38, marginLeft: i ? -10 : 0, border: '3px solid #18191B' }} />)}
+              {['sp', 'so', 'sb', 'sc'].map((c, i) => <span key={c} className={c} aria-hidden="true" style={{ width: 38, height: 38, marginLeft: i ? -10 : 0, border: '3px solid #0E1B2E' }} />)}
             </div>
             <div>
               <p style={{ margin: 0, fontSize: 'clamp(40px,4.4vw,56px)', fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1 }}>8+</p>
@@ -67,11 +67,11 @@ export default function Home() {
         <p className="eyebrow">Our philosophy</p>
         <h2 className="h2" style={{ maxWidth: 860, margin: '0 auto', fontSize: 'clamp(28px,4vw,54px)', lineHeight: 1.12 }}>
           Memorising{' '}
-          <InlinePill bg="linear-gradient(120deg,#E4E0F8,#CBC2F2)" w="1.5em">
+          <InlinePill bg="#EEE9DF" w="1.5em">
             <Obj name="bulb" style={{ left: '14%', top: '6%', width: '34%' }} />
             <Obj name="books" style={{ left: '52%', top: '14%', width: '36%' }} delay={0.5} />
           </InlinePill>
-          {' '}isn't understanding. We teach the <span style={{ color: '#5B3FD9' }}>why</span> behind every concept.
+          {' '}isn't understanding. We teach the <span style={{ color: '#2A56F5' }}>why</span> behind every concept.
         </h2>
         <div className="pills" style={{ justifyContent: 'center', marginTop: 24 }}>
           {['Question', 'Reason', 'Connect', 'Investigate'].map((t) => <span key={t} className="pill">{t}</span>)}
@@ -93,7 +93,7 @@ export default function Home() {
           </div>
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(170px,100%),1fr))', gap: 8, position: 'relative' }}>
             {FLOW.map((t, i) => (
-              <li key={t} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '14px 16px', borderRadius: 16, background: i === 5 ? '#fff' : 'rgba(255,255,255,.07)', color: i === 5 ? '#111214' : '#fff', fontSize: 14, fontWeight: 500 }}>
+              <li key={t} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '14px 16px', borderRadius: 16, background: i === 5 ? '#fff' : 'rgba(255,255,255,.07)', color: i === 5 ? '#0F1729' : '#fff', fontSize: 14, fontWeight: 500 }}>
                 <span style={{ fontSize: 12, opacity: 0.55 }}>0{i + 1}</span>{t}
               </li>
             ))}
@@ -104,7 +104,7 @@ export default function Home() {
       <section id="about" className="wrap sec">
         <div className="split" style={{ alignItems: 'center' }}>
           <div style={{ position: 'relative' }}>
-            <div className="tile" style={{ height: 'clamp(280px,32vw,400px)', background: 'linear-gradient(160deg,#ECEAF7,#D3CDEF)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3F3486', fontSize: 13 }}>[Photo of Maria Shaikh]</div>
+            <div className="tile" style={{ height: 'clamp(280px,32vw,400px)', background: 'linear-gradient(160deg,#E8EBF1,#DCE2EC)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3F3486', fontSize: 13 }}>[Photo of Maria Shaikh]</div>
             <Obj name="cap" style={{ right: -8, top: -14, width: 'clamp(70px,8vw,100px)' }} r={10} />
             <div style={{ position: 'absolute', left: 14, bottom: 14, background: 'rgba(255,255,255,.88)', backdropFilter: 'blur(10px)', borderRadius: 18, padding: '12px 16px' }}>
               <p style={{ margin: 0, fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em' }}>8+ years</p>

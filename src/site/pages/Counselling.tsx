@@ -10,7 +10,7 @@ export default function Counselling() {
         title={<>Academic<br />Counselling</>}
         lead="Academic guidance for students and parents. Full details are coming soon; you can request a conversation now."
         actions={[['Request a conversation', '#enquire']]}
-        art={<Art bg="linear-gradient(150deg,#F5E6F0,#E4C6DA)" objects={[
+        art={<Art image="program-academic-counselling" bg="linear-gradient(150deg,#ECE7E3,#E4C6DA)" objects={[
           { name: 'bulb', style: { left: '12%', top: '12%', width: '22%' } },
           { name: 'books', style: { right: '10%', top: '26%', width: '28%' } },
           { name: 'cap', style: { left: '30%', bottom: '10%', width: '24%' }, r: -6 },

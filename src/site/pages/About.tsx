@@ -16,7 +16,7 @@ export default function About() {
         eyebrow="About STEMbridge"
         title={<>From knowing<br />to understanding</>}
         lead="An online academy for Maths and Science, built to close the gap between knowing information and truly understanding it."
-        art={<Art bg="linear-gradient(160deg,#ECEAF7,#D3CDEF)" objects={[
+        art={<Art image="about" bg="linear-gradient(160deg,#E8EBF1,#DCE2EC)" objects={[
           { name: 'atom', style: { left: '10%', top: '12%', width: '22%' } },
           { name: 'bulb', style: { right: '12%', top: '12%', width: '20%' } },
           { name: 'books', style: { left: '32%', bottom: '8%', width: '32%' } },
@@ -41,7 +41,7 @@ export default function About() {
 
       <section id="founder" className="wrap sec split" style={{ alignItems: 'center' }}>
         <div style={{ position: 'relative' }}>
-          <div className="tile" style={{ height: 'clamp(280px,32vw,400px)', background: 'linear-gradient(160deg,#ECEAF7,#D3CDEF)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3F3486', fontSize: 13 }}>[Photo of Maria Shaikh]</div>
+          <div className="tile" style={{ height: 'clamp(280px,32vw,400px)', background: 'linear-gradient(160deg,#E8EBF1,#DCE2EC)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3F3486', fontSize: 13 }}>[Photo of Maria Shaikh]</div>
           <Obj name="cap" style={{ right: -8, top: -14, width: 'clamp(70px,8vw,100px)' }} r={10} />
           <Obj name="pencil" style={{ left: -10, bottom: 40, width: 70 }} r={-20} />
         </div>

@@ -2,13 +2,13 @@ import { Art, Cta, Obj, PageHero } from '../ui';
 import type { ObjectName } from '../objects';
 
 const METHOD: [string, string, ObjectName, string][] = [
-  ['Conceptual learning', 'The principle first, so unfamiliar questions stop being scary.', 'bulb', '#FFF0DE'],
-  ['Visual learning', 'Diagrams, models, graphs and digital tools make ideas visible.', 'atom', '#E6E1FB'],
-  ['Critical thinking', 'Students question, analyse and work problems out themselves.', 'molecule', '#DCE8E1'],
-  ['Reasoning & problem-solving', 'Connect concepts and apply them, step by step.', 'protractor', '#F5E6F0'],
-  ['Real-world connections', 'Maths and Science linked to health, technology and nature.', 'globe', '#E3ECF8'],
-  ['Assessment & feedback', 'Worksheets, monthly tests and regular parent updates.', 'pencil', '#F3EEDC'],
-  ['Individual attention', 'Small batches and 1:1 options adapt to each learner.', 'cap', '#ECEAF7'],
+  ['Conceptual learning', 'The principle first, so unfamiliar questions stop being scary.', 'bulb', '#EEE9DF'],
+  ['Visual learning', 'Diagrams, models, graphs and digital tools make ideas visible.', 'atom', '#E2E8F6'],
+  ['Critical thinking', 'Students question, analyse and work problems out themselves.', 'molecule', '#E4E9EC'],
+  ['Reasoning & problem-solving', 'Connect concepts and apply them, step by step.', 'protractor', '#ECE7E3'],
+  ['Real-world connections', 'Maths and Science linked to health, technology and nature.', 'globe', '#E2E8F6'],
+  ['Assessment & feedback', 'Worksheets, monthly tests and regular parent updates.', 'pencil', '#EEE9DF'],
+  ['Individual attention', 'Small batches and 1:1 options adapt to each learner.', 'cap', '#E8EBF1'],
 ];
 
 export default function HowWeTeach() {
@@ -17,9 +17,9 @@ export default function HowWeTeach() {
       <PageHero
         crumb={[['Home', '/'], ['How we teach']]}
         eyebrow="Our method"
-        title={<>We teach<br />the <span style={{ color: '#5B3FD9' }}>why</span></>}
+        title={<>We teach<br />the <span style={{ color: '#2A56F5' }}>why</span></>}
         lead="Clear explanation, visuals, reasoning and real examples in every live class."
-        art={<Art bg="linear-gradient(160deg,#F3D7C6,#E9C7D9 45%,#CFC6F2)" objects={[
+        art={<Art image="how-we-teach" bg="linear-gradient(160deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)" objects={[
           { name: 'flask', style: { left: '10%', top: '10%', width: '20%' }, r: -8 },
           { name: 'dna', style: { right: '12%', top: '8%', width: '18%' } },
           { name: 'bulb', style: { left: '38%', top: '30%', width: '26%' } },

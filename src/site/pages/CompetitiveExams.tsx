@@ -7,11 +7,11 @@ export default function CompetitiveExams() {
     <>
       <PageHero
         crumb={[['Home', '/'], ['Programs', '/programs'], ['Competitive Exams']]}
-        eyebrow={<><span className="pill" style={{ background: '#1E5A3C', color: '#fff', border: 0, padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>● Now offered</span>NEET-UG</>}
+        eyebrow={<><span className="pill" style={{ background: '#1F5F52', color: '#fff', border: 0, padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>● Now offered</span>NEET-UG</>}
         title={<>Competitive<br />Exam Prep</>}
         lead="Concept-first NEET-UG preparation in Biology and Chemistry. More national and international exams are on the way."
         actions={[['Register for NEET-UG', '/checkout?program=competitive-exams'], ['Register interest', '#enquire']]}
-        art={<Art bg="linear-gradient(150deg,#DCE8E1,#9BB0A5)" objects={[
+        art={<Art image="program-competitive-exams" bg="linear-gradient(150deg,#E4E9EC,#9BB0A5)" objects={[
           { name: 'dna', style: { left: '10%', top: '10%', width: '18%' }, r: -10 },
           { name: 'flask', style: { right: '12%', top: '10%', width: '20%' }, r: 8 },
           { name: 'molecule', style: { left: '36%', top: '34%', width: '26%' } },
@@ -27,7 +27,7 @@ export default function CompetitiveExams() {
           <h2 className="h2">Not memory. Reasoning.</h2>
           <div className="pills" style={{ marginTop: 16 }}>
             <span className="pill" style={{ textDecoration: 'line-through', color: '#6B6E74' }}>Memorising</span>
-            {['Conceptual clarity', 'Analytical thinking', 'Problem-solving', 'Unfamiliar questions'].map((t) => <span key={t} className="pill" style={{ background: '#DCE8E1', borderColor: '#9BB0A5' }}>{t}</span>)}
+            {['Conceptual clarity', 'Analytical thinking', 'Problem-solving', 'Unfamiliar questions'].map((t) => <span key={t} className="pill" style={{ background: '#E4E9EC', borderColor: '#9BB0A5' }}>{t}</span>)}
           </div>
         </div>
         <div className="panel">

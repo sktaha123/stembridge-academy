@@ -4,7 +4,8 @@ import { Obj, Ball } from './Obj';
 import type { ObjectName } from './objects';
 import { PROGRAMS } from './content';
 import { Marks, NoiseBg } from './Brand';
-import { hash, toneFromBg, type Tone } from './noise';
+import { hash, toneBase, toneFromBg, type Tone } from './noise';
+import { hasImage, imageUrl } from './images';
 
 export type Placed = { name: ObjectName; style: CSSProperties; r?: number; delay?: number };
 
@@ -19,21 +20,22 @@ export function Crumb({ items }: { items: [string, string?][] }) {
       {items.map(([label, to], i) => (
         <span key={label}>
           {i > 0 && ' / '}
-          {to ? <Link to={to}>{label}</Link> : <span style={{ color: '#111214' }}>{label}</span>}
+          {to ? <Link to={to}>{label}</Link> : <span style={{ color: '#0F1729' }}>{label}</span>}
         </span>
       ))}
     </p>
   );
 }
 
-export function Art({ bg, objects, children, className = 'art', style, caption, tone }: { bg: string; objects: Placed[]; children?: ReactNode; className?: string; style?: CSSProperties; caption?: string; tone?: Tone }) {
+export function Art({ bg, objects, children, className = 'art', style, caption, tone, image }: { bg: string; objects: Placed[]; children?: ReactNode; className?: string; style?: CSSProperties; caption?: string; tone?: Tone; image?: string }) {
   const t = tone ?? toneFromBg(bg);
   const dark = t === 'dark' || t === 'ink';
+  const photo = hasImage(image);
   return (
-    <div className={className} aria-hidden="true" style={{ background: bg, ...style }}>
-      <NoiseBg tone={t} seed={hash(bg + objects.map((o) => o.name).join())} />
-      <Marks color={dark ? 'rgba(255,255,255,.35)' : undefined} />
-      {objects.map((o, i) => <Obj key={i} name={o.name} style={o.style} r={o.r} delay={o.delay ?? i * 0.4} />)}
+    <div className={className} aria-hidden="true" style={{ background: toneBase(t), ...style }}>
+      {photo ? <img className="photo" src={imageUrl(image!)} alt="" loading="lazy" decoding="async" /> : <NoiseBg tone={t} seed={hash(bg + objects.map((o) => o.name).join())} />}
+      <Marks color={dark || photo ? 'rgba(255,255,255,.55)' : undefined} />
+      {!photo && objects.map((o, i) => <Obj key={i} name={o.name} style={o.style} r={o.r} delay={o.delay ?? i * 0.4} />)}
       {(caption ?? (className === 'art' ? 'FIG. 01' : undefined)) && <span className="fig" style={dark ? { color: 'rgba(255,255,255,.7)' } : undefined}>{caption ?? 'FIG. 01'}</span>}
       {children}
     </div>
@@ -112,7 +114,7 @@ export function Cta({ title, text, primary, secondary }: { title: ReactNode; tex
   return (
     <section className="wrap">
       <div className="cta">
-        <NoiseBg tone="peach" seed={hash(String(title))} />
+        {hasImage('cta') ? <><img className="photo" src={imageUrl('cta')} alt="" loading="lazy" /><span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg,rgba(14,27,46,.86),rgba(14,27,46,.55))' }} /></> : <NoiseBg tone="dark" seed={hash(String(title))} />}
         <span className="deco">
           <Obj name="pencil" style={{ left: '8%', top: '18%', width: 76 }} r={-10} />
           <Obj name="cap" style={{ right: '8%', top: '14%', width: 96 }} r={8} delay={0.6} />
@@ -158,9 +160,9 @@ export function ProgramCards({ only }: { only?: string[] }) {
     <div className="pgrid">
       {list.map((p) => (
         <Link key={p.slug} to={`/programs/${p.slug}`} className="pcard lift">
-          <div className="tile" style={{ background: p.bg }} aria-hidden="true">
-            <NoiseBg tone={TONE[p.slug]} seed={hash(p.slug)} />
-            {CARD_ART[p.slug].map(([n, left, top, r], i) => <Obj key={i} name={n} style={{ left, top, width: 'clamp(64px,7vw,88px)' }} r={r} delay={i * 0.5} />)}
+          <div className="tile" style={{ background: toneBase(TONE[p.slug]) }} aria-hidden="true">
+            {hasImage(`program-${p.slug}`) ? <img className="photo" src={imageUrl(`program-${p.slug}`)} alt="" loading="lazy" decoding="async" /> : <NoiseBg tone={TONE[p.slug]} seed={hash(p.slug)} />}
+            {!hasImage(`program-${p.slug}`) && CARD_ART[p.slug].map(([n, left, top, r], i) => <Obj key={i} name={n} style={{ left, top, width: 'clamp(64px,7vw,88px)' }} r={r} delay={i * 0.5} />)}
             <span className="tag" style={p.slug === 'personalized' ? { background: 'rgba(255,255,255,.14)', color: '#fff' } : undefined}>{p.tag}</span>
             <span className="fig" style={p.slug === 'personalized' ? { color: 'rgba(255,255,255,.7)' } : undefined}>FIG. {String(PROGRAMS.indexOf(p) + 1).padStart(2, '0')}</span>
           </div>

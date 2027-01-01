@@ -39,7 +39,7 @@ export default function Contact() {
           <p className="eyebrow" style={{ marginTop: 28 }}>How enrolment works</p>
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(130px,45%),1fr))', gap: 6 }}>
             {STEPS.map((s, i) => (
-              <li key={s} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, padding: '10px 12px', borderRadius: 12, background: i === 5 ? '#18191B' : 'rgba(255,255,255,.7)', color: i === 5 ? '#fff' : '#111214' }}>
+              <li key={s} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, padding: '10px 12px', borderRadius: 12, background: i === 5 ? '#0E1B2E' : 'rgba(255,255,255,.7)', color: i === 5 ? '#fff' : '#0F1729' }}>
                 <span style={{ fontSize: 11, opacity: 0.55 }}>0{i + 1}</span>{s}
               </li>
             ))}

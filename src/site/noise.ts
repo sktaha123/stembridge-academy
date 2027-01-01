@@ -52,13 +52,13 @@ function makeSimplex(seed: number) {
 export type Tone = 'peach' | 'lavender' | 'sage' | 'rose' | 'dark' | 'sky' | 'ink';
 
 const PALETTES: Record<Tone, { base: string; blobs: string[]; line: string; lineAlpha: number; grain: number }> = {
-  peach: { base: '#F6DCCB', blobs: ['#FFC9A3', '#F4B3CB', '#CDBEF5', '#FFE7C7'], line: '255,255,255', lineAlpha: 0.55, grain: 22 },
-  lavender: { base: '#DDD6FA', blobs: ['#C3B4F7', '#EDE8FF', '#A992F2', '#F3D3E6'], line: '255,255,255', lineAlpha: 0.5, grain: 20 },
-  sage: { base: '#CFDDD4', blobs: ['#A9C2B3', '#E6EFE8', '#8FB09D', '#D9E6C8'], line: '255,255,255', lineAlpha: 0.5, grain: 20 },
-  rose: { base: '#F0D9E6', blobs: ['#E8BCD4', '#FBEAF2', '#D8A6C3', '#E6DDF8'], line: '255,255,255', lineAlpha: 0.5, grain: 20 },
-  sky: { base: '#D6E4F5', blobs: ['#B6D0F2', '#EEF4FC', '#C9BFF3', '#DCEFE6'], line: '255,255,255', lineAlpha: 0.5, grain: 20 },
-  dark: { base: '#1E1C27', blobs: ['#3B2F63', '#2A2340', '#4A2E4A', '#1B2A3A'], line: '180,160,255', lineAlpha: 0.16, grain: 26 },
-  ink: { base: '#18191B', blobs: ['#26262D', '#2C2440', '#1F2A28', '#18191B'], line: '255,255,255', lineAlpha: 0.07, grain: 24 },
+  peach: { base: '#ECE7DD', blobs: ['#E3DBCB', '#F4F1EA', '#DCE2EC', '#E9E3D6'], line: '14,27,46', lineAlpha: 0.13, grain: 16 },
+  lavender: { base: '#DFE6F4', blobs: ['#CCD7F1', '#F0F3FA', '#BCCBEE', '#E5E9F2'], line: '14,27,46', lineAlpha: 0.12, grain: 16 },
+  sage: { base: '#E1E6E6', blobs: ['#D0D9DA', '#F0F2F1', '#C6D2D6', '#E4E7E2'], line: '14,27,46', lineAlpha: 0.12, grain: 16 },
+  rose: { base: '#EAE5E0', blobs: ['#E0D7CF', '#F4F1EC', '#D9DCE4', '#E7E1DA'], line: '14,27,46', lineAlpha: 0.12, grain: 16 },
+  sky: { base: '#DFE6F4', blobs: ['#CCD7F1', '#F0F3FA', '#BCCBEE', '#E5E9F2'], line: '14,27,46', lineAlpha: 0.12, grain: 16 },
+  dark: { base: '#0E1B2E', blobs: ['#1B2E52', '#12233D', '#203B74', '#0A1524'], line: '140,170,255', lineAlpha: 0.16, grain: 18 },
+  ink: { base: '#0E1B2E', blobs: ['#16284A', '#0F1E36', '#1C3566', '#0B1627'], line: '160,185,255', lineAlpha: 0.08, grain: 16 },
 };
 
 const cache = new Map<string, string>();
@@ -151,8 +151,11 @@ export function brandArt(tone: Tone, seed: number, w = 900, h = 600): string {
 export function toneFromBg(bg: string): Tone {
   const s = bg.toUpperCase();
   if (s.includes('3A3350') || s.includes('1F1D28')) return 'dark';
-  if (s.includes('DCE8E1') || s.includes('9BB0A5')) return 'sage';
-  if (s.includes('F5E6F0') || s.includes('E4C6DA')) return 'rose';
+  if (s.includes('DCE8E1') || s.includes('9BB0A5') || s.includes('E4E9EC')) return 'sage';
+  if (s.includes('F5E6F0') || s.includes('E4C6DA') || s.includes('ECE7E3')) return 'rose';
+  if (s.includes('E2E8F6') || s.includes('E8EBF1')) return 'lavender';
   if (s.includes('E6E1FB') || s.includes('C8BDF3') || s.includes('ECEAF7') || s.includes('CFC6F2') && !s.includes('F3D7C6')) return 'lavender';
   return 'peach';
 }
+
+export const toneBase = (t: Tone) => PALETTES[t].base;

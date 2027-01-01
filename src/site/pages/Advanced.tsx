@@ -4,10 +4,10 @@ import { Art, Cta, KeyGrid, Obj, PageHero, Rows, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
 
 const SUBJ = [
-  { key: 'bio', label: 'Biology', color: '#2E9E5B', bg: '#DCE8E1' },
-  { key: 'chem', label: 'Chemistry', color: '#E0560F', bg: '#FFF0DE' },
-  { key: 'phy', label: 'Physics', color: '#5B3FD9', bg: '#E6E1FB' },
-  { key: 'math', label: 'Maths', color: '#C2406B', bg: '#F5E6F0' },
+  { key: 'bio', label: 'Biology', color: '#1F8A70', bg: '#E4E9EC' },
+  { key: 'chem', label: 'Chemistry', color: '#C27A1A', bg: '#EEE9DF' },
+  { key: 'phy', label: 'Physics', color: '#2A56F5', bg: '#E2E8F6' },
+  { key: 'math', label: 'Maths', color: '#7A4FB8', bg: '#ECE7E3' },
 ] as const;
 type Key = (typeof SUBJ)[number]['key'];
 
@@ -25,7 +25,7 @@ export default function Advanced() {
         title={<>Advanced<br />Program</>}
         lead="Biology, Chemistry, Physics and Maths for Standards 8–12: from middle school to board and entrance-exam foundations."
         actions={[['Register now', '/checkout?program=advanced'], ['See roadmap', '#roadmap']]}
-        art={<Art bg="linear-gradient(150deg,#E6E1FB,#C8BDF3)" objects={[
+        art={<Art image="program-advanced" bg="linear-gradient(150deg,#E2E8F6,#C8BDF3)" objects={[
           { name: 'dna', style: { left: '8%', top: '10%', width: '18%' }, r: -12 },
           { name: 'flask', style: { right: '10%', top: '8%', width: '20%' }, r: 8 },
           { name: 'atom', style: { left: '38%', top: '32%', width: '26%' } },
@@ -64,7 +64,7 @@ export default function Advanced() {
               <thead><tr><th style={{ width: 70 }}>Month</th>{SUBJ.map((s) => <th key={s.key}><span className="dotc" style={{ background: s.color }} />{s.label}</th>)}</tr></thead>
               <tbody>{ADV_MONTHS.map((m, i) => (
                 <tr key={i}>
-                  <td><span className="num" style={{ background: i === 4 ? '#18191B' : '#F0F1EE', color: i === 4 ? '#fff' : '#111214' }}>{i + 1}</span></td>
+                  <td><span className="num" style={{ background: i === 4 ? '#0E1B2E' : '#F0F1EE', color: i === 4 ? '#fff' : '#0F1729' }}>{i + 1}</span></td>
                   {SUBJ.map((s) => <td key={s.key} data-label={s.label}><strong style={{ fontWeight: 500 }}>{m[s.key][0]}</strong></td>)}
                 </tr>
               ))}</tbody>
@@ -98,7 +98,7 @@ export default function Advanced() {
         <div role="tablist" aria-label="Standard" style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 'clamp(200px,22vw,260px)' }}>
           {ADV_BY_STANDARD.map((b, i) => (
             <button key={b.std} role="tab" aria-selected={i === std} onClick={() => setStd(i)}
-              style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', flex: 1, minWidth: 0, height: `${36 + i * 16}%`, borderRadius: 16, padding: 10, display: 'flex', alignItems: 'flex-end', fontSize: 'clamp(16px,2vw,22px)', fontWeight: 600, background: i === std ? '#18191B' : ['#DCE8E1', '#C9DDD1', '#B4CFBF', '#9BB0A5', '#86A091'][i], color: i === std ? '#fff' : '#0E1A14', transition: 'background .2s' }}>
+              style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', flex: 1, minWidth: 0, height: `${36 + i * 16}%`, borderRadius: 16, padding: 10, display: 'flex', alignItems: 'flex-end', fontSize: 'clamp(16px,2vw,22px)', fontWeight: 600, background: i === std ? '#0E1B2E' : ['#E2E8F6', '#CDD8F4', '#B3C4EE', '#93ABE6', '#7893DC'][i], color: i === std ? '#fff' : '#0F1729', transition: 'background .2s' }}>
               {b.std}
             </button>
           ))}

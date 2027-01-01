@@ -88,7 +88,7 @@ export default function Checkout() {
       name: 'STEMbridge Academy',
       description: `${data.batch_name} · ${data.student_name}`,
       prefill: data.prefill,
-      theme: { color: '#18191B' },
+      theme: { color: '#0E1B2E' },
       handler: async (r: RazorpayResponse) => {
         const v = await supabase.functions.invoke('razorpay-verify', { body: r });
         navigate(v.error ? `/payment/pending?id=${data.payment_id}` : `/payment/success?id=${data.payment_id}`, { replace: true });
@@ -118,8 +118,8 @@ export default function Checkout() {
             ) : (
               <div style={{ display: 'grid', gap: 10 }}>
                 {options.map((b) => (
-                  <label key={b.id} className="p-chip" style={{ borderRadius: 18, padding: 16, alignItems: 'flex-start', background: b.id === batchId ? '#F3F0FF' : '#fff', borderColor: b.id === batchId ? '#5B3FD9' : '#d9dad7' }}>
-                    <input type="radio" name="batch" checked={b.id === batchId} onChange={() => setBatchId(b.id)} style={{ marginTop: 4, accentColor: '#5B3FD9' }} />
+                  <label key={b.id} className="p-chip" style={{ borderRadius: 18, padding: 16, alignItems: 'flex-start', background: b.id === batchId ? '#EEF2FE' : '#fff', borderColor: b.id === batchId ? '#2A56F5' : '#d9dad7' }}>
+                    <input type="radio" name="batch" checked={b.id === batchId} onChange={() => setBatchId(b.id)} style={{ marginTop: 4, accentColor: '#2A56F5' }} />
                     <span style={{ flex: 1 }}>
                       <strong style={{ display: 'block', fontWeight: 600 }}>{b.name}</strong>
                       <span className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null].filter(Boolean).join(' · ')}</span>

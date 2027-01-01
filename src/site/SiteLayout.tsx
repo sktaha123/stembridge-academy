@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { PROGRAMS } from './content';
 import { Logo } from './Brand';
 import { brandArt } from './noise';
+import { useReveal } from './useReveal';
 import './site.css';
 
 export const WHATSAPP = 'https://wa.me/918169872466';
@@ -68,7 +69,7 @@ function Header() {
           <Link to={account} className="btn btn-ghost">{session ? 'My account' : 'Log in'}</Link>
           <Link to="/contact" className="btn btn-dark">Enquire now</Link>
           <button type="button" className="s-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={open ? 'M3 3l12 12M15 3L3 15' : 'M2 5h14M2 9h14M2 13h14'} stroke="#111214" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={open ? 'M3 3l12 12M15 3L3 15' : 'M2 5h14M2 9h14M2 13h14'} stroke="#0F1729" strokeWidth="1.6" strokeLinecap="round" /></svg>
           </button>
         </div>
       </header>
@@ -117,6 +118,7 @@ function Footer() {
 }
 
 export default function SiteLayout() {
+  useReveal();
   const [art, setArt] = useState<Record<string, string>>({});
   useEffect(() => {
     const id = requestAnimationFrame(() => setArt({ '--art-ink': `url(${brandArt('ink', 7, 1200, 700)})` }));

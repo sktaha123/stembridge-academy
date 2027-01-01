@@ -74,7 +74,7 @@ export function AdminToday() {
     <>
       <PTop eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} title="Today" />
       {noFee.length > 0 && (
-        <p className="notice-err" style={{ background: '#FFF4E6', color: '#7A3E00', marginBottom: 16 }}>
+        <p className="notice-err" style={{ background: '#FFF4E6', color: '#5C4A1E', marginBottom: 16 }}>
           {noFee.length} open batch{noFee.length > 1 ? 'es have' : ' has'} no fee yet, so parents can't pay. <Link to="/admin/batches">Set fees</Link>
         </p>
       )}
@@ -171,9 +171,9 @@ export function AdminInbox() {
         <div className="p-card" style={{ flex: '1 1 320px', padding: 8, maxHeight: '75vh', overflow: 'auto' }}>
           {shown.length === 0 && <p className="p-muted" style={{ padding: 16 }}>{enq.loading ? 'Loading…' : 'Nothing here.'}</p>}
           {shown.map((r) => (
-            <button key={r.id} type="button" onClick={() => pick(r)} style={{ all: 'unset', boxSizing: 'border-box', display: 'block', width: '100%', cursor: 'pointer', padding: '12px 14px', borderRadius: 14, background: r.id === openId ? '#F3F0FF' : undefined }}>
+            <button key={r.id} type="button" onClick={() => pick(r)} style={{ all: 'unset', boxSizing: 'border-box', display: 'block', width: '100%', cursor: 'pointer', padding: '12px 14px', borderRadius: 14, background: r.id === openId ? '#EEF2FE' : undefined }}>
               <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                {r.status === 'new' && <span aria-label="New" style={{ width: 8, height: 8, borderRadius: 4, background: '#5B3FD9', flex: '0 0 auto' }} />}
+                {r.status === 'new' && <span aria-label="New" style={{ width: 8, height: 8, borderRadius: 4, background: '#2A56F5', flex: '0 0 auto' }} />}
                 <strong style={{ fontWeight: r.status === 'new' ? 700 : 500, fontSize: 14 }}>{r.name}</strong>
                 <span className="p-muted" style={{ fontSize: 12, marginLeft: 'auto' }}>{day(r.created_at)}</span>
               </span>

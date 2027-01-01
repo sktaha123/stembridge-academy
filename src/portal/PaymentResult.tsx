@@ -54,7 +54,7 @@ export function PaymentSuccess() {
     <section className="wrap" style={{ paddingTop: 36, paddingBottom: 80 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <div style={{ flex: '1.3 1 460px' }}>
-          <div aria-hidden="true" style={{ position: 'relative', height: 220, borderRadius: 30, background: 'linear-gradient(140deg,#F3D7C6,#E9C7D9 45%,#CFC6F2)', overflow: 'hidden' }}>
+          <div aria-hidden="true" style={{ position: 'relative', height: 220, borderRadius: 30, background: 'linear-gradient(140deg,#EEE9DF,#E6E1D7 45%,#DCE2EC)', overflow: 'hidden' }}>
             <Obj name="cap" style={{ left: '8%', top: 24, width: 100 }} r={-8} />
             <Obj name="atom" style={{ right: '10%', top: 18, width: 90 }} />
             <Obj name="books" style={{ right: '12%', bottom: 14, width: 100 }} />
@@ -63,7 +63,7 @@ export function PaymentSuccess() {
               <svg width="40" height="40" viewBox="0 0 40 40"><path d={paid ? 'M10 21l7 7 14-15' : 'M20 11v11M20 28v1'} fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </span>
           </div>
-          <p className="eyebrow" style={{ marginTop: 28, color: paid ? '#1E5A3C' : '#7A3E00' }}>{paid ? 'Payment successful' : 'Payment processing'}</p>
+          <p className="eyebrow" style={{ marginTop: 28, color: paid ? '#1F5F52' : '#5C4A1E' }}>{paid ? 'Payment successful' : 'Payment processing'}</p>
           <h1 className="h2" style={{ fontSize: 'clamp(34px,4.4vw,56px)' }}>{paid ? <>Welcome to STEMbridge, {full.student.full_name}!</> : 'Almost there…'}</h1>
           <p className="body" style={{ fontSize: 15, marginTop: 14, maxWidth: 520 }}>
             {paid
