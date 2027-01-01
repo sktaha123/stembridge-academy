@@ -16,7 +16,7 @@ export default function About() {
         eyebrow="About STEMbridge"
         title={<>From knowing<br />to understanding</>}
         lead="An online academy for Maths and Science, built to close the gap between knowing information and truly understanding it."
-        art={<Art image="about" bg="linear-gradient(160deg,#E7EEE9,#DFE8E1)" objects={[
+        art={<Art image="about" bg="linear-gradient(160deg,#E8EBF1,#DCE2EC)" objects={[
           { name: 'atom', style: { left: '10%', top: '12%', width: '22%' } },
           { name: 'bulb', style: { right: '12%', top: '12%', width: '20%' } },
           { name: 'books', style: { left: '32%', bottom: '8%', width: '32%' } },

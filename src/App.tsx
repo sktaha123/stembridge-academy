@@ -54,7 +54,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Suspense fallback={<div style={{ minHeight: '100vh', background: '#F6F1E7' }} />}>
+        <Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F3EE' }} />}>
         <Routes>
           <Route element={<SiteLayout />}>
             <Route path="/" element={<Home />} />

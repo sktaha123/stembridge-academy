@@ -48,7 +48,7 @@ export default function Foundation() {
         <div className="grid" style={{ ['--min' as string]: '320px' }}>
           {[
             { t: 'Science', d: 'Biology, Chemistry and Physics together, with observation, experiments and data.', bg: 'linear-gradient(150deg,#E4E9EC,#B9CFC3)', o: [['flask', '10%'], ['molecule', '40%'], ['atom', '70%']] },
-            { t: 'Mathematics', d: 'Number sense to algebra, geometry, data handling and multi-step problems.', bg: 'linear-gradient(150deg,#DCE8E0,#DFE8E1)', o: [['pi', '12%'], ['protractor', '40%'], ['pencil', '70%']] },
+            { t: 'Mathematics', d: 'Number sense to algebra, geometry, data handling and multi-step problems.', bg: 'linear-gradient(150deg,#E2E8F6,#DCE2EC)', o: [['pi', '12%'], ['protractor', '40%'], ['pencil', '70%']] },
           ].map((s) => (
             <div key={s.t} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px,38%) 1fr', gap: 18, alignItems: 'center' }}>
               <div className="tile" aria-hidden="true" style={{ height: 130, background: s.bg }}>
@@ -68,11 +68,11 @@ export default function Foundation() {
         } />
         <div className="panel scroll-x" style={{ padding: '6px clamp(12px,2.4vw,24px)' }}>
           <table className="tbl syl wide">
-            <thead><tr><th style={{ width: 70 }}>Month</th><th><span className="dotc" style={{ background: '#002147' }} />Science</th><th><span className="dotc" style={{ background: '#2C5C86' }} />Maths</th></tr></thead>
+            <thead><tr><th style={{ width: 70 }}>Month</th><th><span className="dotc" style={{ background: '#0E1B2E' }} />Science</th><th><span className="dotc" style={{ background: '#2A56F5' }} />Maths</th></tr></thead>
             <tbody>
               {d.months.map((m, i) => (
                 <tr key={i}>
-                  <td><span className="num" style={{ background: ['#EFE8DA', '#DCE8E0', '#E4E9EC', '#ECE7E3', '#002147'][i], color: i === 4 ? '#fff' : '#00193A' }}>{i + 1}</span></td>
+                  <td><span className="num" style={{ background: ['#EEE9DF', '#E2E8F6', '#E4E9EC', '#ECE7E3', '#0E1B2E'][i], color: i === 4 ? '#fff' : '#0F1729' }}>{i + 1}</span></td>
                   <td data-label="Science"><strong>{m[0]}</strong><span>{m[1].join(' · ')}</span></td>
                   <td data-label="Maths"><strong>{m[2]}</strong><span>{m[3].join(' · ')}</span></td>
                 </tr>
