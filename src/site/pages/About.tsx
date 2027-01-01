@@ -1,4 +1,4 @@
-import { Art, Cta, PageHero } from '../ui';
+import { Cta, PageHero } from '../ui';
 
 export default function About() {
   return (
@@ -8,11 +8,6 @@ export default function About() {
         eyebrow="A little about me"
         title={<>Hi, I'm<br />Maria!</>}
         lead="Founder of STEMbridge Academy and a postgraduate in Biochemistry, with 9+ years of teaching Mathematics and Science from Grade 4 to university level."
-        art={<Art image="about" bg="linear-gradient(160deg,#E8EBF1,#DCE2EC)" objects={[
-          { name: 'atom', style: { left: '10%', top: '12%', width: '22%' } },
-          { name: 'bulb', style: { right: '12%', top: '12%', width: '20%' } },
-          { name: 'books', style: { left: '32%', bottom: '8%', width: '32%' } },
-        ]} />}
       />
 
 

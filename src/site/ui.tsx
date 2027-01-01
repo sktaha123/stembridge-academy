@@ -49,14 +49,14 @@ export function PageHero({ crumb, eyebrow, title, lead, actions, art, stats }: {
   title: ReactNode;
   lead: ReactNode;
   actions?: [string, string][];
-  art: ReactNode;
+  art?: ReactNode;
   stats?: [ReactNode, string][];
 }) {
   return (
     <section className="wrap nb-top">
       <Doodles />
       <Crumb items={crumb} />
-      <div className="hero">
+      <div className={`hero${art ? '' : ' solo'}`}>
         <div>
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
           <h1 className="h1">{title}</h1>

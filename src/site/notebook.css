@@ -191,3 +191,9 @@
 .site .mark { animation: nb-mark .8s cubic-bezier(.65,0,.35,1) .5s forwards; }
 .site .scribble::after { animation: nb-scrib .7s cubic-bezier(.65,0,.35,1) .9s forwards; }
 @media (prefers-reduced-motion: reduce) { .site .mark, .site .scribble::after { animation: none; } }
+
+/* Message panel stays above the header and never tucks under it */
+.msg-panel { z-index: 60 !important; max-height: calc(100dvh - 190px) !important; }
+.msg-fab { z-index: 60 !important; }
+.site .hero.solo { grid-template-columns: 1fr; }
+.site .hero.solo .lead { max-width: 640px; }
