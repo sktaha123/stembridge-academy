@@ -1,0 +1,64 @@
+:root {
+  font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #0a0a0b;
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.hello {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: center;
+  background:
+    radial-gradient(600px 360px at 30% 20%, rgba(16, 185, 129, 0.16), transparent 70%),
+    radial-gradient(560px 360px at 72% 18%, rgba(14, 165, 233, 0.14), transparent 70%);
+}
+
+.hello__badge {
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(10, 10, 11, 0.1);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #047857;
+  background: #fff;
+}
+
+.hello__title {
+  margin: 0;
+  font-size: clamp(48px, 9vw, 112px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+
+.hello__accent {
+  background: linear-gradient(90deg, #059669, #10b981 45%, #0ea5e9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hello__text {
+  margin: 0;
+  font-size: 19px;
+  color: #52525b;
+}
+
+.hello__text a {
+  color: #047857;
+}
