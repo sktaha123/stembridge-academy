@@ -1,32 +1,30 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Cur } from './db';
 
-// Where the visitor is paying from. India sees rupees only; everyone else sees US dollars only.
-// Detected from the visitor's IP (Vercel geolocation). If detection fails we use the international (USD) prices.
-// Visitors can correct it (travelling, VPN); their choice is remembered on this device.
+// Where the visitor is paying from, detected from their IP (Vercel geolocation).
+// India sees rupees; everyone else sees US dollars. It can't be switched by the visitor:
+// if detection fails we show the international (USD) prices.
 export type Region = 'IN' | 'INTL';
-type Source = 'ip' | 'manual' | 'fallback';
-type RegionState = { region: Region | null; cur: Cur | null; source: Source | null; setRegion: (r: Region) => void };
+type Source = 'ip' | 'fallback';
+type RegionState = { region: Region | null; cur: Cur | null; source: Source | null; geoToken: string | null };
 
-const Ctx = createContext<RegionState>({ region: null, cur: null, source: null, setRegion: () => {} });
-const KEY = 'sb_region';
+const Ctx = createContext<RegionState>({ region: null, cur: null, source: null, geoToken: null });
 
 export function RegionProvider({ children }: { children: ReactNode }) {
   const [region, setR] = useState<Region | null>(null);
   const [source, setSource] = useState<Source | null>(null);
+  const [geoToken, setToken] = useState<string | null>(null);
 
   useEffect(() => {
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(KEY); } catch { /* storage blocked */ }
-    if (saved === 'IN' || saved === 'INTL') { setR(saved); setSource('manual'); return; }
+    try { localStorage.removeItem('sb_region'); } catch { /* storage blocked */ }   // old manual choice, no longer used
     let done = false;
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 4000);
-    fetch('/api/geo', { signal: ctl.signal })
+    fetch('/api/geo', { signal: ctl.signal, cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((g: { country?: string | null } | null) => {
+      .then((g: { country?: string | null; token?: string | null } | null) => {
         done = true;
-        if (g?.country) { setR(g.country === 'IN' ? 'IN' : 'INTL'); setSource('ip'); }
+        if (g?.country) { setR(g.country === 'IN' ? 'IN' : 'INTL'); setSource('ip'); setToken(g.token ?? null); }
         else { setR('INTL'); setSource('fallback'); }
       })
       .catch(() => { if (!done) { setR('INTL'); setSource('fallback'); } })
@@ -34,13 +32,7 @@ export function RegionProvider({ children }: { children: ReactNode }) {
     return () => { clearTimeout(timer); ctl.abort(); };
   }, []);
 
-  const setRegion = useCallback((r: Region) => {
-    setR(r);
-    setSource('manual');
-    try { localStorage.setItem(KEY, r); } catch { /* ignore */ }
-  }, []);
-
-  return <Ctx.Provider value={{ region, cur: region ? (region === 'IN' ? 'INR' : 'USD') : null, source, setRegion }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ region, cur: region ? (region === 'IN' ? 'INR' : 'USD') : null, source, geoToken }}>{children}</Ctx.Provider>;
 }
 
 export const useRegion = () => useContext(Ctx);

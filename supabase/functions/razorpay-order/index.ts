@@ -1,6 +1,7 @@
 // Creates a Razorpay order for one student in one batch.
 // The amount always comes from the database (batches.price_inr / price_usd, by number of subjects), never from the browser.
-// The currency is the visitor's region (IP-detected on the website, correctable by the visitor): INR for India, USD elsewhere.
+// The currency is the visitor's region (IP-detected on the website): INR for India, USD elsewhere.
+// Rupee prices need a signed location token from the website's /api/geo proving the visitor is in India (when GEO_SECRET is set).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
@@ -8,6 +9,19 @@ const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
+async function fromIndia(tok: unknown, secret: string): Promise<boolean> {
+  if (typeof tok !== 'string') return false;
+  const [country, exp, sig] = tok.split('.');
+  if (!country || !exp || !sig || country !== 'IN' || Number(exp) < Date.now() / 1000) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${country}.${exp}`)));
+  const hex = Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
+  if (hex.length !== sig.length) return false;
+  let diff = 0;
+  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0;
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
@@ -24,11 +38,14 @@ Deno.serve(async (req) => {
   const { data: { user } } = await admin.auth.getUser(token);
   if (!user) return json({ error: 'Please log in again.' }, 401);
 
-  let body: { batch_id?: string; student_id?: string; currency?: string; subjects?: unknown; months?: unknown; phase1?: unknown };
+  let body: { batch_id?: string; student_id?: string; currency?: string; geo_token?: unknown; subjects?: unknown; months?: unknown; phase1?: unknown };
   try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
   const { batch_id, student_id } = body;
   const currency = body.currency === 'INR' ? 'INR' : 'USD';
   if (!batch_id || !student_id) return json({ error: 'Choose a batch and a student.' }, 400);
+  const geoSecret = Deno.env.get('GEO_SECRET');
+  if (currency === 'INR' && geoSecret && !(await fromIndia(body.geo_token, geoSecret)))
+    return json({ error: 'Rupee prices are for families in India. Please refresh the page to see the prices for your location.', code: 'region' }, 403);
 
   const { data: student } = await admin.from('students').select('id, full_name, parent_id').eq('id', student_id).maybeSingle();
   if (!student || student.parent_id !== user.id) return json({ error: 'Student not found.' }, 404);

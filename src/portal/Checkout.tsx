@@ -40,8 +40,8 @@ export default function Checkout() {
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // Region (India → ₹, elsewhere → $) comes from IP detection, and the visitor can correct it.
-  const { cur: regionCur } = useRegion();
+  // Region (India → ₹, elsewhere → $) comes from IP detection and can't be switched by the visitor.
+  const { cur: regionCur, geoToken } = useRegion();
   const cur = regionCur ?? 'USD';
   const [subjects, setSubjects] = useState<string[]>([]);
   const [phase1, setPhase1] = useState<string[]>([]);
@@ -128,7 +128,7 @@ export default function Checkout() {
     if (!batch || !student || amount == null) return;
     setBusy(true);
     setError('');
-    const { data, error: err } = await supabase.functions.invoke('razorpay-order', { body: { batch_id: batch.id, student_id: student.id, currency: cur, subjects, months, phase1: isPathway ? phase1 : [] } });
+    const { data, error: err } = await supabase.functions.invoke('razorpay-order', { body: { batch_id: batch.id, student_id: student.id, currency: cur, geo_token: geoToken, subjects, months, phase1: isPathway ? phase1 : [] } });
     if (err || !data?.order_id) {
       let msg = 'Could not start the payment. Please try again.';
       try { const j = await (err as { context?: Response })?.context?.json(); if (j?.error) msg = j.error; } catch { /* keep default */ }

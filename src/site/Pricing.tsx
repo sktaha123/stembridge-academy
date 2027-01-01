@@ -24,16 +24,13 @@ export function useBatches(slug?: string) {
   return rows ? (slug ? rows.filter((b) => b.program_slug === slug) : rows) : null;
 }
 
-/** "Showing prices for India (₹) · Not in India? Change" */
+/** "Showing prices for India (₹)" or "Showing international prices (US $)". Set by location; not switchable. */
 export function RegionNote({ style }: { style?: React.CSSProperties }) {
-  const { region, setRegion } = useRegion();
+  const { region } = useRegion();
   if (!region) return null;
   return (
     <p className="small" style={{ margin: 0, ...style }}>
-      {region === 'IN' ? 'Showing prices for India (₹).' : 'Showing international prices (US $).'}{' '}
-      <button type="button" onClick={() => setRegion(region === 'IN' ? 'INTL' : 'IN')} style={{ background: 'none', border: 0, padding: 0, font: 'inherit', color: '#1B47E0', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>
-        {region === 'IN' ? 'Outside India? Change' : 'In India? Change'}
-      </button>
+      {region === 'IN' ? 'Showing prices for India (₹).' : 'Showing international prices (US $).'}
     </p>
   );
 }
