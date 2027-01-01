@@ -14,7 +14,7 @@ const FAQ: { group: string; items: [string, string][] }[] = [
     ['How does Personalized 1:1 learning work?', 'You tell us what you want to learn. We have an initial discussion, prepare an individual learning roadmap, and schedule live one-on-one sessions at mutually agreed times. The plan adapts as you progress.'],
     ['Can students request their own subjects and topics?', 'Yes, in Personalized 1:1. There is no fixed syllabus: students can request any STEM subject, chapter or topic, inside or beyond their curriculum.'],
     ['Can a student join more than one program?', '[Answer to be confirmed by the academy.]'],
-    ['Do you offer academic counselling?', 'Academic guidance for students and parents is available by appointment. Full details are coming soon; you can request a conversation on the Academic Counselling page.'],
+    ['Do you offer academic counselling?', 'Yes. Private one-on-one academic counselling with Maria is available online, by appointment, for students, parents or both. It covers learning gaps, subject choices, study approaches, homeschooling and exam readiness. It is academic guidance, not clinical or psychological counselling. Fees are shared before booking.'],
     ['Is competitive examination preparation available?', 'Yes. NEET-UG preparation in Biology and Chemistry is offered now. Other examinations are planned; you can register your interest on the Competitive Exams page.'],
   ] },
   { group: 'Classes and teaching', items: [
