@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ADV_BY_STANDARD, ADV_DELIVERY, ADV_MONTHS, ADV_SUBJECTS, CLASS_STEPS } from '../content';
+import { ADV_DELIVERY, ADV_MONTHS, ADV_SUBJECTS, CLASS_STEPS } from '../content';
 import { Art, Cta, FlowSteps, Journey, KeyGrid, Obj, PageHero, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
 
@@ -11,11 +11,9 @@ const SUBJ = [
 ] as const;
 type Key = (typeof SUBJ)[number]['key'];
 
-const DEPTH = ['Cells and microorganisms', 'Organelles and their functions', 'Diffusion and osmosis', 'Structure and function in depth', 'Cell cycle and division'];
 
 export default function Advanced() {
   const [focus, setFocus] = useState<Key | null>(null);
-  const [std, setStd] = useState(2);
 
   return (
     <>
@@ -81,37 +79,17 @@ export default function Advanced() {
         </div>
       </section>
 
-      <section className="wrap sec split" style={{ alignItems: 'center' }}>
-        <div>
-          <p className="eyebrow">Same topic, deeper every year</p>
-          <h2 className="h2">Each standard goes further</h2>
-          <p className="body" style={{ marginTop: 12, maxWidth: 420 }}>Example: cell biology. Tap a standard.</p>
-          <div className="panel" style={{ marginTop: 18, padding: 18 }}>
-            <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: '#6B6E74' }}>STD {ADV_BY_STANDARD[std].std}</p>
-            <p style={{ margin: '4px 0 8px', fontSize: 18, fontWeight: 600 }}>{DEPTH[std]}</p>
-            <p className="small">{ADV_BY_STANDARD[std].text}</p>
-          </div>
-        </div>
-        <div role="tablist" aria-label="Standard" style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 'clamp(200px,22vw,260px)' }}>
-          {ADV_BY_STANDARD.map((b, i) => (
-            <button key={b.std} role="tab" aria-selected={i === std} onClick={() => setStd(i)}
-              style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', flex: 1, minWidth: 0, height: `${36 + i * 16}%`, borderRadius: 16, padding: 10, display: 'flex', alignItems: 'flex-end', fontSize: 'clamp(16px,2vw,22px)', fontWeight: 600, background: i === std ? '#0E1B2E' : ['#E2E8F6', '#CDD8F4', '#B3C4EE', '#93ABE6', '#7893DC'][i], color: i === std ? '#fff' : '#0F1729', transition: 'background .2s' }}>
-              {b.std}
-            </button>
-          ))}
-        </div>
-      </section>
 
       <section className="wrap sec">
         <div className="band on-dark">
           <span className="deco-sm"><Obj name="bulb" style={{ right: 20, top: -8, width: 72 }} /></span>
-          <h2 className="h2" style={{ marginBottom: 14 }}>How every class works</h2>
+          <h2 className="h2" style={{ marginBottom: 14 }}>Classes and progress</h2>
           <FlowSteps items={CLASS_STEPS} dark />
         </div>
       </section>
 
       <section className="wrap sec">
-        <SecHead eyebrow="Five months at a glance" title="How progress is measured" />
+        <p className="eyebrow">Five months at a glance</p>
         <Journey final="Final assessment" />
         <div style={{ height: 20 }} />
         <KeyGrid rows={ADV_DELIVERY.filter(([k]) => k !== 'Subjects' && k !== 'Duration')} />

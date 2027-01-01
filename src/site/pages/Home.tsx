@@ -1,16 +1,13 @@
 import { Link } from 'react-router-dom';
-import { Art, Cta, FlowSteps, Marquee, Obj, ProgramCards, SecHead } from '../ui';
+import { Art, Cta, FlowSteps, Obj, ProgramCards, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
 
 const FLOW: [string, string][] = [
-  ['Understand needs', 'A conversation about the learner.'],
-  ['Set objectives', 'Clear goals for the term.'],
-  ['Choose a program', 'Batch, 1:1 or exam prep.'],
-  ['Live sessions', 'Small, interactive, online.'],
-  ['Assess progress', 'Practice and monthly tests.'],
-  ['Feedback', 'Reports and guidance for parents.'],
+  ['Enquire', 'Tell us about the learner.'],
+  ['Plan', 'We suggest the right program or build a 1:1 plan.'],
+  ['Live classes', 'Small, interactive, online.'],
+  ['Tests and reports', 'Monthly tests and progress reports for parents.'],
 ];
-const TOPICS = ['Algebra', 'Cell biology', 'Chemical bonding', 'Electromagnetism', 'Fractions', 'Genetics', 'Optics', 'Trigonometry', 'Thermodynamics', 'Statistics', 'Human physiology', 'Calculus', 'Periodic table', 'Forces & motion'];
 const SUBJECTS: [string, ObjectName][] = [['Biology', 'dna'], ['Chemistry', 'flask'], ['Physics', 'atom'], ['Mathematics', 'pi']];
 
 function InlinePill({ bg, w, children }: { bg: string; w: string; children: React.ReactNode }) {
@@ -73,20 +70,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="sec no-rv" style={{ paddingTop: 'clamp(28px,4vw,48px)' }}>
-        <Marquee items={TOPICS} />
-      </section>
 
-      <section className="wrap sec" style={{ textAlign: 'center' }}>
-        <h2 className="h2" style={{ maxWidth: 860, margin: '0 auto', fontSize: 'clamp(28px,4vw,54px)', lineHeight: 1.12 }}>
-          Memorising{' '}
-          <InlinePill bg="#EEE9DF" w="1.5em">
-            <Obj name="bulb" style={{ left: '14%', top: '6%', width: '34%' }} />
-            <Obj name="books" style={{ left: '52%', top: '14%', width: '36%' }} delay={0.5} />
-          </InlinePill>
-          {' '}isn't understanding. We teach the <span style={{ color: '#2A56F5' }}>why</span> behind every concept.
-        </h2>
-      </section>
 
       <section id="programs" className="wrap sec" style={{ scrollMarginTop: 16 }}>
         <SecHead eyebrow="Programs" title="One academy, Grade 4 to university" />
@@ -95,7 +79,7 @@ export default function Home() {
 
       <section className="wrap sec">
         <div className="band on-dark">
-          <div className="sec-head"><h2 className="h2">How learning works</h2><p className="small">Adapted to each program.</p></div>
+          <div className="sec-head"><h2 className="h2">How it works</h2></div>
           <FlowSteps items={FLOW} dark />
         </div>
       </section>

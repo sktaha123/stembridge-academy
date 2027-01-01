@@ -2,7 +2,6 @@ import { EXAM_APPROACH, EXAM_UPCOMING } from '../content';
 import EnquiryForm from '../EnquiryForm';
 import { Art, Cta, FlowSteps, Obj, PageHero, Rows, SecHead } from '../ui';
 
-const EMPHASIS = ['Strong conceptual foundations', 'Subject-specific understanding', 'Application-based learning', 'Analytical and logical reasoning', 'Exam-oriented practice', 'Structured revision and assessments'];
 const FORMATS = ['Small-group live online sessions', 'Subject-specific preparation', 'Focused revision batches', 'Topic-wise practice sessions', 'Individual academic support, where available'];
 const WINDOWS = ['Examination schedules', 'Student interest and demand', 'Subject availability', 'Batch planning and faculty availability'];
 const AFTER: [string, string][] = [
@@ -19,7 +18,7 @@ export default function CompetitiveExams() {
         crumb={[['Home', '/'], ['Programs', '/programs'], ['Competitive Exams']]}
         eyebrow={<><span className="pill" style={{ background: '#0E1B2E', color: '#fff', border: 0, padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>● Now offered</span>NEET-UG</>}
         title={<>Competitive<br />Exam Prep</>}
-        lead="Prepare with purpose. Think beyond the ordinary. Concept-first NEET-UG preparation now, with more national and international exams on the way."
+        lead="Competitive exams test reasoning, not memory. We build conceptual clarity, analytical thinking and exam practice, starting with NEET-UG."
         actions={[['Register for NEET-UG', '/checkout?program=competitive-exams'], ['Register interest', '#enquire']]}
         art={<Art image="program-competitive-exams" bg="linear-gradient(150deg,#E4E9EC,#C6D2D6)" objects={[
           { name: 'dna', style: { left: '10%', top: '10%', width: '18%' }, r: -10 },
@@ -33,16 +32,11 @@ export default function CompetitiveExams() {
 
       <section className="wrap sec split" style={{ alignItems: 'center' }}>
         <div>
-          <p className="eyebrow">About the program</p>
-          <h2 className="h2">Preparing learners for their next academic challenge.</h2>
-          <p className="body" style={{ marginTop: 14, maxWidth: 480 }}>Competitive exams test conceptual clarity, analytical thinking and the ability to apply knowledge to unfamiliar questions. Not memory.</p>
-          <div className="pills" style={{ marginTop: 18 }}>
-            {EMPHASIS.map((t) => <span key={t} className="pill">{t}</span>)}
-          </div>
+          <p className="eyebrow">Currently offered</p>
+          <h2 className="h2">NEET-UG preparation</h2>
+          <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Focused Biology and Chemistry preparation for students aspiring to medical and allied health sciences.</p>
         </div>
         <div className="panel">
-          <p className="eyebrow">Currently offered · NEET-UG</p>
-          <p className="small" style={{ margin: '0 0 12px' }}>For students aspiring to medical and allied health sciences.</p>
           <table className="tbl"><tbody>
             <tr><th scope="row">Subjects</th><td>Biology, Chemistry</td></tr>
             <tr><th scope="row">Format</th><td>Live online sessions</td></tr>

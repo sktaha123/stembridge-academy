@@ -11,11 +11,6 @@ import './site.css';
 
 export const THREADS = 'https://www.threads.net/@bridgingstemwith_maria';
 
-const RESOURCES = [
-  { to: '/homeschooling', label: 'Homeschooling', note: 'For homeschooled and independent learners' },
-  { to: '/learning-experiences', label: 'Learning experiences', note: 'Inside our classes' },
-  { to: '/faq', label: 'FAQ', note: 'Common questions from parents' },
-];
 
 const TITLES: Record<string, string> = {
   '/': 'STEMbridge Academy · Understand Deeply. Perform Naturally.',
@@ -96,12 +91,8 @@ function Header() {
             ))}
           </Dropdown>
           <NavLink to="/how-we-teach">How We Teach</NavLink>
-          <NavLink to="/about">About Us</NavLink>
-          <Dropdown label="Resources" active={['/homeschooling', '/learning-experiences', '/faq'].includes(pathname)}>
-            {RESOURCES.map((r) => (
-              <Link key={r.to} role="menuitem" to={r.to}>{r.label}<small>{r.note}</small></Link>
-            ))}
-          </Dropdown>
+          <NavLink to="/about">About Maria</NavLink>
+          <NavLink to="/faq">FAQ</NavLink>
         </nav>
         <div className="s-actions">
           <Link to={account} className="btn btn-ghost">{session ? 'My account' : 'Log in'}</Link>
@@ -115,8 +106,8 @@ function Header() {
         <NavLink end to="/programs">Programs</NavLink>
         {PROGRAMS.map((p) => <NavLink end key={p.slug} className="sub" to={`/programs/${p.slug}`}>{p.name}</NavLink>)}
         <NavLink end to="/how-we-teach">How We Teach</NavLink>
-        <NavLink end to="/about">About Us</NavLink>
-        {RESOURCES.map((r) => <NavLink end key={r.to} to={r.to}>{r.label}</NavLink>)}
+        <NavLink end to="/about">About Maria</NavLink>
+        <NavLink end to="/faq">FAQ</NavLink>
         <NavLink end to="/contact">Contact</NavLink>
         <NavLink end to={account}>{session ? 'My account' : 'Log in'}</NavLink>
       </nav>
@@ -137,10 +128,8 @@ function Footer() {
       </div>
       <div>
         <h4>Academy</h4>
-        <Link to="/about">About us</Link>
+        <Link to="/about">About Maria</Link>
         <Link to="/how-we-teach">How we teach</Link>
-        <Link to="/homeschooling">Homeschooling</Link>
-        <Link to="/learning-experiences">Learning experiences</Link>
         <Link to="/faq">FAQ</Link>
       </div>
       <div>

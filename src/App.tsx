@@ -13,8 +13,6 @@ const CompetitiveExams = lazy(() => import('./site/pages/CompetitiveExams'));
 const Counselling = lazy(() => import('./site/pages/Counselling'));
 const About = lazy(() => import('./site/pages/About'));
 const HowWeTeach = lazy(() => import('./site/pages/HowWeTeach'));
-const Homeschooling = lazy(() => import('./site/pages/Homeschooling'));
-const LearningExperiences = lazy(() => import('./site/pages/LearningExperiences'));
 const Faq = lazy(() => import('./site/pages/Faq'));
 const Contact = lazy(() => import('./site/pages/Contact'));
 const Policies = lazy(() => import('./site/pages/Policies'));
@@ -66,8 +64,8 @@ export default function App() {
             <Route path="/programs/academic-counselling" element={<Counselling />} />
             <Route path="/about" element={<About />} />
             <Route path="/how-we-teach" element={<HowWeTeach />} />
-            <Route path="/homeschooling" element={<Homeschooling />} />
-            <Route path="/learning-experiences" element={<LearningExperiences />} />
+            <Route path="/homeschooling" element={<Navigate to="/programs#homeschool" replace />} />
+            <Route path="/learning-experiences" element={<Navigate to="/" replace />} />
             <Route path="/faq" element={<Faq />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/policies" element={<Policies />} />

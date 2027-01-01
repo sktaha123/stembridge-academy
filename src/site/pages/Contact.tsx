@@ -12,7 +12,6 @@ const SLUG_TO_OPTION: Record<string, string> = {
   'competitive-exams': PROGRAM_OPTIONS[3],
   'academic-counselling': PROGRAM_OPTIONS[4],
 };
-const STEPS = ['Enquire', 'We reply', 'Discuss the fit', 'Get details & fees', 'Enrol', 'Start learning'];
 
 export default function Contact() {
   const [params] = useSearchParams();
@@ -36,14 +35,6 @@ export default function Contact() {
               </a>
             ))}
           </div>
-          <p className="eyebrow" style={{ marginTop: 28 }}>How enrolment works</p>
-          <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(130px,45%),1fr))', gap: 6 }}>
-            {STEPS.map((s, i) => (
-              <li key={s} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, padding: '10px 12px', borderRadius: 12, background: i === 5 ? '#0E1B2E' : 'rgba(255,255,255,.7)', color: i === 5 ? '#fff' : '#0F1729' }}>
-                <span style={{ fontSize: 11, opacity: 0.55 }}>0{i + 1}</span>{s}
-              </li>
-            ))}
-          </ol>
         </div>
         <div className="panel">
           <Obj name="pencil" style={{ right: -10, top: -24, width: 70 }} r={-20} />

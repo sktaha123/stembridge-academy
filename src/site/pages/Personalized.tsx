@@ -1,6 +1,6 @@
-import { P11_EXAMPLES, P11_FEATURES, P11_FORMAT, P11_STEPS } from '../content';
+import { P11_EXAMPLES, P11_FORMAT, P11_STEPS } from '../content';
 import EnquiryForm from '../EnquiryForm';
-import { Art, Cta, FlowSteps, KeyGrid, Obj, PageHero, Rows, SecHead } from '../ui';
+import { Art, Cta, FlowSteps, KeyGrid, Obj, PageHero } from '../ui';
 
 const LEVELS = ['Gr 4', 'Gr 6', 'Gr 8', 'Gr 10', 'Gr 12', 'Uni'];
 
@@ -41,10 +41,6 @@ export default function Personalized() {
         </div>
       </section>
 
-      <section className="wrap sec">
-        <SecHead title="Built around one learner" />
-        <Rows items={P11_FEATURES} icons={['books', 'bulb', 'globe', 'pencil', 'atom', 'cap']} min={300} />
-      </section>
 
       <section id="how" className="wrap sec" style={{ scrollMarginTop: 16 }}>
         <div className="band on-dark">

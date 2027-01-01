@@ -7,13 +7,14 @@ const FAQ: { group: string; items: [string, string][] }[] = [
     ['Is STEMbridge an online academy?', 'Yes. All classes are live and interactive, held online.'],
     ['Which countries can students join from?', 'Students can join from India and from other countries. Sessions are online, and for one-on-one learning we ask for your time zone.'],
     ['Which grades or academic levels are supported?', 'Foundation covers Grades 4–7, Advanced covers Standards 8–12, and Personalized 1:1 runs from Grade 4 to university level, depending on the subject.'],
-    ['Is STEMbridge suitable for homeschooling students?', 'Yes. Homeschooled students can join our structured programs or learn one-on-one. See the Homeschooling page.'],
+    ['Is STEMbridge suitable for homeschooling students?', 'Yes. Homeschooled and independent learners can join Foundation or Advanced batches, or learn one-on-one at their own pace. Send an enquiry with the learner\'s age, level and curriculum, and we\'ll suggest where to start.'],
   ] },
   { group: 'Programs', items: [
     ['What is the difference between Foundation and Advanced?', 'Foundation (Grades 4–7) teaches Science and Mathematics with strong concepts and confident problem-solving. Advanced (Standards 8–12) covers Biology, Chemistry, Physics and Maths, with depth matched to each standard, from middle school to board and entrance-exam foundations.'],
     ['How does Personalized 1:1 learning work?', 'You tell us what you want to learn. We have an initial discussion, prepare an individual learning roadmap, and schedule live one-on-one sessions at mutually agreed times. The plan adapts as you progress.'],
     ['Can students request their own subjects and topics?', 'Yes, in Personalized 1:1. There is no fixed syllabus: students can request any STEM subject, chapter or topic, inside or beyond their curriculum.'],
     ['Can a student join more than one program?', '[Answer to be confirmed by the academy.]'],
+    ['Do you offer academic counselling?', 'Academic guidance for students and parents is available by appointment. Full details are coming soon; you can request a conversation on the Academic Counselling page.'],
     ['Is competitive examination preparation available?', 'Yes. NEET-UG preparation in Biology and Chemistry is offered now. Other examinations are planned; you can register your interest on the Competitive Exams page.'],
   ] },
   { group: 'Classes and teaching', items: [
