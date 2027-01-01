@@ -51,7 +51,7 @@ export function AdminLayout() {
         { to: '/admin/inbox', label: 'Inbox', badge: newCount, tab: true, icon: 'inbox' },
         { to: '/admin/students', label: 'Students', tab: true, icon: 'users' },
         { to: '/admin/batches', label: 'Programs & batches' },
-        { to: '/admin/fees', label: 'Fees' },
+        { to: '/admin/fees', label: 'Fees and slots' },
         { to: '/admin/classes', label: 'Classes' },
         { to: '/admin/progress', label: 'Progress' },
         { to: '/admin/materials', label: 'Materials' },
@@ -296,7 +296,7 @@ export function AdminStudents() {
 
 // ---------- Fees ----------
 const numOrNull = (v: string) => (v.trim() === '' ? null : Number(v));
-function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => void }) {
+function FeeRow({ b, stat, onSaved, taken }: { b: Batch; stat: string; onSaved: () => void; taken: { batch_id: string; subject: string | null; taken: number }[] }) {
   const init = () => ({
     subjects: b.subjects.join(', '), max: String(b.max_subjects),
     inr: [0, 1, 2, 3].map((i) => (b.price_inr?.[i] != null ? String(b.price_inr[i]) : '')),
@@ -305,6 +305,8 @@ function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => v
     indiaOnly: b.india_only, enquiryOnly: b.enquiry_only, open: b.registration_open, seats: b.seats != null ? String(b.seats) : '',
     durations: (b.durations?.length ? b.durations : [1]).join(', '), programMonths: b.program_months != null ? String(b.program_months) : '',
     pathway: b.pathway, pathwayMonths: b.pathway_months != null ? String(b.pathway_months) : '10',
+    classes: b.classes_per_subject != null ? String(b.classes_per_subject) : '',
+    subjectSeats: Object.fromEntries(Object.entries(b.subject_seats ?? {}).map(([k, v]) => [k, String(v)])) as Record<string, string>,
   });
   const [f, setF] = useState(init);
   const [msg, setMsg] = useState('');
@@ -315,7 +317,7 @@ function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => v
   const label = (i: number) => (max === 0 ? 'Price' : subj.length === 2 && max === 2 ? (i === 0 ? 'One subject' : 'Both (combo)') : `${i + 1} subject${i ? 's' : ''}`);
   const hasInr = f.inr.slice(0, slots).some((v) => v !== '');
   const hasUsd = !f.indiaOnly && f.usd.slice(0, slots).some((v) => v !== '');
-  const state = f.indiaOnly ? (hasInr ? ['ok', 'India only · ₹ set'] : ['bad', 'No price']) : hasInr && hasUsd ? ['ok', '₹ and $ set'] : hasInr ? ['warn', '₹ only'] : hasUsd ? ['warn', '$ only'] : ['bad', 'No price'];
+  const state = f.enquiryOnly && !hasInr && !hasUsd ? ['ok', 'Enquiry only, no price'] : f.indiaOnly ? (hasInr ? ['ok', 'India only · ₹ set'] : ['bad', 'No price']) : hasInr && hasUsd ? ['ok', '₹ and $ set'] : hasInr ? ['warn', '₹ only'] : hasUsd ? ['warn', '$ only'] : ['bad', 'No price'];
   async function save() {
     setMsg('');
     const arr = (xs: string[]) => { const out = xs.slice(0, slots).map(numOrNull); return out.every((x) => x == null) ? null : out; };
@@ -330,6 +332,8 @@ function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => v
       note_inr: f.noteInr.trim() || null, note_usd: f.noteUsd.trim() || null,
       india_only: f.indiaOnly, enquiry_only: f.enquiryOnly, registration_open: f.open, seats: f.seats ? Number(f.seats) : null,
       durations: durs, program_months: f.programMonths ? Number(f.programMonths) : null,
+      classes_per_subject: f.classes ? Number(f.classes) : null,
+      subject_seats: Object.fromEntries(subj.filter((x) => (f.subjectSeats[x] ?? '').trim() !== '').map((x) => [x, Math.max(0, Number(f.subjectSeats[x]))])),
       pathway: f.pathway && subj.length > max && max > 0, pathway_months: f.pathway ? Number(f.pathwayMonths) || 10 : null,
     }).eq('id', b.id);
     if (res.error) return setMsg(`Could not save: ${res.error.message}`);
@@ -346,7 +350,8 @@ function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => v
         <label className="p-field">Subjects (comma separated)<input value={f.subjects} onChange={(e) => set('subjects', e.target.value)} placeholder="e.g. Mathematics, Science" /></label>
         <label className="p-field">Subjects a student can pick<select value={f.max} onChange={(e) => set('max', e.target.value)}>{[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n === 0 ? 'No subject choice (single price)' : `Up to ${n}`}</option>)}</select></label>
         <label className="p-field">Status<select value={f.enquiryOnly ? 'enquiry' : f.open ? 'open' : 'closed'} onChange={(e) => { set('enquiryOnly', e.target.value === 'enquiry'); set('open', e.target.value !== 'closed'); }}><option value="open">Open for registration</option><option value="enquiry">Enquiry only (price shown, no payment)</option><option value="closed">Closed</option></select></label>
-        <label className="p-field">Seats (optional)<input type="number" min={1} value={f.seats} onChange={(e) => set('seats', e.target.value)} placeholder="No limit" /></label>
+        <label className="p-field">Slots for the whole program<input type="number" min={0} value={f.seats} onChange={(e) => set('seats', e.target.value)} placeholder="Not shown" /></label>
+        <label className="p-field">Classes per subject per month (optional)<input type="number" min={1} max={60} value={f.classes} onChange={(e) => set('classes', e.target.value)} placeholder="e.g. 11" /></label>
         <label className="p-field">Payment durations, in months<input value={f.durations} onChange={(e) => set('durations', e.target.value)} placeholder="1, 3, 5" /></label>
         <label className="p-field">Program length in months (optional)<input type="number" min={1} max={36} value={f.programMonths} onChange={(e) => set('programMonths', e.target.value)} placeholder="e.g. 5" /></label>
         {subj.length > max && max > 0 && (
@@ -356,7 +361,24 @@ function FeeRow({ b, stat, onSaved }: { b: Batch; stat: string; onSaved: () => v
           <label className="p-field">Pathway length in months<input type="number" min={2} max={36} value={f.pathwayMonths} onChange={(e) => set('pathwayMonths', e.target.value)} /></label>
         )}
       </div>
-      <p className="p-muted" style={{ fontSize: 12, margin: '8px 0 0' }}>Amount payable = monthly fee × months chosen (no discount). The pathway uses the {max}-subject monthly price in both phases.</p>
+      {subj.length > 0 && (
+        <div className="p-form" style={{ marginTop: 10 }}>
+          <p className="p-muted full" style={{ margin: 0, fontSize: 13 }}>Slots per subject (optional; leave empty to use only the program slots)</p>
+          {subj.map((x) => (
+            <label key={x} className="p-field">{x}<input type="number" min={0} value={f.subjectSeats[x] ?? ''} onChange={(e) => set('subjectSeats', { ...f.subjectSeats, [x]: e.target.value })} placeholder="Not set" /></label>
+          ))}
+        </div>
+      )}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+        {(() => {
+          const t = (sub: string | null) => taken.find((r) => r.batch_id === b.id && r.subject === sub)?.taken ?? 0;
+          const chips: [string, number, number][] = [];
+          if (b.seats != null) chips.push(['Program', b.seats, t(null)]);
+          Object.entries(b.subject_seats ?? {}).forEach(([k, v]) => chips.push([k, v, t(k)]));
+          return chips.map(([k, cap, used]) => <span key={k} className={`tag ${cap - used <= 0 ? 'bad' : cap - used <= 3 ? 'warn' : 'ok'}`}>{k}: {Math.max(0, cap - used)} of {cap} available ({used} enrolled)</span>);
+        })()}
+      </div>
+      <p className="p-muted" style={{ fontSize: 12, margin: '8px 0 0' }}>Slots shown on the website = the number set here minus students with a confirmed payment. Amount payable = monthly fee × months chosen (no discount). The pathway uses the {max}-subject monthly price in both phases.</p>
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px,100%),1fr))', marginTop: 12 }}>
         <fieldset style={{ border: '2px dashed #101828', borderRadius: 14, padding: 14, margin: 0 }}>
           <legend style={{ fontWeight: 700, padding: '0 6px' }}>India (₹)</legend>
@@ -386,9 +408,11 @@ export function AdminFees() {
   const en = useTable<Enrolment>('enrolments');
   const paid = en.rows.filter((e) => e.status === 'paid');
   const ready = ba.rows.filter((b) => b.price_inr?.length && (b.india_only || b.price_usd?.length)).length;
+  const [taken, setTaken] = useState<{ batch_id: string; subject: string | null; taken: number }[]>([]);
+  useEffect(() => { void supabase.rpc('batch_availability').then(({ data }) => setTaken((data as typeof taken) ?? [])); }, [en.rows.length]);
   return (
     <>
-      <PTop eyebrow={`${ready} of ${ba.rows.length} batches fully priced`} title="Fees" right={<Link className="p-btn light" to="/admin/batches">Add or edit batches</Link>} />
+      <PTop eyebrow={`${ready} of ${ba.rows.length} batches fully priced`} title="Fees and slots" right={<Link className="p-btn light" to="/admin/batches">Add or edit batches</Link>} />
       <div className="p-card" style={{ marginBottom: 16 }}>
         <h2>How pricing works</h2>
         <p className="p-muted">Each batch has separate Indian (₹) and international ($) prices; dollars are never converted from rupees. Visitors are detected by location and only ever see their own currency (they can correct it if travelling). Prices are set by how many subjects are chosen, so a combo is simply the two-subject price. Mark a batch "India only" to hide it from international visitors, or "Enquiry only" to show its price without online payment.</p>
@@ -407,7 +431,7 @@ export function AdminFees() {
                 <p className="p-muted" style={{ marginTop: 12 }}>No batch yet. Add one in <Link to="/admin/batches">Programs and batches</Link>, then set its prices here.</p>
               ) : list.map((b) => {
                 const mine = paid.filter((e) => e.batch_id === b.id);
-                return <FeeRow key={b.id} b={b} onSaved={() => void ba.reload()} stat={mine.length ? `${mine.length} paid · ${collected(mine)}` : 'No payments yet'} />;
+                return <FeeRow key={b.id} b={b} taken={taken} onSaved={() => void ba.reload()} stat={mine.length ? `${mine.length} paid · ${collected(mine)}` : 'No payments yet'} />;
               })}
             </div>
           );

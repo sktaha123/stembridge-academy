@@ -25,6 +25,8 @@ export type Batch = {
   program_months: number | null;
   pathway: boolean;
   pathway_months: number | null;
+  classes_per_subject: number | null;
+  subject_seats: Record<string, number>;
   registration_open: boolean;
   sort: number;
 };

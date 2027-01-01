@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Obj, Ball } from './Obj';
 import type { ObjectName } from './objects';
@@ -7,6 +7,8 @@ import { useRegion } from '../lib/region';
 import { NoiseBg } from './Brand';
 import { hash, type Tone } from './noise';
 import { hasImage, imageUrl } from './images';
+
+const ProgramSlots = lazy(() => import('./Pricing').then((m) => ({ default: m.ProgramSlots })));
 
 export type Placed = { name: ObjectName; style: CSSProperties; r?: number; delay?: number };
 
@@ -174,6 +176,7 @@ export function ProgramCards({ only }: { only?: string[] }) {
           <div>
             <h3>{p.name}</h3>
             <p className="body">{p.short}</p>
+            <Suspense fallback={null}><ProgramSlots slug={p.slug} note={false} style={{ margin: '10px 0 4px' }} /></Suspense>
             <p className="meta"><span>{p.meta}</span><b>Explore →</b></p>
           </div>
         </Link>

@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
   if (batch.india_only && currency !== 'INR') return json({ error: 'This batch is currently available only to students in India.', code: 'india_only' }, 409);
 
   // Subjects: must come from the batch's list, no duplicates, between 1 and max_subjects,
-  // or every subject when the batch offers the all-subject pathway (two phases of max_subjects each).
+  // or a two-phase pathway when the batch offers one.
   const offered: string[] = batch.subjects ?? [];
   const strs = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
   const picked = strs(body.subjects);
@@ -52,18 +52,19 @@ Deno.serve(async (req) => {
   if (offered.length > 0 && batch.max_subjects > 0) {
     if (picked.length === 0) return json({ error: 'Choose at least one subject.' }, 400);
     if (picked.some((x) => !offered.includes(x))) return json({ error: 'Choose subjects from the list.' }, 400);
-    if (batch.pathway && picked.length === offered.length && offered.length > batch.max_subjects) {
+    // More subjects than can be studied at once: a pathway of two phases (Phase 1 = max_subjects, Phase 2 = the rest).
+    if (batch.pathway && picked.length > batch.max_subjects && picked.length <= batch.max_subjects * 2) {
       pathway = true;
       const p1 = strs(body.phase1);
-      if (p1.length !== batch.max_subjects || p1.some((x) => !offered.includes(x))) return json({ error: `Choose ${batch.max_subjects} subjects for Phase 1.` }, 400);
+      if (p1.length !== batch.max_subjects || p1.some((x) => !picked.includes(x))) return json({ error: `Choose ${batch.max_subjects} of your subjects for Phase 1.` }, 400);
       phase1 = offered.filter((x) => p1.includes(x));
-      phase2 = offered.filter((x) => !p1.includes(x));
+      phase2 = offered.filter((x) => picked.includes(x) && !p1.includes(x));
     } else if (picked.length > batch.max_subjects) {
-      return json({ error: batch.pathway ? `Choose up to ${batch.max_subjects} subjects, or all ${offered.length}.` : `Choose up to ${batch.max_subjects} subjects.` }, 400);
+      return json({ error: `Choose up to ${batch.max_subjects} subjects.` }, 400);
     }
   }
   const subjects = offered.length > 0 && batch.max_subjects > 0 ? offered.filter((x) => picked.includes(x)) : [];
-  // The pathway is charged at the monthly price for max_subjects (the two-subject combo) in both phases.
+  // In a pathway, the amount paid now is for Phase 1 (max_subjects subjects). Phase 2 is charged at its own subject count later.
   const priceCount = pathway ? batch.max_subjects : Math.max(1, subjects.length);
   const list: (number | string)[] | null = currency === 'USD' ? batch.price_usd : batch.price_inr;
   const monthly = list && list.length ? list[priceCount - 1] : null;
@@ -74,11 +75,19 @@ Deno.serve(async (req) => {
   if (!allowed.includes(months)) return json({ error: 'Choose a payment duration from the list.' }, 400);
   const fee = Number(monthly) * months;
 
-  if (batch.seats) {
-    // Seats count students, not monthly payments. A student already in the batch can always renew.
-    const { data: paidRows } = await admin.from('enrolments').select('student_id').eq('batch_id', batch_id).eq('status', 'paid');
-    const inBatch = new Set((paidRows ?? []).map((r) => r.student_id));
-    if (!inBatch.has(student_id) && inBatch.size >= batch.seats) return json({ error: 'This batch is full.', code: 'full' }, 409);
+  // Slots count students with a confirmed (paid) enrolment, not monthly payments. A student already in can always renew.
+  const subjectSeats: Record<string, number> = batch.subject_seats ?? {};
+  if (batch.seats || Object.keys(subjectSeats).length) {
+    const { data: paidRows } = await admin.from('enrolments').select('student_id, subjects').eq('batch_id', batch_id).eq('status', 'paid');
+    const rows = paidRows ?? [];
+    const inBatch = new Set(rows.map((r) => r.student_id));
+    if (batch.seats && !inBatch.has(student_id) && inBatch.size >= batch.seats) return json({ error: 'This batch is full.', code: 'full' }, 409);
+    for (const sub of subjects) {
+      const cap = subjectSeats[sub];
+      if (cap == null) continue;
+      const taken = new Set(rows.filter((r) => (r.subjects ?? []).includes(sub)).map((r) => r.student_id));
+      if (!taken.has(student_id) && taken.size >= cap) return json({ error: `${sub} is full.`, code: 'full' }, 409);
+    }
   }
 
   // Monthly plans are paid month by month, so an earlier paid month does not block a new payment.
@@ -121,7 +130,7 @@ Deno.serve(async (req) => {
     amount: order.amount,
     currency: order.currency,
     payment_id: pay.data.id,
-    batch_name: `${batch.name}${subjects.length ? ` (${pathway ? `all ${subjects.length} subjects` : subjects.join(' + ')})` : ''}${months > 1 ? ` · ${months} months` : ''}`,
+    batch_name: `${batch.name}${subjects.length ? ` (${pathway ? `${subjects.length} subjects, Phase 1: ${phase1.join(' + ')}` : subjects.join(' + ')})` : ''}${months > 1 ? ` · ${months} months` : ''}`,
     student_name: student.full_name,
     prefill: { name: profile?.full_name ?? '', email: profile?.email ?? user.email ?? '', contact: profile?.phone ?? '' },
   });

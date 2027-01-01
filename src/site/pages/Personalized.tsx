@@ -1,5 +1,6 @@
 import { P11_EXAMPLES, P11_FORMAT, P11_STEPS } from '../content';
 import EnquiryForm from '../EnquiryForm';
+import { ProgramSlots } from '../Pricing';
 import { Art, Cta, FlowSteps, KeyGrid, Obj, PageHero } from '../ui';
 
 const LEVELS = ['Gr 4', 'Gr 6', 'Gr 8', 'Gr 10', 'Gr 12', 'Uni'];
@@ -58,6 +59,7 @@ export default function Personalized() {
       <section className="wrap sec">
         <div id="enquire" className="panel" style={{ scrollMarginTop: 16, maxWidth: 860 }}>
           <h2 className="h2" style={{ fontSize: 'clamp(24px,2.6vw,32px)' }}>Tell us what you want to learn</h2>
+          <ProgramSlots slug="personalized" style={{ marginTop: 10 }} />
           <p className="small" style={{ margin: '8px 0 20px' }}>Classes are shaped around the student's academic level, learning needs, subjects and goals, so there is no fixed fee. Our team will review your enquiry and get back to you with personalised fee details.</p>
           <EnquiryForm
             kind="personalized"

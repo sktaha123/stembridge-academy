@@ -42,6 +42,8 @@ export function priceLines(b: Batch, cur: Cur): [string, string][] {
 export const monthsLabel = (n: number) => `${n} month${n === 1 ? '' : 's'}`;
 /** The all-subject pathway is offered when the batch allows it and has more subjects than can be picked at once. */
 export const hasPathway = (b: Batch) => b.pathway && b.subjects.length > b.max_subjects && b.max_subjects > 0;
+/** A pick of n subjects is a two-phase pathway when it exceeds what can be studied at once. */
+export const isPathwayPick = (b: Batch, n: number) => hasPathway(b) && n > b.max_subjects && n <= b.max_subjects * 2;
 
 /** Rows for a "Selection | 1 Month | 3 Months | 5 Months" table. Totals are monthly fee x months (no discount). */
 export function durationTable(b: Batch, cur: Cur): { durations: number[]; rows: [string, (number | null)[]][] } {
@@ -59,4 +61,19 @@ export function durationTable(b: Batch, cur: Cur): { durations: number[]; rows: 
     if (hasPathway(b)) lines.push([`All ${b.subjects.length} subjects (${b.pathway_months ?? ''}-month pathway)`, b.max_subjects]);
   }
   return { durations, rows: lines.map(([label, n]) => { const m = priceFor(b, cur, n); return [label, durations.map((d) => (m == null ? null : m * d))]; }) };
+}
+
+export type PlanPhase = { label: string; subjects: number; perMonth: number; months: number; total: number };
+/** Class-count plan for n subjects: one phase, or two phases for a pathway (Phase 1 = max_subjects, Phase 2 = the rest). */
+export function classPlan(b: Batch, n: number): { phases: PlanPhase[]; months: number; total: number; per: number } | null {
+  const per = b.classes_per_subject;
+  if (!per || n < 1) return null;
+  if (isPathwayPick(b, n)) {
+    const half = Math.round((b.pathway_months ?? 10) / 2);
+    const mk = (label: string, k: number): PlanPhase => ({ label, subjects: k, perMonth: per * k, months: half, total: per * k * half });
+    const phases = [mk(`Phase 1 · first ${half} months`, b.max_subjects), mk(`Phase 2 · next ${half} months`, n - b.max_subjects)];
+    return { phases, months: half * 2, total: phases.reduce((a, p) => a + p.total, 0), per };
+  }
+  const m = b.program_months ?? 1;
+  return { phases: [{ label: '', subjects: n, perMonth: per * n, months: m, total: per * n * m }], months: m, total: per * n * m, per };
 }

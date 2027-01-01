@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { Batch } from '../lib/db';
 import { useRegion } from '../lib/region';
-import { durationTable, hasPathway, monthsLabel, noteFor, offeredIn, priceFor, priceLines } from '../lib/pricing';
+import { classPlan, durationTable, hasPathway, monthsLabel, noteFor, offeredIn, priceFor, priceLines } from '../lib/pricing';
 import { money } from '../lib/db';
 
 let cache: Batch[] | null = null;
@@ -62,6 +62,11 @@ export function PriceCard({ slug, title = 'Fees', action, children }: { slug: st
                 </table></div>
                 <p className="small" style={{ margin: '8px 0 0' }}>Pay for 1, 3 or 5 months at a time. Longer payments are for convenience; the monthly fee stays the same.</p>
                 {full != null && <p className="small" style={{ margin: '6px 0 0' }}>All {b.subjects.length} subjects: a {b.pathway_months}-month pathway in two phases of {b.max_subjects} subjects, {money(full, cur)}/month, {money(full * b.pathway_months!, cur)} for the complete program.</p>}
+                {full != null && b.subjects.length > b.max_subjects + 1 && priceFor(b, cur, 1) != null && (() => {
+                  const half = Math.round(b.pathway_months! / 2);
+                  const p2 = priceFor(b, cur, 1)!;
+                  return <p className="small" style={{ margin: '6px 0 0' }}>{b.max_subjects + 1} subjects: {b.max_subjects} in Phase 1 ({money(full, cur)}/month) and 1 in Phase 2 ({money(p2, cur)}/month), {money(full * half + p2 * half, cur)} for the complete {b.pathway_months} months.</p>;
+                })()}
               </>
             );
           })() : (
@@ -72,9 +77,126 @@ export function PriceCard({ slug, title = 'Fees', action, children }: { slug: st
           {noteFor(b, cur) && <p className="small" style={{ margin: '8px 0 0' }}>{noteFor(b, cur)}</p>}
         </div>
       ))}
+      {list.map((b) => <ClassTable key={'c' + b.id} b={b} />)}
       {children}
-      <RegionNote style={{ marginTop: 6 }} />
+      <ProgramSlots slug={slug} style={{ marginTop: 12 }} />
+      <RegionNote style={{ marginTop: 10 }} />
       {action && <Link className="btn btn-dark" to={action[1]} style={{ marginTop: 14 }}>{action[0]}</Link>}
+    </div>
+  );
+}
+
+// ---------- Slot availability ----------
+// Slots available = the capacity set in Admin → Fees minus students with a confirmed (paid) enrolment.
+type Taken = { batch_id: string; subject: string | null; taken: number };
+let takenCache: Taken[] | null = null;
+let takenPending: Promise<Taken[]> | null = null;
+function loadTaken(): Promise<Taken[]> {
+  if (takenCache) return Promise.resolve(takenCache);
+  takenPending ??= Promise.resolve(supabase.rpc('batch_availability'))
+    .then(({ data, error }) => { if (error || !data) { takenPending = null; return []; } return (takenCache = data as Taken[]); })
+    .catch(() => { takenPending = null; return [] as Taken[]; });
+  return takenPending;
+}
+export function useTaken() {
+  const [rows, setRows] = useState<Taken[] | null>(takenCache);
+  useEffect(() => { let on = true; void loadTaken().then((r) => on && setRows(r)); return () => { on = false; }; }, []);
+  return rows;
+}
+/** Slots left for a batch (subject = that subject's own capacity). null when no capacity is set. */
+export function slotsLeft(b: Batch | undefined, taken: Taken[] | null, subject?: string): number | null {
+  if (!b) return null;
+  const cap = subject ? b.subject_seats?.[subject] : b.seats;
+  if (cap == null) return null;
+  const used = taken?.find((t) => t.batch_id === b.id && (subject ? t.subject === subject : t.subject === null))?.taken ?? 0;
+  return Math.max(0, cap - used);
+}
+
+export function SlotBadge({ left, label, style }: { left: number | null; label?: string; style?: React.CSSProperties }) {
+  if (left == null) return null;
+  const full = left === 0;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: '2px solid #101828', borderRadius: 999, padding: '3px 10px', fontSize: 12.5, fontWeight: 700, background: full ? '#FFC9DB' : left <= 3 ? '#FFE9A8' : '#BFF3DD', color: '#101828', whiteSpace: 'nowrap', ...style }}>
+      <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: full ? '#C4304B' : left <= 3 ? '#B7791F' : '#12A474' }} />
+      {label ? `${label}: ` : ''}{full ? 'Full' : `${left} slot${left === 1 ? '' : 's'} available`}
+    </span>
+  );
+}
+
+/** Slot badges for a program: one per subject when subjects have their own capacity, otherwise one for the program. */
+export function ProgramSlots({ slug, note = true, style }: { slug: string; note?: boolean; style?: React.CSSProperties }) {
+  const rows = useBatches(slug);
+  const taken = useTaken();
+  const { cur } = useRegion();
+  if (!rows || !cur) return null;
+  const list = rows.filter((b) => !(b.india_only && cur === 'USD'));
+  const badges: ReactNode[] = [];
+  let perSubject = false;
+  let shared = 0;
+  for (const b of list) {
+    if (!Object.keys(b.subject_seats ?? {}).length && b.seats != null && b.subjects.length > 1) shared = b.subjects.length;
+    const subs = Object.keys(b.subject_seats ?? {}).filter((x) => b.subjects.includes(x) || b.subjects.length === 0);
+    if (subs.length) { perSubject = true; subs.forEach((sub) => badges.push(<SlotBadge key={b.id + sub} left={slotsLeft(b, taken, sub)} label={sub} />)); }
+    else if (b.seats != null) badges.push(<SlotBadge key={b.id} left={slotsLeft(b, taken)} label={list.length > 1 ? b.name : undefined} />);
+  }
+  if (!badges.length) return null;
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', ...style }}>
+      {badges}
+      {note && perSubject && <span className="small" style={{ margin: 0 }}>A combo uses one slot in each subject.</span>}
+      {note && !perSubject && shared > 0 && <span className="small" style={{ margin: 0 }}>Shared across all {shared} subjects.</span>}
+    </div>
+  );
+}
+
+// ---------- Class-count calculation ----------
+/** Shows how classes add up: 11 per subject per month × subjects × months, per phase for a pathway. */
+export function ClassPlanView({ b, subjects, phase1, title }: { b: Batch; subjects: string[]; phase1?: string[]; title?: string }) {
+  const plan = classPlan(b, subjects.length);
+  if (!plan) return null;
+  const phase2 = phase1 && phase1.length ? subjects.filter((x) => !phase1.includes(x)) : [];
+  const two = plan.phases.length > 1;
+  const row = (k: string, v: ReactNode) => <tr key={k}><th scope="row">{k}</th><td style={{ fontWeight: 600 }}>{v}</td></tr>;
+  return (
+    <div>
+      {title && <h2>{title}</h2>}
+      <table className="tbl"><tbody>
+        {row('Selected subjects', subjects.join(' + '))}
+        {row('Classes per subject per month', plan.per)}
+      </tbody></table>
+      {plan.phases.map((p, i) => (
+        <div key={i} style={{ marginTop: 12 }}>
+          {two && <p style={{ margin: '0 0 6px', fontWeight: 700 }}>{p.label}{phase1 && phase1.length ? `: ${(i === 0 ? phase1 : phase2).join(' + ')}` : ` (${p.subjects} subject${p.subjects > 1 ? 's' : ''})`}</p>}
+          <table className="tbl"><tbody>
+            {row('Total classes per month', `${plan.per} × ${p.subjects} = ${p.perMonth}`)}
+            {row(`Total classes over ${p.months} months`, `${p.perMonth} × ${p.months} = ${p.total}`)}
+          </tbody></table>
+        </div>
+      ))}
+      <table className="tbl" style={{ marginTop: 12 }}><tbody>
+        {row(two ? 'Complete program' : 'Program duration', two ? `${plan.months} months` : monthsLabel(plan.months))}
+        {row('Total classes', two ? `${plan.phases.map((p) => p.total).join(' + ')} = ${plan.total}` : plan.total)}
+      </tbody></table>
+      <p className="small" style={{ margin: '8px 0 0' }}>{plan.per} classes are held per subject each month. The monthly class count is {plan.per} × the number of subjects in that phase.</p>
+    </div>
+  );
+}
+
+/** Reference table: classes for 1, 2, … subjects (program pages). */
+export function ClassTable({ b }: { b: Batch }) {
+  if (!b.classes_per_subject || !b.subjects.length) return null;
+  const max = hasPathway(b) ? Math.min(b.subjects.length, b.max_subjects * 2) : Math.min(b.subjects.length, Math.max(1, b.max_subjects));
+  const words = ['One subject', 'Two subjects', 'Three subjects', 'Four subjects', 'Five subjects', 'Six subjects'];
+  return (
+    <div className="scroll-x" style={{ marginTop: 14 }}>
+      <p className="small" style={{ margin: '0 0 6px', fontWeight: 700 }}>Classes ({b.classes_per_subject} per subject per month)</p>
+      <table className="tbl price-dur"><thead><tr><th scope="col">Subjects</th><th scope="col" style={{ textAlign: 'right' }}>Per month</th><th scope="col" style={{ textAlign: 'right' }}>Duration</th><th scope="col" style={{ textAlign: 'right' }}>Total</th></tr></thead>
+        <tbody>{Array.from({ length: max }, (_, i) => {
+          const p = classPlan(b, i + 1)!;
+          return <tr key={i}><th scope="row">{words[i] ?? `${i + 1} subjects`}</th><td style={{ textAlign: 'right' }}>{p.phases.map((x) => x.perMonth).join(' → ')}</td><td style={{ textAlign: 'right' }}>{p.months} months</td><td style={{ textAlign: 'right', fontWeight: 700 }}>{p.total}</td></tr>;
+        })}</tbody>
+      </table>
+      {hasPathway(b) && <p className="small" style={{ margin: '6px 0 0' }}>Three or four subjects follow a {b.pathway_months}-month pathway: two subjects in Phase 1, the rest in Phase 2.</p>}
     </div>
   );
 }
