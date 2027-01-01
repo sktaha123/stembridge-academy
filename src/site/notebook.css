@@ -281,3 +281,10 @@
   .s-mobile { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .s-drawer, .s-drawer-bg { transition: none; } }
+
+/* Mobile: keep chalk formulas off the headings in the dark banners, and give the hero lines room */
+@media (max-width: 560px) {
+  .site .cta .doodles .hand { display: none; }
+  .site .nb-hero h1, .site .hero h1 { line-height: 1.06; }
+  .logo-tag { margin-top: 3px !important; }
+}
