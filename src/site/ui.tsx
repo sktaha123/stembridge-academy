@@ -284,7 +284,7 @@ const DOODLES = {
   ring: <path d="M12 3c5 0 9 3.5 9 8.5S17 21 12 21 3 17 3 12.5 6.5 4 11 4" fill="none" strokeWidth="1.8" strokeLinecap="round" />,
 } as const;
 type D = [keyof typeof DOODLES | string, string, string, string, number];
-const LIGHT: D[] = [['star', '#FFC400', '0.5%', '42%', 30], ['spiral', '#FF4F8B', '95.5%', '10%', 36], ['squiggle', '#2A56F5', '91%', '90%', 48], ['π', '#FF6B3D', '46%', '2%', 38], ['ring', '#1FC78E', '1%', '92%', 28]];
+const LIGHT: D[] = [['star', '#FFC400', '0.5%', '42%', 30], ['spiral', '#FF4F8B', '95.5%', '10%', 36], ['squiggle', '#2A56F5', '91%', '90%', 48], ['π', '#FF6B3D', '53%', '74%', 38], ['ring', '#1FC78E', '1%', '92%', 28]];
 const CHALK: D[] = [['star', '#FFE14D', '6%', '10%', 30], ['E=mc²', '#FFFFFF', '78%', '14%', 26], ['squiggle', '#7FD3FF', '10%', '84%', 56], ['H₂O', '#FF9DC4', '86%', '82%', 26], ['spiral', '#7BEDBE', '50%', '88%', 34]];
 export function Doodles({ chalk, items }: { chalk?: boolean; items?: D[] }) {
   return (
