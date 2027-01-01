@@ -65,3 +65,4 @@
   .pshell .p-mobile-nav a { border: 2px solid var(--nb-ink); font-weight: 600; background: #fff; color: var(--nb-ink); }
   .pshell .p-mobile-nav a.active { background: var(--nb-yellow); color: var(--nb-ink); border-color: var(--nb-ink); }
 }
+.pshell .p-field input:disabled { color: var(--nb-ink); -webkit-text-fill-color: var(--nb-ink); opacity: 1; background: #F1EDE0; }

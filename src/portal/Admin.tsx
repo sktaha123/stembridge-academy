@@ -62,6 +62,8 @@ export function AdminToday() {
   const pay = useTable<Payment>('payments');
   const cls = useTable<ClassSession>('class_sessions', 'starts_at', true);
   const bat = useTable<Batch>('batches', 'sort', true);
+  const fam = useTable<Profile>('profiles');
+  const newFam = fam.rows.filter((p) => Date.now() - new Date(p.created_at).getTime() < 7 * 864e5);
   const today = new Date().toDateString();
   const todays = cls.rows.filter((c) => new Date(c.starts_at).toDateString() === today);
   const fresh = enq.rows.filter((e) => e.status === 'new');
@@ -79,7 +81,7 @@ export function AdminToday() {
         </p>
       )}
       <div className="p-grid" style={{ marginBottom: 16 }}>
-        {[[fresh.length, 'New messages', '/admin/inbox'], [todays.length, 'Classes today', '/admin/classes'], [month.length, 'Payments this month', '/admin/payments'], [inr(month.reduce((a, p) => a + Number(p.amount_inr), 0)), 'Collected this month', '/admin/payments']].map(([n, l, to], i) => (
+        {[[fresh.length, 'New messages', '/admin/inbox'], [newFam.length, 'New sign-ups (7 days)', '/admin/students'], [todays.length, 'Classes today', '/admin/classes'], [month.length, 'Payments this month', '/admin/payments'], [inr(month.reduce((a, p) => a + Number(p.amount_inr), 0)), 'Collected this month', '/admin/payments']].map(([n, l, to], i) => (
           <Link key={String(l)} to={String(to)} className={`p-card lift${i === 3 ? ' p-dark' : ''}`} style={{ textDecoration: 'none' }}>
             <p style={{ margin: 0, fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em' }}>{n}</p>
             <p className="p-muted" style={{ color: i === 3 ? '#A3A5AB' : undefined }}>{l}</p>
@@ -235,16 +237,16 @@ export function AdminStudents() {
   const en = useTable<Enrolment>('enrolments');
   const ba = useTable<Batch>('batches', 'sort', true);
   const [q, setQ] = useState('');
-  const shown = st.rows.filter((s) => {
-    const p = pr.rows.find((x) => x.id === s.parent_id);
-    return !q || [s.full_name, s.grade, p?.full_name, p?.email, p?.phone].some((v) => v?.toLowerCase().includes(q.toLowerCase()));
-  });
+  const weekAgo = Date.now() - 7 * 864e5;
+  const [admins, setAdmins] = useState<string[]>([]);
+  useEffect(() => { void supabase.from('user_roles').select('user_id').then(({ data }) => setAdmins((data ?? []).map((r) => r.user_id as string))); }, []);
+  const rows = pr.rows.filter((p) => !admins.includes(p.id)).map((p) => ({ p, s: st.rows.find((x) => x.parent_id === p.id) }));
+  const shown = rows.filter(({ p, s }) => !q || [s?.full_name, s?.grade, p.full_name, p.email, p.phone].some((v) => v?.toLowerCase().includes(q.toLowerCase())));
   function exportCsv() {
-    const lines = [['Student', 'Grade', 'Board', 'Parent', 'Email', 'Phone', 'Location', 'Enrolled in']];
-    for (const s of shown) {
-      const p = pr.rows.find((x) => x.id === s.parent_id);
-      const b = en.rows.filter((e) => e.student_id === s.id && e.status === 'paid').map((e) => ba.rows.find((x) => x.id === e.batch_id)?.name).join('; ');
-      lines.push([s.full_name, s.grade, s.school_board ?? '', p?.full_name ?? '', p?.email ?? '', p?.phone ?? '', p?.location ?? '', b]);
+    const lines = [['Student', 'Grade', 'Parent', 'Email', 'Phone', 'Location', 'Signed up', 'Enrolled in']];
+    for (const { p, s } of shown) {
+      const b = s ? en.rows.filter((e) => e.student_id === s.id && e.status === 'paid').map((e) => ba.rows.find((x) => x.id === e.batch_id)?.name).join('; ') : '';
+      lines.push([s?.full_name ?? '', s?.grade ?? '', p.full_name, p.email, p.phone ?? '', p.location ?? '', day(p.created_at), b]);
     }
     const csv = lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a');
@@ -254,7 +256,7 @@ export function AdminStudents() {
   }
   return (
     <>
-      <PTop title="Students" eyebrow={`${st.rows.length} students`} right={<div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+      <PTop title="Students" eyebrow={`${rows.length} sign-ups`} right={<div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
         <label className="p-field">Search<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, parent, email, phone" /></label>
         <button className="p-btn light" onClick={exportCsv}>Export CSV</button>
       </div>} />
@@ -262,20 +264,20 @@ export function AdminStudents() {
         <table className="p-table">
           <thead><tr><th>Student</th><th>Grade</th><th>Parent</th><th>Contact</th><th>Enrolments</th></tr></thead>
           <tbody>
-            {shown.map((s) => {
-              const p = pr.rows.find((x) => x.id === s.parent_id);
-              const mine = en.rows.filter((e) => e.student_id === s.id);
+            {shown.map(({ p, s }) => {
+              const mine = s ? en.rows.filter((e) => e.student_id === s.id) : [];
+              const isNew = new Date(p.created_at).getTime() > weekAgo;
               return (
-                <tr key={s.id}>
-                  <td><strong style={{ fontWeight: 500 }}>{s.full_name}</strong></td>
-                  <td>{s.grade}{s.school_board ? ` · ${s.school_board}` : ''}</td>
-                  <td>{p?.full_name ?? '—'}<div className="p-muted" style={{ fontSize: 12 }}>{p?.location}</div></td>
-                  <td style={{ fontSize: 13 }}>{p?.email}<br />{p?.phone}</td>
+                <tr key={p.id}>
+                  <td>{s ? <strong style={{ fontWeight: 500 }}>{s.full_name}</strong> : <span className="tag warn">Student details missing</span>} {isNew && <span className="tag new">New</span>}</td>
+                  <td>{s ? `${s.grade}${s.school_board ? ` · ${s.school_board}` : ''}` : '—'}</td>
+                  <td>{p.full_name}<div className="p-muted" style={{ fontSize: 12 }}>{p.location} · signed up {day(p.created_at)}</div></td>
+                  <td style={{ fontSize: 13 }}>{p.email}<br />{p.phone}</td>
                   <td>{mine.length === 0 ? <span className="p-muted">—</span> : mine.map((e) => <div key={e.id} style={{ fontSize: 13, marginBottom: 4 }}>{ba.rows.find((b) => b.id === e.batch_id)?.name} <StatusTag s={e.status} /></div>)}</td>
                 </tr>
               );
             })}
-            {!st.loading && shown.length === 0 && <tr><td colSpan={5} className="p-muted">No students yet. Each parent account registers one student at sign-up.</td></tr>}
+            {!pr.loading && shown.length === 0 && <tr><td colSpan={5} className="p-muted">No sign-ups yet.</td></tr>}
           </tbody>
         </table>
       </div>

@@ -392,6 +392,16 @@ export function Profile() {
   const { profile, refreshProfile } = useAuth();
   const f = useSelected();
   const [msg, setMsg] = useState('');
+  const [smsg, setSmsg] = useState('');
+
+  async function addStudent(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const { error } = await supabase.from('students').insert({ parent_id: profile!.id, full_name: String(fd.get('sname')).trim(), grade: String(fd.get('sgrade')).trim() });
+    if (error) return setSmsg('Could not save. Please try again or message the academy.');
+    setSmsg('');
+    await f.reload();
+  }
 
   async function saveProfile(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -421,8 +431,16 @@ export function Profile() {
           <h2 style={{ margin: 0 }}>Student</h2>
           {f.student ? (
             <p style={{ margin: '12px 0 0', fontSize: 16 }}><strong style={{ fontWeight: 600 }}>{f.student.full_name}</strong><span className="p-muted"> · {f.student.grade}{f.student.school_board ? ` · ${f.student.school_board}` : ''}</span></p>
-          ) : <p className="p-muted" style={{ margin: '12px 0 0' }}>No student on this account yet.</p>}
-          <p className="p-muted" style={{ margin: '10px 0 0', fontSize: 13 }}>Each account is for one student. To change these details, message the academy.</p>
+          ) : (
+            <form className="p-form" style={{ marginTop: 12 }} onSubmit={addStudent}>
+              <p className="p-muted full" style={{ margin: 0 }}>Add the student this account is for. It can be done once.</p>
+              <label className="p-field">Student's full name<input name="sname" required maxLength={120} /></label>
+              <label className="p-field">Grade or standard<input name="sgrade" required maxLength={40} placeholder="Grade 6" /></label>
+              <div><button className="p-btn">Save student</button></div>
+              {smsg && <span className="p-muted full">{smsg}</span>}
+            </form>
+          )}
+          {f.student && <p className="p-muted" style={{ margin: '10px 0 0', fontSize: 13 }}>Each account is for one student. To change these details, message the academy.</p>}
         </div>
       </div>
     </>
