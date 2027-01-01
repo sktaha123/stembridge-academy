@@ -284,7 +284,7 @@ export default function Checkout() {
           {error && <p className="notice-err" role="alert">{error}</p>}
         </div>
 
-        <aside className="p-card co-receipt" style={{ flex: '1 1 320px', position: 'sticky', top: 20 }}>
+        <aside className="p-card co-receipt" style={{ flex: '1 1 320px', position: 'sticky', top: 96 }}>
           <span className="co-tape" aria-hidden />
           <h2>Fee summary</h2>
           <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '10px 16px', margin: '18px 0', fontSize: 14 }}>
