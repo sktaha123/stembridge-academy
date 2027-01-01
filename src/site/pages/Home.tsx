@@ -1,7 +1,17 @@
 import { Link } from 'react-router-dom';
-import { Art, Cta, Obj, ProgramCards, SecHead, Stats } from '../ui';
+import { Art, Cta, FlowSteps, LevelChart, Marquee, Monogram, Obj, ProgramCards, SecHead } from '../ui';
+import type { ObjectName } from '../objects';
 
-const FLOW = ['Understand needs', 'Set objectives', 'Choose a program', 'Live sessions', 'Assess progress', 'Feedback & guidance'];
+const FLOW: [string, string][] = [
+  ['Understand needs', 'A conversation about the learner.'],
+  ['Set objectives', 'Clear goals for the term.'],
+  ['Choose a program', 'Batch, 1:1 or exam prep.'],
+  ['Live sessions', 'Small, interactive, online.'],
+  ['Assess progress', 'Practice and monthly tests.'],
+  ['Feedback', 'Reports and guidance for parents.'],
+];
+const TOPICS = ['Algebra', 'Cell biology', 'Chemical bonding', 'Electromagnetism', 'Fractions', 'Genetics', 'Optics', 'Trigonometry', 'Thermodynamics', 'Statistics', 'Human physiology', 'Calculus', 'Periodic table', 'Forces & motion'];
+const SUBJECTS: [string, ObjectName][] = [['Biology', 'dna'], ['Chemistry', 'flask'], ['Physics', 'atom'], ['Mathematics', 'pi']];
 
 function InlinePill({ bg, w, children }: { bg: string; w: string; children: React.ReactNode }) {
   return (
@@ -49,18 +59,22 @@ export default function Home() {
               {['Live & interactive', 'Small batches', 'India + international'].map((t) => <span key={t} className="pill" style={{ background: 'rgba(255,255,255,.8)', border: 0, fontSize: 12 }}>{t}</span>)}
             </span>
           </Art>
-          <div className="tile home-dark" style={{ background: '#0E1B2E', color: '#fff', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220 }}>
-            <Obj name="bulb" style={{ right: 18, top: 16, width: 64 }} />
-            <div style={{ display: 'flex' }}>
-              {['sp', 'so', 'sb', 'sc'].map((c, i) => <span key={c} className={c} aria-hidden="true" style={{ width: 38, height: 38, marginLeft: i ? -10 : 0, border: '3px solid #0E1B2E' }} />)}
-            </div>
-            <div>
-              <p style={{ margin: 0, fontSize: 'clamp(40px,4.4vw,56px)', fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1 }}>8+</p>
-              <p className="small" style={{ color: '#A3A5AB', marginTop: 6 }}>years teaching Biology, Chemistry, Physics &amp; Maths</p>
-            </div>
+          <div className="tile home-dark" style={{ color: '#fff', padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 220 }}>
+            <p className="eyebrow" style={{ color: '#A9B3C6', margin: 0 }}>Subjects</p>
+            <ul style={{ listStyle: 'none', margin: '12px 0', padding: 0 }}>
+              {SUBJECTS.map(([t, o]) => (
+                <li key={t} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderTop: '1px solid rgba(255,255,255,.1)', fontSize: 15, fontWeight: 500 }}>
+                  <span style={{ position: 'relative', width: 26, height: 26 }}><Obj name={o} style={{ inset: 0, width: 26 }} float={false} /></span>{t}
+                </li>
+              ))}
+            </ul>
+            <p className="small" style={{ color: '#A9B3C6' }}><b style={{ color: '#fff', fontSize: 20, fontWeight: 600 }} data-count="">8+</b> years teaching, Grade 4 to university</p>
           </div>
         </div>
-        <Stats items={[['Gr 4 → Uni', 'Academic levels'], ['4', 'STEM subjects'], ['60 min', 'Live classes'], ['5', 'Programs']]} />
+      </section>
+
+      <section className="sec no-rv" style={{ paddingTop: 'clamp(28px,4vw,48px)' }}>
+        <Marquee items={TOPICS} />
       </section>
 
       <section className="wrap sec" style={{ textAlign: 'center' }}>
@@ -80,32 +94,23 @@ export default function Home() {
       </section>
 
       <section id="programs" className="wrap sec" style={{ scrollMarginTop: 16 }}>
-        <SecHead title={<>Programs built<br />around understanding</>} action={<Link className="btn btn-light" to="/programs">Compare programs</Link>} />
+        <SecHead eyebrow="Find the right fit" title="One academy, Grade 4 to university" action={<Link className="btn btn-light" to="/programs">Compare programs</Link>} />
+        <LevelChart />
+        <div style={{ height: 'clamp(24px,3vw,40px)' }} />
         <ProgramCards />
       </section>
 
       <section className="wrap sec">
-        <div className="band on-dark" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(300px,100%),1fr))', gap: 'clamp(20px,4vw,48px)', alignItems: 'center' }}>
-          <span className="deco-sm"><Obj name="atom" style={{ right: -20, top: -20, width: 110 }} /></span>
-          <div>
-            <h2 className="h2">How learning works</h2>
-            <p className="small" style={{ marginTop: 10 }}>Six steps, adapted to each program.</p>
-          </div>
-          <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(170px,100%),1fr))', gap: 8, position: 'relative' }}>
-            {FLOW.map((t, i) => (
-              <li key={t} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '14px 16px', borderRadius: 16, background: i === 5 ? '#fff' : 'rgba(255,255,255,.07)', color: i === 5 ? '#0F1729' : '#fff', fontSize: 14, fontWeight: 500 }}>
-                <span style={{ fontSize: 12, opacity: 0.55 }}>0{i + 1}</span>{t}
-              </li>
-            ))}
-          </ol>
+        <div className="band on-dark">
+          <div className="sec-head"><h2 className="h2">How learning works</h2><p className="small">Adapted to each program.</p></div>
+          <FlowSteps items={FLOW} dark />
         </div>
       </section>
 
       <section id="about" className="wrap sec">
         <div className="split" style={{ alignItems: 'center' }}>
           <div style={{ position: 'relative' }}>
-            <div className="tile" style={{ height: 'clamp(280px,32vw,400px)', background: 'linear-gradient(160deg,#E8EBF1,#DCE2EC)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3F3486', fontSize: 13 }}>[Photo of Maria Shaikh]</div>
-            <Obj name="cap" style={{ right: -8, top: -14, width: 'clamp(70px,8vw,100px)' }} r={10} />
+            <Monogram initials="MS" height="clamp(280px,32vw,400px)" />
             <div style={{ position: 'absolute', left: 14, bottom: 14, background: 'rgba(255,255,255,.94)', borderRadius: 18, padding: '12px 16px' }}>
               <p style={{ margin: 0, fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em' }}>8+ years</p>
               <p className="small" style={{ fontSize: 12 }}>teaching Maths and Science</p>

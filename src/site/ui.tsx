@@ -32,7 +32,7 @@ export function Art({ bg, objects, children, className = 'art', style, caption, 
   const dark = t === 'dark' || t === 'ink';
   const photo = hasImage(image);
   return (
-    <div className={className} aria-hidden="true" style={{ background: toneBase(t), ...style }}>
+    <div className={className} aria-hidden="true" data-px={className === 'art' ? '0.05' : undefined} style={{ background: toneBase(t), ...style }}>
       {photo ? <img className="photo" src={imageUrl(image!)} alt="" loading="lazy" decoding="async" /> : <NoiseBg tone={t} seed={hash(bg + objects.map((o) => o.name).join())} />}
       <Marks color={dark || photo ? 'rgba(255,255,255,.55)' : undefined} />
       {!photo && objects.map((o, i) => <Obj key={i} name={o.name} style={o.style} r={o.r} delay={o.delay ?? i * 0.4} />)}
@@ -185,3 +185,91 @@ export function ProgramCards({ only }: { only?: string[] }) {
 }
 
 export { Obj, Ball };
+
+/** Connected steps: a rail fills as the section scrolls past; vertical on phones. */
+export function FlowSteps({ items, dark }: { items: readonly (readonly [string, string] | readonly string[])[]; dark?: boolean }) {
+  return (
+    <ol className={`flow${dark ? ' flow-dark' : ''}`} data-rail="" style={{ ['--n' as string]: items.length }}>
+      <span className="flow-rail" aria-hidden="true"><span /></span>
+      {items.map((it, i) => (
+        <li key={it[0]} data-step="">
+          <span className="flow-dot" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 className="h3">{it[0]}</h3>
+          {it[1] && <p className="small">{it[1]}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Slow infinite ticker of words. */
+export function Marquee({ items }: { items: string[] }) {
+  const row = items.map((t, i) => <span key={i} className="mq-item">{t}<i aria-hidden="true">✦</i></span>);
+  return (
+    <div className="marquee" aria-label={items.join(', ')}>
+      <div className="mq-track" aria-hidden="true">{row}{row}</div>
+    </div>
+  );
+}
+
+/** Where each program sits on the academic ladder. */
+const LEVELS = ['Gr 4', 'Gr 5', 'Gr 6', 'Gr 7', 'Std 8', 'Std 9', 'Std 10', 'Std 11', 'Std 12', 'University'];
+const SPANS: { name: string; to: string; from: number; end: number; note: string; c: string }[] = [
+  { name: 'Foundation', to: '/programs/foundation', from: 0, end: 3, note: 'Science · Maths', c: '#C9D5F2' },
+  { name: 'Advanced', to: '/programs/advanced', from: 4, end: 8, note: 'Bio · Chem · Phy · Maths', c: '#93ABE6' },
+  { name: 'NEET-UG', to: '/programs/competitive-exams', from: 7, end: 8, note: 'Bio · Chem', c: '#2A56F5' },
+  { name: 'Personalized 1:1', to: '/programs/personalized', from: 0, end: 9, note: 'Any STEM topic', c: '#0E1B2E' },
+];
+export function LevelChart() {
+  return (
+    <div className="lvl panel" data-rail="">
+      <div className="lvl-axis" aria-hidden="true">{LEVELS.map((l) => <span key={l}>{l}</span>)}</div>
+      {SPANS.map((s, i) => (
+        <Link key={s.name} to={s.to} className="lvl-row" style={{ ['--i' as string]: i }}>
+          <span className="lvl-name"><b>{s.name}</b><span className="small">{s.note}</span></span>
+          <span className="lvl-track">
+            <span className="lvl-bar" style={{ left: `${(s.from / LEVELS.length) * 100}%`, width: `${((s.end - s.from + 1) / LEVELS.length) * 100}%`, background: s.c, color: i >= 2 ? '#fff' : '#0F1729' }}>
+              {LEVELS[s.from]} – {LEVELS[s.end]}
+            </span>
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** Designed placeholder until the founder's photo is supplied. */
+export function Monogram({ initials, height }: { initials: string; height: string }) {
+  return (
+    <div className="tile" aria-label="Photo coming soon" style={{ height, background: '#0E1B2E' }}>
+      <NoiseBg tone="dark" seed={7} />
+      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'clamp(80px,12vw,160px)', fontWeight: 300, letterSpacing: '-0.06em', color: 'rgba(255,255,255,.92)' }}>{initials}</span>
+      <Marks color="rgba(255,255,255,.4)" />
+    </div>
+  );
+}
+
+/** Five-month journey: weekly practice ticks, a test at each month's end, fills on scroll. */
+export function Journey({ start, final, months = 5 }: { start?: string; final: string; months?: number }) {
+  return (
+    <div className="jr panel" data-rail="">
+      <div className="jr-legend small">
+        {start && <span><i className="jr-k start" />{start}</span>}
+        <span><i className="jr-k tick" />Weekly practice</span>
+        <span><i className="jr-k test" />Monthly test</span>
+        <span><i className="jr-k final" />{final}</span>
+      </div>
+      <div className="jr-track" style={{ ['--m' as string]: months }}>
+        <span className="jr-fill" aria-hidden="true" />
+        {start && <span className="jr-start" title={start} />}
+        {Array.from({ length: months }, (_, i) => (
+          <div key={i} className="jr-month">
+            <span className="jr-ticks" aria-hidden="true">{[0, 1, 2, 3].map((t) => <i key={t} />)}</span>
+            <span className={i === months - 1 ? 'jr-final' : 'jr-test'} title={i === months - 1 ? final : 'Monthly test'} />
+            <span className="jr-label">Month {i + 1}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

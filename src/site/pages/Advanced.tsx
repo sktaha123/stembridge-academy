@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ADV_BY_STANDARD, ADV_DELIVERY, ADV_MONTHS, ADV_SUBJECTS, CLASS_STEPS } from '../content';
-import { Art, Cta, KeyGrid, Obj, PageHero, Rows, SecHead } from '../ui';
+import { Art, Cta, FlowSteps, Journey, KeyGrid, Obj, PageHero, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
 
 const SUBJ = [
@@ -38,7 +38,7 @@ export default function Advanced() {
       <section className="wrap sec">
         <div className="grid" style={{ ['--min' as string]: '220px' }}>
           {ADV_SUBJECTS.map((x, i) => (
-            <div key={x.name} style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+            <div key={x.name} className="subj">
               <span className="tile" aria-hidden="true" style={{ width: 72, height: 72, flex: '0 0 auto', background: SUBJ[i].bg }}>
                 <Obj name={x.obj as ObjectName} style={{ left: 12, top: 10, width: 48 }} delay={i * 0.3} />
               </span>
@@ -109,12 +109,14 @@ export default function Advanced() {
         <div className="band on-dark">
           <span className="deco-sm"><Obj name="bulb" style={{ right: 20, top: -8, width: 72 }} /></span>
           <h2 className="h2" style={{ marginBottom: 14 }}>How every class works</h2>
-          <Rows items={CLASS_STEPS} min={220} />
+          <FlowSteps items={CLASS_STEPS} dark />
         </div>
       </section>
 
       <section className="wrap sec">
-        <h2 className="h2" style={{ fontSize: 'clamp(24px,2.6vw,32px)', marginBottom: 12 }}>Delivery &amp; assessment</h2>
+        <SecHead eyebrow="Five months at a glance" title="How progress is measured" />
+        <Journey final="Final assessment" />
+        <div style={{ height: 20 }} />
         <KeyGrid rows={ADV_DELIVERY.filter(([k]) => k !== 'Subjects' && k !== 'Duration')} />
         <div style={{ marginTop: 14 }}>
           <p className="note">Depth, examples and test difficulty adapt to each learner's board, standard and pace. Entrance-exam content is foundational and does not replace dedicated exam preparation.</p>

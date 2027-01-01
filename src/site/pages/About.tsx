@@ -1,4 +1,4 @@
-import { Art, Cta, Obj, PageHero, Rows, SecHead } from '../ui';
+import { Art, Cta, FlowSteps, Monogram, PageHero, SecHead } from '../ui';
 
 const APPROACH: [string, string][] = [
   ['Understanding before memorising', 'Know why a concept works before applying it.'],
@@ -36,14 +36,12 @@ export default function About() {
 
       <section className="wrap sec">
         <SecHead title="Five principles" />
-        <Rows items={APPROACH} min={220} />
+        <FlowSteps items={APPROACH} />
       </section>
 
       <section id="founder" className="wrap sec split" style={{ alignItems: 'center' }}>
         <div style={{ position: 'relative' }}>
-          <div className="tile" style={{ height: 'clamp(280px,32vw,400px)', background: 'linear-gradient(160deg,#E8EBF1,#DCE2EC)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3F3486', fontSize: 13 }}>[Photo of Maria Shaikh]</div>
-          <Obj name="cap" style={{ right: -8, top: -14, width: 'clamp(70px,8vw,100px)' }} r={10} />
-          <Obj name="pencil" style={{ left: -10, bottom: 40, width: 70 }} r={-20} />
+          <Monogram initials="MS" height="clamp(280px,32vw,400px)" />
         </div>
         <div>
           <p className="eyebrow">Founder</p>

@@ -44,7 +44,7 @@ function Header() {
       <header className="s-header">
         <Link to="/" className="s-logo" aria-label="STEMbridge home"><Logo size={22} /></Link>
         <nav className="s-nav" aria-label="Main">
-          <div className="s-drop">
+          <div className={`s-drop${pathname.startsWith('/programs') ? ' active' : ''}`}>
             <button type="button" aria-haspopup="true">Programs ⌄</button>
             <div className="s-drop-menu">
               <Link to="/programs">All programs<small>Compare every option</small></Link>
@@ -55,7 +55,7 @@ function Header() {
           </div>
           <NavLink to="/how-we-teach">How We Teach</NavLink>
           <NavLink to="/about">About Us</NavLink>
-          <div className="s-drop">
+          <div className={`s-drop${['/homeschooling', '/learning-experiences', '/faq'].includes(pathname) ? ' active' : ''}`}>
             <button type="button" aria-haspopup="true">Resources ⌄</button>
             <div className="s-drop-menu">
               {RESOURCES.map((r) => (
@@ -121,6 +121,7 @@ export default function SiteLayout() {
   return (
     <div className="site">
       <ObjectDefs />
+      <span id="scroll-progress" aria-hidden="true" />
       <ScrollManager />
       <Header />
       <main>

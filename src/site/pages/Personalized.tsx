@@ -1,6 +1,6 @@
 import { P11_EXAMPLES, P11_FEATURES, P11_FORMAT, P11_STEPS } from '../content';
 import EnquiryForm from '../EnquiryForm';
-import { Art, Cta, KeyGrid, Obj, PageHero, Rows, SecHead } from '../ui';
+import { Art, Cta, FlowSteps, KeyGrid, Obj, PageHero, Rows, SecHead } from '../ui';
 
 const LEVELS = ['Gr 4', 'Gr 6', 'Gr 8', 'Gr 10', 'Gr 12', 'Uni'];
 
@@ -50,7 +50,7 @@ export default function Personalized() {
         <div className="band on-dark">
           <span className="deco-sm"><Obj name="cap" style={{ right: 20, top: 8, width: 80 }} r={8} /></span>
           <h2 className="h2" style={{ marginBottom: 14 }}>From curiosity to confidence</h2>
-          <Rows items={P11_STEPS} min={200} />
+          <FlowSteps items={P11_STEPS} dark />
         </div>
       </section>
 
