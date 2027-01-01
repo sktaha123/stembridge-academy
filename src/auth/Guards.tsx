@@ -14,7 +14,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();
   const location = useLocation();
   if (loading) return <Loading />;
-  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  // Keep the hash so email-link errors (e.g. an expired link) reach the login page.
+  if (!session) return <Navigate to={{ pathname: '/login', hash: location.hash }} replace state={{ from: location.pathname }} />;
   return <>{children}</>;
 }
 

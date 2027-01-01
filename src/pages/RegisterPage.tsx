@@ -34,7 +34,7 @@ export default function RegisterPage() {
   if (sent) {
     return (
       <AuthCard title="Check your email" subtitle={`We sent a confirmation link to ${form.email}.`}>
-        <p className="auth__muted">Open it to activate your account, then log in.</p>
+        <p className="auth__muted">Open it within 1 hour to activate your account, then log in.</p>
       </AuthCard>
     );
   }
