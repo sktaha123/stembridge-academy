@@ -1,6 +1,8 @@
 // Creates a Razorpay order for one student in one batch.
-// The amount always comes from the database (batches.fee_inr), never from the browser.
+// The amount always comes from the database (batches.fee_inr or batches.fee_usd), and the currency from
+// where the request came from (see _shared/region.ts). Neither is ever taken from the browser.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { currencyFor } from '../_shared/region.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -26,8 +28,14 @@ Deno.serve(async (req) => {
   let body: { batch_id?: string; student_id?: string; currency?: string };
   try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
   const { batch_id, student_id } = body;
-  const currency = body.currency === 'USD' ? 'USD' : 'INR';
   if (!batch_id || !student_id) return json({ error: 'Choose a batch and a student.' }, 400);
+
+  const currency = currencyFor(req);
+  if (!currency) return json({ error: "We couldn't check which country you're in, so we can't take the payment yet. Please try again, or message us.", code: 'no_region' }, 409);
+  // body.currency is only what the page was showing. If it differs, stop so the family sees the right total before paying.
+  if (body.currency && body.currency !== currency) {
+    return json({ error: 'The price for your location has changed. Please check the new total, then pay.', code: 'currency_changed', currency }, 409);
+  }
 
   const { data: student } = await admin.from('students').select('id, full_name, parent_id').eq('id', student_id).maybeSingle();
   if (!student || student.parent_id !== user.id) return json({ error: 'Student not found.' }, 404);

@@ -1,8 +1,9 @@
-import { Suspense, type ReactNode } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { ObjectDefs, Obj } from '../site/Obj';
 import { Logo } from '../site/Brand';
+import { MenuButton, SideMenu } from '../site/SideMenu';
 import '../site/site.css';
 import './portal.css';
 import './nb-portal.css';
@@ -11,6 +12,9 @@ export type NavItem = { to: string; label: string; end?: boolean; badge?: number
 
 export default function PortalShell({ nav, help, extra, outletContext }: { nav: NavItem[]; help?: ReactNode; extra?: ReactNode; outletContext?: unknown }) {
   const { signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
   return (
     <div className="site pshell">
       <ObjectDefs />
@@ -33,17 +37,23 @@ export default function PortalShell({ nav, help, extra, outletContext }: { nav: 
             </div>
           )}
           <button type="button" className="out" onClick={() => void signOut()}>Log out</button>
+          <MenuButton open={open} onClick={() => setOpen(true)} dot={nav.some((n) => !!n.badge)} />
         </aside>
         <div style={{ minWidth: 0 }}>
-          <nav className="p-mobile-nav" aria-label="Portal sections">
-            {nav.map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}{n.badge ? ` (${n.badge})` : ''}</NavLink>)}
-            <a href="#logout" onClick={(e) => { e.preventDefault(); void signOut(); }}>Log out</a>
-          </nav>
           <main className="p-main">
             <Suspense fallback={<p className="p-muted">Loading…</p>}><Outlet context={outletContext} /></Suspense>
           </main>
         </div>
       </div>
+      <SideMenu open={open} onClose={() => setOpen(false)} title="Menu" label="Portal menu"
+        footer={<button type="button" onClick={() => void signOut()}>Log out</button>}>
+        {nav.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.end}>
+            {n.label}
+            {!!n.badge && <span className="badge">{n.badge}</span>}
+          </NavLink>
+        ))}
+      </SideMenu>
     </div>
   );
 }

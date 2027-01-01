@@ -1,0 +1,33 @@
+/* Side menu: a notebook page that slides in from the right. Used by the public site, parent portal and admin. */
+.sm-btn { display: none; position: relative; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 12px; border: 2px solid #101828; background: #fff; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.sm-btn:active { background: #FFD23F; }
+.sm-dot { position: absolute; right: -5px; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: #FF4F8B; border: 2px solid #101828; }
+@media (max-width: 920px) { .sm-btn { display: inline-flex; } }
+
+.sm { position: fixed; inset: 0; z-index: 90; visibility: hidden; transition: visibility 0s linear .34s; font-family: 'Sora', system-ui, sans-serif; }
+.sm.open { visibility: visible; transition-delay: 0s; }
+.sm-shade { position: absolute; inset: 0; background: rgba(16,24,40,.5); opacity: 0; transition: opacity .3s ease; touch-action: none; }
+.sm.open .sm-shade { opacity: 1; }
+.sm-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(330px, 86vw); display: flex; flex-direction: column; color: #101828; background: #FFFDF6; border-left: 2px solid #101828; box-shadow: -14px 0 40px -10px rgba(16,24,40,.45); transform: translateX(104%); transition: transform .34s cubic-bezier(.22,1,.36,1); will-change: transform; }
+.sm.open .sm-panel { transform: none; }
+
+.sm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px 46px; }
+.sm-title { font-family: 'Caveat', 'Comic Sans MS', cursive; font-weight: 700; font-size: 32px; line-height: 1; color: #FF6B3D; }
+.sm-close { width: 44px; height: 44px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 2px solid #101828; border-radius: 12px; background: #FFD23F; box-shadow: 2px 2px 0 #101828; cursor: pointer; }
+.sm-close:active { transform: translate(2px,2px); box-shadow: none; }
+.sm-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; padding: 0 16px 16px 46px; }
+.sm .sm-nav a { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 9px 10px; font-size: 17px; font-weight: 600; line-height: 1.25; text-decoration: none; color: #101828; border-bottom: 1px solid #CFE0F7; }
+.sm .sm-nav a.sub { min-height: 42px; padding-left: 24px; font-size: 15px; font-weight: 500; color: #344054; }
+.sm .sm-nav a:hover { color: #2A56F5; }
+.sm .sm-nav a.active { color: #101828; font-weight: 700; background: linear-gradient(transparent 18%, #FFD23F 18%, #FFD23F 84%, transparent 84%); }
+.sm .sm-nav .badge { margin-left: auto; min-width: 26px; text-align: center; background: #FF4F8B; color: #fff; border: 2px solid #101828; border-radius: 999px; font-size: 12px; font-weight: 700; padding: 1px 7px; }
+.sm-foot { display: grid; gap: 10px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)) 46px; border-top: 2px dashed #101828; }
+.sm .sm-foot a, .sm .sm-foot button { display: flex; align-items: center; justify-content: center; min-height: 48px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; color: #101828; background: #fff; border: 2px solid #101828; border-radius: 14px; box-shadow: 3px 3px 0 #101828; cursor: pointer; }
+.sm .sm-foot .go { background: #FFD23F; }
+
+/* Punched holes and the red margin line */
+.sm-panel::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 34px; border-right: 2px solid #FF9DB9; background: radial-gradient(circle at 16px 24px, #101828 0 1px, #4b5563 1px 6.5px, transparent 7.5px) 0 12px / 34px 74px repeat-y; opacity: .9; pointer-events: none; }
+.sm :focus-visible { outline: 3px solid #2A56F5; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .sm, .sm-shade, .sm-panel { transition: none; } }
+@media print { .sm, .sm-btn { display: none !important; } }

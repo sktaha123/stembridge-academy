@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { PROGRAM_NAMES, day, money, feeFor, type Cur, type Student } from '../lib/db';
+import { PROGRAM_NAMES, day, money, feeFor, type Batch, type Student } from '../lib/db';
 import { useAuth } from '../auth/AuthProvider';
 import { useFamily } from './useFamily';
+import { useRegion } from './useRegion';
 import { Crumb } from '../site/ui';
 import './portal.css';
 
@@ -36,15 +37,13 @@ export default function Checkout() {
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // Rupees for families in India, dollars for families outside India. Guessed from the phone number, and the parent can change it.
-  const [cur, setCur] = useState<Cur>(() => { try { return (localStorage.getItem('sb_cur') as Cur) || 'INR'; } catch { return 'INR'; } });
-  const [curTouched, setCurTouched] = useState(() => { try { return !!localStorage.getItem('sb_cur'); } catch { return false; } });
-  useEffect(() => {
-    if (curTouched) return;
-    const ph = (profile?.phone ?? '').replace(/\s/g, '');
-    if (ph) setCur(ph.startsWith('+') && !ph.startsWith('+91') ? 'USD' : 'INR');
-  }, [profile?.phone, curTouched]);
-  function pickCur(c: Cur) { setCur(c); setCurTouched(true); try { localStorage.setItem('sb_cur', c); } catch { /* ignore */ } }
+  // Rupees in India, dollars elsewhere. Decided by the server from the visitor's location; the family can't change it.
+  const { cur, checking, recheck, setCur } = useRegion();
+  const feeText = (b: Batch | undefined) => {
+    if (checking) return '…';
+    if (!cur) return 'Price not available';
+    return feeFor(b, cur) != null ? money(feeFor(b, cur), cur) : 'Fee coming soon';
+  };
 
   const options = useMemo(
     () => batches.filter((b) => b.registration_open && (!program || b.program_slug === program)),
@@ -75,13 +74,13 @@ export default function Checkout() {
   }
 
   async function pay() {
-    if (!batch || !student) return;
+    if (!batch || !student || !cur) return;
     setBusy(true);
     setError('');
     const { data, error: err } = await supabase.functions.invoke('razorpay-order', { body: { batch_id: batch.id, student_id: student.id, currency: cur } });
     if (err || !data?.order_id) {
       let msg = 'Could not start the payment. Please try again.';
-      try { const j = await (err as { context?: Response })?.context?.json(); if (j?.error) msg = j.error; } catch { /* keep default */ }
+      try { const j = await (err as { context?: Response })?.context?.json(); if (j?.error) msg = j.error; if (j?.code === 'currency_changed') setCur(j.currency); } catch { /* keep default */ }
       setBusy(false);
       return setError(msg);
     }
@@ -122,11 +121,13 @@ export default function Checkout() {
 
           <div className="p-card">
             <h2>1. Choose a batch</h2>
-            <div role="group" aria-label="Where are you paying from" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 14 }}>
-              <span className="p-muted" style={{ fontSize: 13 }}>Paying from</span>
-              <button type="button" className={`p-chip${cur === 'INR' ? ' on' : ''}`} style={{ padding: '6px 14px' }} onClick={() => pickCur('INR')}>India (₹)</button>
-              <button type="button" className={`p-chip${cur === 'USD' ? ' on' : ''}`} style={{ padding: '6px 14px' }} onClick={() => pickCur('USD')}>Outside India ($)</button>
-            </div>
+            {!checking && !cur && (
+              <p className="notice-err" role="alert" style={{ marginBottom: 14 }}>
+                We couldn't check which country you're in, so we can't show your price yet.{' '}
+                <button type="button" onClick={recheck} style={{ font: 'inherit', background: 'none', border: 0, padding: 0, textDecoration: 'underline', cursor: 'pointer', color: 'inherit' }}>Try again</button>
+                {' '}or <Link to="/contact">message us</Link>.
+              </p>
+            )}
             {options.length === 0 ? (
               <div className="p-empty">Registration for this program isn't open right now. <Link to={`/contact${program ? `?program=${program}` : ''}`}>Send us an enquiry</Link> and we'll let you know when it opens.</div>
             ) : (
@@ -138,7 +139,7 @@ export default function Checkout() {
                       <strong style={{ display: 'block', fontWeight: 600 }}>{b.name}</strong>
                       <span className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null, b.fee_note].filter(Boolean).join(' · ')}</span>
                     </span>
-                    <strong style={{ fontWeight: 600 }}>{feeFor(b, cur) != null ? money(feeFor(b, cur), cur) : 'Fee coming soon'}</strong>
+                    <strong style={{ fontWeight: 600 }}>{feeText(b)}</strong>
                   </label>
                 ))}
               </div>
@@ -174,9 +175,9 @@ export default function Checkout() {
           </dl>
           <div style={{ borderTop: '2px dashed #101828', paddingTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span style={{ fontWeight: 500 }}>Total</span>
-            <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{feeFor(batch, cur) != null ? money(feeFor(batch, cur), cur) : '—'}</span>
+            <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{batch && cur && feeFor(batch, cur) != null ? feeText(batch) : '—'}</span>
           </div>
-          {batch && feeFor(batch, cur) == null ? (
+          {batch && cur && feeFor(batch, cur) == null ? (
             <div style={{ marginTop: 18 }}>
               <p className="p-muted">Fees for this batch will be announced soon. Send an enquiry and we'll share the details.</p>
               <Link className="p-btn" style={{ width: '100%', marginTop: 14 }} to={`/contact?program=${batch.program_slug}`}>Ask about fees</Link>
@@ -184,8 +185,8 @@ export default function Checkout() {
           ) : alreadyIn ? (
             <p className="notice-ok" style={{ marginTop: 18 }}>{student?.full_name} is already enrolled in this batch. <Link to="/dashboard">Go to dashboard</Link></p>
           ) : (
-            <button type="button" className="p-btn" style={{ width: '100%', marginTop: 18 }} disabled={!batch || !student || busy} onClick={() => void pay()}>
-              {busy ? 'Opening secure payment…' : `Pay ${money(feeFor(batch, cur), cur)}`}
+            <button type="button" className="p-btn" style={{ width: '100%', marginTop: 18 }} disabled={!batch || !student || !cur || busy} onClick={() => void pay()}>
+              {busy ? 'Opening secure payment…' : batch && cur ? `Pay ${feeText(batch)}` : 'Pay'}
             </button>
           )}
           <p className="p-muted" style={{ fontSize: 12, marginTop: 14 }}>🔒 Secure payment by Razorpay: UPI, cards, netbanking and wallets. See our <Link to="/policies#enrollment-payment">enrollment &amp; payment policy</Link>.</p>

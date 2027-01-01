@@ -7,6 +7,7 @@ import { MessageButton } from './MessageButton';
 import { useAuth } from '../auth/AuthProvider';
 import { PROGRAMS } from './content';
 import { Logo } from './Brand';
+import { MenuButton, SideMenu } from './SideMenu';
 import { useReveal } from './useReveal';
 import './site.css';
 import './notebook.css';
@@ -99,20 +100,18 @@ function Header() {
         <div className="s-actions">
           <Link to={account} className="btn btn-ghost">{session ? 'My account' : 'Log in'}</Link>
           <Link to="/contact" className="btn btn-dark">Enquire now</Link>
-          <button type="button" className="s-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={open ? 'M3 3l12 12M15 3L3 15' : 'M2 5h14M2 9h14M2 13h14'} stroke="#0F1729" strokeWidth="1.6" strokeLinecap="round" /></svg>
-          </button>
+          <MenuButton open={open} onClick={() => setOpen(true)} />
         </div>
       </header>
-      <nav className={`s-mobile${open ? ' open' : ''}`} aria-label="Mobile">
+      <SideMenu open={open} onClose={() => setOpen(false)} title="Menu" label="Main menu"
+        footer={<><Link className="go" to="/contact">Enquire now</Link><Link to={account}>{session ? 'My account' : 'Log in'}</Link></>}>
+        <NavLink end to="/">Home</NavLink>
         <NavLink end to="/programs">Programs</NavLink>
-        {PROGRAMS.map((p) => <NavLink end key={p.slug} className="sub" to={`/programs/${p.slug}`}>{p.name}</NavLink>)}
+        {PROGRAMS.map((p) => <NavLink end key={p.slug} className={({ isActive }) => `sub${isActive ? ' active' : ''}`} to={`/programs/${p.slug}`}>{p.name}</NavLink>)}
         <NavLink end to="/how-we-teach">How We Teach</NavLink>
         <NavLink end to="/about">About Maria</NavLink>
         <NavLink end to="/faq">FAQ</NavLink>
-        <NavLink end to="/contact">Contact</NavLink>
-        <NavLink end to={account}>{session ? 'My account' : 'Log in'}</NavLink>
-      </nav>
+      </SideMenu>
     </>
   );
 }

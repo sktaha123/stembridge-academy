@@ -342,7 +342,7 @@ export function AdminFees() {
       <PTop eyebrow={`${ready} of ${ba.rows.length} batches fully priced`} title="Fees" right={<Link className="p-btn light" to="/admin/batches">Add or edit batches</Link>} />
       <div className="p-card" style={{ marginBottom: 16 }}>
         <h2>How pricing works</h2>
-        <p className="p-muted">Each batch has two prices. Families in India pay in rupees (₹) and families outside India pay in dollars ($). Parents choose where they are paying from at checkout, and the price they see is the one you set here. A batch with no price for a region shows "Fee coming soon" to those families.</p>
+        <p className="p-muted">Each batch has two prices. Families in India pay in rupees (₹) and families outside India pay in dollars ($). The site checks which country the family is in and shows that price by itself. Parents can't switch it. A batch with no price for a region shows "Fee coming soon" to those families.</p>
         <p className="p-muted" style={{ marginTop: 8 }}>Dollar payments need international payments switched on in your Razorpay account.</p>
       </div>
       <div style={{ display: 'grid', gap: 16 }}>

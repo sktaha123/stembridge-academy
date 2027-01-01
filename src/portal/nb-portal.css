@@ -60,11 +60,7 @@
 .notice--error { background: #FFC9DB; color: var(--nb-ink); }
 .notice--success { background: #BFF3DD; color: var(--nb-ink); }
 
-@media (max-width: 860px) {
-  .pshell .p-mobile-nav { background: rgba(255,255,255,.7); border-bottom: 2px solid var(--nb-ink); }
-  .pshell .p-mobile-nav a { border: 2px solid var(--nb-ink); font-weight: 600; background: #fff; color: var(--nb-ink); }
-  .pshell .p-mobile-nav a.active { background: var(--nb-yellow); color: var(--nb-ink); border-color: var(--nb-ink); }
-}
+@media (max-width: 920px) { .pshell .p-side { background: rgba(255,253,246,.96); border-right: 0; border-bottom: 2px solid var(--nb-ink); } }
 .pshell .p-field input:disabled { color: var(--nb-ink); -webkit-text-fill-color: var(--nb-ink); opacity: 1; background: #F1EDE0; }
 
 /* Checkout and payment result (inside the public site layout) */

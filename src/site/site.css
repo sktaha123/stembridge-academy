@@ -63,15 +63,7 @@
 .site .btn-dark:hover { color: #fff; background: #2b2c30; }
 .btn-light { background: rgba(255,255,255,.75); border: 1px solid var(--line); color: var(--ink); }
 .btn-ghost { background: none; color: var(--ink); padding: 13px 12px; }
-.s-burger { display: none; }
-.s-mobile { display: none; }
-@media (max-width: 920px) {
-  .s-nav, .s-actions .btn-ghost { display: none; }
-  .s-burger { display: inline-flex; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; align-items: center; justify-content: center; cursor: pointer; }
-  .s-mobile.open { display: flex; flex-direction: column; padding: 8px var(--pad) 20px; border-bottom: 1px solid var(--line); }
-  .s-mobile a { padding: 11px 0; text-decoration: none; font-size: 16px; font-weight: 500; border-bottom: 1px solid var(--line-2); }
-  .s-mobile .sub { padding-left: 16px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
-}
+@media (max-width: 920px) { .s-nav, .s-actions .btn-ghost { display: none; } }
 @media (max-width: 420px) { .s-actions .btn-dark { padding: 11px 16px; } .s-logo { font-size: 21px; } }
 
 /* Footer */
@@ -355,7 +347,6 @@ main [id] { scroll-margin-top: 84px; }
 .s-footer a:hover { color: var(--accent); }
 /* 16px inputs stop iPhone auto-zoom */
 @media (max-width: 760px) { .field input, .field select, .field textarea, .p-field input, .p-field select, .p-field textarea { font-size: 16px; } }
-.s-mobile a[aria-current='page'] { color: var(--accent); }
 .crumb a:hover { color: var(--ink); }
 .pcard:hover h3 { color: var(--accent); }
 .pcard h3 { transition: color .2s; }
