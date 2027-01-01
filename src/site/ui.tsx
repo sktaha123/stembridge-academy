@@ -79,7 +79,7 @@ export function PageHero({ crumb, eyebrow, title, lead, actions, art, stats }: {
 
 export function Stats({ items }: { items: [ReactNode, string][] }) {
   return (
-    <div className="stats">
+    <div className="stats" style={{ ['--n' as string]: items.length }}>
       {items.map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}
     </div>
   );

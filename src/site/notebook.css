@@ -197,3 +197,13 @@
 .site .hero.solo { grid-template-columns: 1fr; }
 .site .hero.solo .lead { max-width: 640px; }
 @media (max-width: 480px) { .site .price-dur th, .site .price-dur td { padding: 8px 5px; font-size: 12.5px; } .site .price-dur thead th { font-size: 10px; letter-spacing: .04em; } }
+
+/* Stats row: equal columns, centred text so numbers and labels line up */
+.site .stats { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 20px 16px; text-align: center; align-items: start; }
+.site .stats > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px; }
+.site .stats b { font-size: clamp(24px, 2.6vw, 36px); }
+.site .stats span { max-width: 20ch; line-height: 1.45; text-wrap: balance; }
+@media (max-width: 760px) {
+  .site .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site .stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
