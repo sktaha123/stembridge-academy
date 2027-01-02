@@ -17,7 +17,7 @@ const ITEMS: T[] = [
     paras: [
       'I would like to express my heartfelt gratitude to Mariah for her dedication, patience, and excellent teaching. My son has been attending online classes for Science and Maths at STEMbridge Academy for the past month, and I am truly grateful for her efforts.',
       'The way she explains each concept with clarity, care, and patience makes learning easier and more interesting for him. Her commitment towards her students and her passion for teaching are truly appreciable.',
-      'Jazzak Allah Mariah for your valuable guidance, continuous support, and encouragement. Keep up the wonderful work! And May Allah give you continued success and many more achievements.',
+      'Thank you, Mariah, for your valuable guidance, continuous support, and encouragement. Keep up the wonderful work! Wishing you continued success and many more achievements.',
     ],
   },
   {
