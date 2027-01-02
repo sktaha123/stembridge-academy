@@ -31,15 +31,15 @@ export default function CompetitiveExams() {
           { name: 'books', style: { left: '6%', bottom: '8%', width: '24%' } },
           { name: 'cap', style: { right: '8%', bottom: '10%', width: '22%' }, r: 6 },
         ]} />}
-        stats={india ? [['NEET', 'Revision batch, India'], ['2', 'Subjects: Bio, Chem'], ['~12', 'Classes a month per subject']] : [['Soon', 'Programs launching'], ['30+', 'Exams in the pipeline']]}
+        stats={india ? [['NEET', 'Revision batch'], ['2', 'Subjects: Bio, Chem'], ['~12', 'Classes a month per subject']] : [['Soon', 'Programs launching'], ['30+', 'Exams in the pipeline']]}
       />
 
       {india && (
         <section id="neet" className="wrap sec split" style={{ alignItems: 'center', scrollMarginTop: 16 }}>
           <div>
-            <p className="eyebrow">Now open · India only</p>
+            <p className="eyebrow">Now open</p>
             <h2 className="h2">NEET Revision Batch</h2>
-            <p className="body" style={{ marginTop: 14, maxWidth: 460 }}>Focused revision in Biology and Chemistry for NEET-UG aspirants in India. Choose Biology, Chemistry or both. Each subject has 3 live classes a week, about 12 classes a month.</p>
+            <p className="body" style={{ marginTop: 14, maxWidth: 460 }}>Focused revision in Biology and Chemistry for NEET-UG aspirants. Choose Biology, Chemistry or both. Each subject has 3 live classes a week, about 12 classes a month.</p>
             <table className="tbl" style={{ marginTop: 16 }}><tbody>
               <tr><th scope="row">Subjects</th><td>Biology, Chemistry</td></tr>
               <tr><th scope="row">Classes</th><td>3 a week per subject (about 12 a month)</td></tr>

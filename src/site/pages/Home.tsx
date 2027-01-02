@@ -45,7 +45,7 @@ export default function Home() {
           <span><b data-count="">9+</b> years teaching</span>
           <span>Small live batches</span>
           <span>Monthly tests and reports</span>
-          <span>India and international</span>
+          <span>Students worldwide</span>
         </div>
       </section>
 

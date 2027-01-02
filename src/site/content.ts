@@ -42,9 +42,9 @@ export const PROGRAMS: ProgramSummary[] = [
     slug: 'competitive-exams',
     name: 'Competitive Exams',
     audience: 'NEET revision · more exams soon',
-    short: 'NEET Revision Batch in Biology and Chemistry for students in India. More exams launching soon.',
+    short: 'NEET Revision Batch in Biology and Chemistry. More exams launching soon.',
     meta: 'Live online · small groups',
-    tag: 'NEET Revision · India',
+    tag: 'NEET Revision · Now open',
     bg: 'linear-gradient(150deg,#DCE8E1,#9BB0A5)',
   },
   {
@@ -229,7 +229,7 @@ export const EXAM_APPROACH = [
   ['Progress evaluation', 'Use practice and assessments to identify strengths and areas to improve.'],
 ];
 export const EXAM_UPCOMING = [
-  { part: 'A', title: 'Indian national-level examinations', groups: [
+  { part: 'A', title: 'National-level examinations', groups: [
     { group: 'Medical and life sciences', items: ['NEET-UG', 'CUET-UG science pathways', 'IISER Aptitude Test (IAT)', 'NEST'] },
     { group: 'Engineering and technology', items: ['JEE Main', 'JEE Advanced'] },
     { group: 'Science and maths Olympiads', items: ['NSEB', 'NSEC', 'NSEP', 'NSEJS', 'INBO', 'INChO', 'INPhO', 'IOQM', 'INMO'] },

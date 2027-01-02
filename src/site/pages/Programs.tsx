@@ -8,7 +8,7 @@ export default function Programs() {
         <Crumb items={[['Home', '/'], ['Programs']]} />
         <div className="sec-head" style={{ paddingTop: 'clamp(20px,3vw,36px)' }}>
           <h1 className="h1">Programs</h1>
-          <p className="body">All live and online, for learners in India and abroad.</p>
+          <p className="body">All live and online, for learners around the world.</p>
         </div>
         <ProgramCards />
       </section>

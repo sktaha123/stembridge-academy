@@ -201,7 +201,7 @@ export default function Checkout() {
                       <strong style={{ display: 'block', fontWeight: 600 }}>{b.name}</strong>
                       <span className="p-muted" style={{ fontSize: 13 }}>{[b.audience, b.schedule, b.start_date ? `Starts ${day(b.start_date)}` : null, !b.schedule ? noteFor(b, cur) : null].filter(Boolean).join(' · ')}</span>
                     </span>
-                    <strong style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{!offeredIn(b, cur) ? (b.india_only ? 'India only' : 'Fee coming soon') : `From ${money(priceFor(b, cur, 1), cur)}${per(unitFor(b, cur))}`}</strong>
+                    <strong style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{!offeredIn(b, cur) ? (b.india_only ? 'Not available in your region' : 'Fee coming soon') : `From ${money(priceFor(b, cur, 1), cur)}${per(unitFor(b, cur))}`}</strong>
                   </label>
                 ))}
               </div>
@@ -298,7 +298,7 @@ export default function Checkout() {
             </div>
           )}
           {batch && !available && (
-            <div className="p-card"><div className="p-empty">{batch.india_only ? 'This batch is currently available only to students in India.' : 'The fee for your region has not been announced yet.'} <Link to={bankHref}>Send us an enquiry</Link> for updates.</div></div>
+            <div className="p-card"><div className="p-empty">{batch.india_only ? 'This batch is not available in your region yet.' : 'The fee for your region has not been announced yet.'} <Link to={bankHref}>Send us an enquiry</Link> for updates.</div></div>
           )}
 
           <div className="p-card">
@@ -351,7 +351,7 @@ export default function Checkout() {
             <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>{amount != null ? money(amount, cur) : '—'}</span>
           </div>
           {batch && !available ? (
-            <p className="p-muted" style={{ marginTop: 18 }}>{batch.india_only ? 'Available only to students in India.' : 'Fee not announced for your region yet.'}</p>
+            <p className="p-muted" style={{ marginTop: 18 }}>{batch.india_only ? 'Not available in your region yet.' : 'Fee not announced for your region yet.'}</p>
           ) : (
             <>
               {alreadyIn && <p className="notice-ok" style={{ marginTop: 18 }}>{student?.full_name} is already enrolled in this batch. Paying again covers the next period. <Link to="/dashboard">Go to dashboard</Link></p>}
@@ -361,7 +361,7 @@ export default function Checkout() {
               <p className="p-muted" style={{ fontSize: 13, marginTop: 10, textAlign: 'center' }}>Prefer a bank transfer? <Link to={bankHref}>Ask us for the details</Link></p>
             </>
           )}
-          <p className="p-muted" style={{ fontSize: 12, marginTop: 14 }}>🔒 Secure payment by Razorpay. {cur === 'INR' ? 'UPI, cards, netbanking and wallets in rupees.' : 'International cards in US dollars.'} See our <Link to="/policies#enrollment-payment">enrollment &amp; payment policy</Link>.</p>
+          <p className="p-muted" style={{ fontSize: 12, marginTop: 14 }}>🔒 Secure online payment by card, UPI, netbanking or wallet. See our <Link to="/policies#enrollment-payment">enrollment &amp; payment policy</Link>.</p>
         </aside>
       </div>
     </section>

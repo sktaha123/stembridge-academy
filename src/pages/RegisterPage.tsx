@@ -55,7 +55,7 @@ export default function RegisterPage() {
         <Field label="Student's grade or standard" required maxLength={40} placeholder="Grade 6" value={form.studentGrade} onChange={set('studentGrade')} />
         <Field label="Email" type="email" required autoComplete="email" value={form.email} onChange={set('email')} />
         <Field label="Phone number" type="tel" required placeholder="+91 98765 43210" autoComplete="tel" value={form.phone} onChange={set('phone')} />
-        <Field label="City and country" required maxLength={120} placeholder="Mumbai, India" autoComplete="address-level2" value={form.location} onChange={set('location')} />
+        <Field label="City and country" required maxLength={120} placeholder="City, Country" autoComplete="address-level2" value={form.location} onChange={set('location')} />
         <Field label="Password" type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={set('password')} />
         {error && <Notice kind="error">{error}</Notice>}
         <button className="btn btn--primary" disabled={busy}>

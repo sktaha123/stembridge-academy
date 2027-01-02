@@ -28,7 +28,7 @@ const FAQ: { group: string; items: [string, string][] }[] = [
     ['How can students enroll?', 'Create an account, choose the program and subjects, review the fee summary and pay online. For Personalised classes and Academic Counselling, send an enquiry and we will get back to you.'],
     ['Can parents request a trial session?', 'Yes, in fact we encourage it. Book a free demo class first so we can discuss the student\'s learning requirements and suitability, and then enrol once you are satisfied with the demo lecture.'],
     ['How are fees determined?', 'Each program page shows its monthly fees. You can pay monthly, for three months at a time, or for the full course in one instalment. Combo prices apply when you choose two subjects. Personalised class fees are quoted individually after we review your enquiry.'],
-    ['What payment methods are available?', 'Online payments are handled by Razorpay. In India you can pay in rupees by UPI, cards, netbanking or wallets. International families pay in US dollars by card, where international payments are enabled. If you prefer a bank transfer, ask us for the details.'],
+    ['What payment methods are available?', 'You can pay by credit card, debit card, UPI, netbanking, digital wallets or bank transfer. Card, UPI, netbanking and wallet payments are made securely online; for a bank transfer, ask us for the details.'],
   ] },
 ];
 
