@@ -3,9 +3,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import type { Batch } from '../lib/db';
+import type { Batch, Cur } from '../lib/db';
 import { useRegion } from '../lib/region';
-import { classPlan, durationTable, hasPathway, monthsLabel, noteFor, offeredIn, priceFor, priceLines } from '../lib/pricing';
+import { classPlan, durationTable, hasPathway, monthsLabel, noteFor, offeredIn, per, priceFor, priceLines, unitFor } from '../lib/pricing';
 import { money } from '../lib/db';
 
 let cache: Batch[] | null = null;
@@ -48,7 +48,7 @@ export function PriceCard({ slug, title = 'Fees', action, children }: { slug: st
       {list.map((b) => (
         <div key={b.id} style={{ marginBottom: 12 }}>
           {list.length > 1 && <p className="small" style={{ margin: '0 0 6px', fontWeight: 700 }}>{b.name}</p>}
-          {b.durations?.length > 1 ? (() => {
+          {wasPrice(b, cur) != null ? <OfferPrice b={b} cur={cur} /> : b.durations?.length > 1 ? (() => {
             const t = durationTable(b, cur);
             const full = hasPathway(b) && b.pathway_months ? priceFor(b, cur, b.max_subjects) : null;
             return (
@@ -79,6 +79,29 @@ export function PriceCard({ slug, title = 'Fees', action, children }: { slug: st
       <ProgramSlots slug={slug} style={{ marginTop: 12 }} />
       <RegionNote style={{ marginTop: 10 }} />
       {action && <Link className="btn btn-dark" to={action[1]} style={{ marginTop: 14 }}>{action[0]}</Link>}
+    </div>
+  );
+}
+
+/** Original price, when it is higher than what is charged now. */
+function wasPrice(b: Batch, cur: Cur): number | null {
+  const was = Number((cur === 'USD' ? b.list_price_usd : b.list_price_inr) ?? 0);
+  const now = priceFor(b, cur, 1);
+  return now != null && was > now ? was : null;
+}
+
+/** Discounted fee: original price struck through, new price large, and the saving as a percentage. */
+function OfferPrice({ b, cur }: { b: Batch; cur: Cur }) {
+  const was = wasPrice(b, cur)!;
+  const now = priceFor(b, cur, 1)!;
+  return (
+    <div className="price-offer">
+      <span className="price-offer-tag">{Math.round((1 - now / was) * 100)}% OFF</span>
+      <p className="price-offer-row">
+        <s><span className="sr-only">Original price </span>{money(was, cur)}</s>
+        <strong><span className="sr-only">Discounted price </span>{money(now, cur)}</strong>
+        <span>{per(unitFor(b, cur)).trim()}</span>
+      </p>
     </div>
   );
 }

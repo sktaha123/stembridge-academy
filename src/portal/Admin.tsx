@@ -314,6 +314,7 @@ function FeeRow({ b, stat, onSaved, taken }: { b: Batch; stat: string; onSaved: 
     subjects: b.subjects.join(', '), max: String(b.max_subjects),
     inr: [0, 1, 2, 3].map((i) => (b.price_inr?.[i] != null ? String(b.price_inr[i]) : '')),
     usd: [0, 1, 2, 3].map((i) => (b.price_usd?.[i] != null ? String(b.price_usd[i]) : '')),
+    wasInr: b.list_price_inr != null ? String(b.list_price_inr) : '', wasUsd: b.list_price_usd != null ? String(b.list_price_usd) : '',
     unitInr: b.unit_inr, unitUsd: b.unit_usd, noteInr: b.note_inr ?? '', noteUsd: b.note_usd ?? '',
     indiaOnly: b.india_only, enquiryOnly: b.enquiry_only, open: b.registration_open, seats: b.seats != null ? String(b.seats) : '',
     durations: (b.durations?.length ? b.durations : [1]).join(', '), programMonths: b.program_months != null ? String(b.program_months) : '',
@@ -341,6 +342,7 @@ function FeeRow({ b, stat, onSaved, taken }: { b: Batch; stat: string; onSaved: 
     if (durs.length === 0) return setMsg('Payment durations must be whole numbers of months, e.g. 1, 3, 5.');
     const res = await supabase.from('batches').update({
       subjects: subj, max_subjects: max, price_inr: inr, price_usd: usd,
+      list_price_inr: numOrNull(f.wasInr), list_price_usd: numOrNull(f.wasUsd),
       unit_inr: f.unitInr.trim() || 'month', unit_usd: f.unitUsd.trim() || 'month',
       note_inr: f.noteInr.trim() || null, note_usd: f.noteUsd.trim() || null,
       india_only: f.indiaOnly, enquiry_only: f.enquiryOnly, registration_open: f.open, seats: f.seats ? Number(f.seats) : null,
@@ -365,6 +367,10 @@ function FeeRow({ b, stat, onSaved, taken }: { b: Batch; stat: string; onSaved: 
         <label className="p-field">Status<select value={f.enquiryOnly ? 'enquiry' : f.open ? 'open' : 'closed'} onChange={(e) => { set('enquiryOnly', e.target.value === 'enquiry'); set('open', e.target.value !== 'closed'); }}><option value="open">Open for registration</option><option value="enquiry">Enquiry only (price shown, no payment)</option><option value="closed">Closed</option></select></label>
         <label className="p-field">Slots for the whole program<input type="number" min={0} value={f.seats} onChange={(e) => set('seats', e.target.value)} placeholder="Not shown" /></label>
         <label className="p-field">Classes per subject per month (optional)<input type="number" min={1} max={60} value={f.classes} onChange={(e) => set('classes', e.target.value)} placeholder="e.g. 11" /></label>
+        {max === 0 && (<>
+          <label className="p-field">Original price ₹, shown struck through (optional)<input type="number" min={0} value={f.wasInr} onChange={(e) => set('wasInr', e.target.value)} placeholder="No discount" /></label>
+          <label className="p-field">Original price $, shown struck through (optional)<input type="number" min={0} value={f.wasUsd} onChange={(e) => set('wasUsd', e.target.value)} placeholder="No discount" /></label>
+        </>)}
         <label className="p-field">Payment durations, in months<input value={f.durations} onChange={(e) => set('durations', e.target.value)} placeholder="1, 3, 5" /></label>
         <label className="p-field">Program length in months (optional)<input type="number" min={1} max={36} value={f.programMonths} onChange={(e) => set('programMonths', e.target.value)} placeholder="e.g. 5" /></label>
         {subj.length > max && max > 0 && (

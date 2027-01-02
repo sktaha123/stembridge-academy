@@ -15,6 +15,9 @@ export type Batch = {
   max_subjects: number;
   price_inr: number[] | null;
   price_usd: number[] | null;
+  /** Original price before a discount, shown struck through. Payment always uses price_inr / price_usd. */
+  list_price_inr: number | null;
+  list_price_usd: number | null;
   unit_inr: string;
   unit_usd: string;
   note_inr: string | null;

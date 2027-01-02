@@ -335,3 +335,12 @@
   .site .tst-mark { font-size: 76px; top: -28px; left: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .site .tst-slide, .site .tst-slide.on, .site .tst-stack { transition: none; transform: none; } }
+
+/* discounted fee (academic counselling) */
+.site .lead-more { display: block; margin-top: 10px; }
+.site .price-offer-tag { display: inline-block; background: #FF4F8B; color: #101828; border: 2px solid #101828; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 800; transform: rotate(-2deg); }
+.site .price-offer-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 10px 0 0; }
+.site .price-offer-row s { font-size: 20px; color: #6B7280; text-decoration-thickness: 2px; }
+.site .price-offer-row strong { font-size: 38px; font-weight: 800; letter-spacing: -.03em; line-height: 1; background: linear-gradient(transparent 62%, #FFD23F 62%); }
+.site .price-offer-row span:last-child { font-size: 14px; }
+.site .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

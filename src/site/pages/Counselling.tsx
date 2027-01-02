@@ -21,9 +21,9 @@ const STEPS: [string, string][] = [
   ['Next steps', 'Possible options based on your requirements.'],
 ];
 const DETAILS: [string, string][] = [
-  ['Counsellor', 'Maria Shaikh, Founder'],
-  ['Mode', 'Online, private one-on-one'],
-  ['Participants', 'Students, parents or both'],
+  ['Format', 'Online, one-to-one'],
+  ['Duration', '45–60 minutes'],
+  ['Counsellor', 'Maria Shaikh, Founder of STEMbridge Academy'],
   ['Scheduling', 'By appointment'],
 ];
 
@@ -33,9 +33,13 @@ export default function Counselling() {
       <PageHero
         crumb={[['Home', '/'], ['Programs', '/programs'], ['Academic Counselling']]}
         eyebrow="1:1 with the founder · Online"
-        title={<>Academic<br />Counselling</>}
-        lead="A private one-to-one online session with the founder, Maria Shaikh, to bring clarity to a student's learning journey: personalised guidance, informed decisions, clearer direction."
-        actions={[['Register now', '/registration?program=academic-counselling'], ['Fees', '#fees']]}
+        title={<>Academic Counselling<br />with the Founder</>}
+        lead={<>
+          Book a personalised one-to-one academic counselling session with Maria Shaikh, Founder of STEMbridge Academy.
+          <span className="lead-more">Whether you're a student navigating academic challenges or a parent seeking guidance, discuss learning gaps, subject choices, academic pathways, competitive examinations and future academic goals.</span>
+          <span className="lead-more">Get clarity, direction and personalised guidance to make informed academic decisions.</span>
+        </>}
+        actions={[['Book Your Session', '/registration?program=academic-counselling'], ['Fees', '#fees']]}
         art={<Art image="program-academic-counselling" bg="counselling" objects={[
           { name: 'bulb', style: { left: '12%', top: '12%', width: '22%' } },
           { name: 'books', style: { right: '10%', top: '26%', width: '28%' } },
@@ -84,7 +88,7 @@ export default function Counselling() {
           <EnquiryForm
             kind="counselling"
             program="Academic Counselling"
-            submitLabel="Send booking request"
+            submitLabel="Book Your Session"
             groups={[{ fields: [
               { name: 'name', label: 'Full name', required: true },
               { name: 'booking_as', label: 'Booking as', type: 'select', options: ['Student', 'Parent', 'Both'], required: true },
