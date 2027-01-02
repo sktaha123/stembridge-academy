@@ -120,8 +120,8 @@ export function SlotBadge({ left, total, label, style }: { left: number | null; 
   const tone = full ? '#C4304B' : low ? '#B7791F' : '#0B8A5E';
   const fill = full ? '#FF4F8B' : low ? '#FFD23F' : '#12C98A';
   return (
-    <span className="slot-bar" style={style} role="img" aria-label={`${label ? label + ': ' : ''}${full ? 'full' : `${left} of ${cap} slots left`}`}>
-      <span className="slot-bar-top"><span>{label ?? 'Slots'}</span><em style={{ color: tone }}>{full ? 'Full' : low ? `Only ${left} left` : `${left} left`}</em></span>
+    <span className="slot-bar" style={style} role="img" aria-label={`${label ? label + ': ' : ''}${full ? 'full' : `${left} of ${cap} seats left`}`}>
+      <span className="slot-bar-top"><span>{label ?? 'Seats'}</span><em style={{ color: tone }}>{full ? 'Full' : low ? `Only ${left} ${left === 1 ? 'seat' : 'seats'} left` : `${left} seats left`}</em></span>
       <span className="slot-bar-blocks" aria-hidden>{Array.from({ length: blocks }, (_, k) => <i key={k} style={k < filled ? { background: fill } : undefined} />)}</span>
     </span>
   );
