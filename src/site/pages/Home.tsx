@@ -45,6 +45,7 @@ export default function Home() {
         <div className="nb-strip">
           <span><b data-count="">9+</b> years teaching</span>
           <span>Small live batches</span>
+          <span>One-on-one classes</span>
           <span>Monthly tests and reports</span>
           <span>Students worldwide</span>
         </div>
