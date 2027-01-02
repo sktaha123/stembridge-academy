@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 
 type T = { name: string; initials: string; color: string; paras: string[] };
 
@@ -34,11 +34,43 @@ const ITEMS: T[] = [
   },
 ];
 
+const MOBILE = '(max-width: 700px)';
+
 export default function Testimonials() {
   const [i, setI] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia(MOBILE).matches);
+  const [overflow, setOverflow] = useState(false);
+  const [h, setH] = useState<number | undefined>();
+  const slides = useRef<(HTMLElement | null)[]>([]);
+  const quotes = useRef<(HTMLElement | null)[]>([]);
   const touch = useRef<number | null>(null);
   const n = ITEMS.length;
-  const go = (d: number) => setI((v) => (v + d + n) % n);
+  const go = (d: number) => { setOpen(false); setI((v) => (v + d + n) % n); };
+  const pick = (k: number) => { setOpen(false); setI(k); };
+
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE);
+    const on = () => setMobile(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+
+  // The box takes the height of the feedback on show, and animates between sizes.
+  useLayoutEffect(() => {
+    const el = slides.current[i];
+    const q = quotes.current[i];
+    if (!el) return;
+    const measure = () => {
+      setH(el.offsetHeight);
+      setOverflow(!!q && q.scrollHeight > q.clientHeight + 2);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (q) ro.observe(q);
+    return () => ro.disconnect();
+  }, [i, open, mobile]);
 
   const onKey = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
   const onStart = (e: TouchEvent) => { touch.current = e.touches[0].clientX; };
@@ -56,20 +88,26 @@ export default function Testimonials() {
       <div className="tst-row">
         <div className="tst-card" tabIndex={0} onKeyDown={onKey} onTouchStart={onStart} onTouchEnd={onEnd}>
           <span className="tst-mark" aria-hidden="true">“</span>
-          <div className="tst-stack">
-            {ITEMS.map((t, k) => (
-              <figure key={t.name} className={`tst-slide${k === i ? ' on' : ''}`} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}>
-                <blockquote>{t.paras.map((p, j) => <p key={j}>{p}</p>)}</blockquote>
-                <figcaption className="tst-who">
-                  <span className="tst-av" style={{ background: t.color }} aria-hidden="true">{t.initials}</span>
-                  <strong>{t.name}</strong>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="tst-stack" style={{ height: h }}>
+            {ITEMS.map((t, k) => {
+              const clamp = mobile && k === i && !open;
+              return (
+                <figure key={t.name} ref={(el) => { slides.current[k] = el; }} className={`tst-slide${k === i ? ' on' : ''}`} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}>
+                  <blockquote ref={(el) => { quotes.current[k] = el; }} className={clamp ? 'clamp' : ''}>{t.paras.map((p, j) => <p key={j}>{p}</p>)}</blockquote>
+                  {mobile && k === i && (overflow || open) && (
+                    <button type="button" className="tst-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Read less' : 'Read more'}</button>
+                  )}
+                  <figcaption className="tst-who">
+                    <span className="tst-av" style={{ background: t.color }} aria-hidden="true">{t.initials}</span>
+                    <strong>{t.name}</strong>
+                  </figcaption>
+                </figure>
+              );
+            })}
           </div>
           <div className="tst-pips">
             {ITEMS.map((t, k) => (
-              <button key={t.name} type="button" className={k === i ? 'on' : ''} aria-label={`Show feedback ${k + 1}`} aria-current={k === i} onClick={() => setI(k)} />
+              <button key={t.name} type="button" className={k === i ? 'on' : ''} aria-label={`Show feedback ${k + 1}`} aria-current={k === i} onClick={() => pick(k)} />
             ))}
           </div>
         </div>

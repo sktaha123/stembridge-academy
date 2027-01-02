@@ -306,17 +306,20 @@
 
 /* Student feedbacks carousel */
 .site .tst .h2 { margin: 4px 0 clamp(28px, 4vw, 40px); }
-.site .tst-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; }
-.site .tst-card { position: relative; background: #fff; border: 2px solid #101828; border-radius: 20px; box-shadow: 5px 5px 0 #101828; padding: clamp(28px, 4vw, 44px) clamp(20px, 4vw, 44px) clamp(22px, 3vw, 32px); outline: none; touch-action: pan-y; }
+.site .tst-row { display: grid; grid-template-columns: minmax(0, 860px) auto; gap: 24px; align-items: end; }
+.site .tst-card { position: relative; max-width: 860px; background: #fff; border: 2px solid #101828; border-radius: 20px; box-shadow: 5px 5px 0 #101828; padding: clamp(26px, 3.4vw, 36px) clamp(20px, 3.4vw, 36px) clamp(20px, 2.6vw, 26px); outline: none; touch-action: pan-y; }
 .site .tst-card:focus-visible { box-shadow: 5px 5px 0 #101828, 0 0 0 4px #1EA7FF; }
 .site .tst-mark { position: absolute; left: 22px; top: -34px; font-size: 96px; line-height: 1; font-weight: 700; color: #FF4F8B; -webkit-text-stroke: 2px #101828; pointer-events: none; }
-.site .tst-stack { display: grid; }
-.site .tst-slide { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease, visibility 0s .35s; display: flex; flex-direction: column; }
-.site .tst-slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
+.site .tst-stack { position: relative; overflow: hidden; transition: height .45s cubic-bezier(.4,0,.2,1); }
+.site .tst-slide { position: absolute; top: 0; left: 0; right: 0; margin: 0; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease, visibility 0s .35s; display: flex; flex-direction: column; }
+.site .tst-slide.on { position: relative; opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
 .site .tst-slide blockquote { margin: 0; flex: 1; }
-.site .tst-slide p { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.6; margin: 0 0 12px; letter-spacing: -.005em; }
+.site .tst-slide p { font-size: clamp(15px, 1.3vw, 17px); line-height: 1.6; margin: 0 0 10px; letter-spacing: -.005em; }
+.site .tst-slide blockquote.clamp { max-height: calc(1.6em * 6 + 10px); overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.site .tst-slide blockquote.clamp p { font-size: 15px; }
+.site .tst-more { align-self: flex-start; margin: 4px 0 2px; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 600; color: #101828; text-decoration: underline; text-decoration-color: #FFD23F; text-decoration-thickness: 3px; text-underline-offset: 4px; cursor: pointer; }
 .site .tst-who { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
-.site .tst-av { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #101828; display: grid; place-items: center; font-weight: 700; font-size: 17px; flex: 0 0 auto; }
+.site .tst-av { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #101828; display: grid; place-items: center; font-weight: 700; font-size: 17px; flex: 0 0 auto; }
 .site .tst-who strong { font-size: 15px; }
 .site .tst-pips { display: flex; gap: 8px; margin-top: 20px; }
 .site .tst-pips button { width: 12px; height: 12px; padding: 0; border-radius: 999px; border: 2px solid #101828; background: #fff; cursor: pointer; transition: width .25s ease, background .25s ease; }
@@ -330,4 +333,4 @@
   .site .tst-nav { justify-content: center; }
   .site .tst-mark { font-size: 76px; top: -28px; left: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .site .tst-slide, .site .tst-slide.on { transition: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .site .tst-slide, .site .tst-slide.on, .site .tst-stack { transition: none; transform: none; } }
