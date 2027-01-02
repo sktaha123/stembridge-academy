@@ -28,7 +28,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
         <div>
           <h1 style={{ fontSize: 26, margin: '0 0 8px' }}>This page didn't load</h1>
           <p style={{ margin: '0 0 18px', color: '#475467' }}>The site may have just been updated. Reload to continue.</p>
-          <button type="button" onClick={() => window.location.reload()} style={{ font: 'inherit', fontWeight: 600, padding: '12px 22px', borderRadius: 14, border: '2px solid #101828', background: '#FFD23F', boxShadow: '3px 3px 0 #101828', cursor: 'pointer' }}>Reload page</button>
+          <button type="button" onClick={() => { const u = new URL(window.location.href); u.searchParams.set('r', String(Date.now())); window.location.replace(u.toString()); }} style={{ font: 'inherit', fontWeight: 600, padding: '12px 22px', borderRadius: 14, border: '2px solid #101828', background: '#FFD23F', boxShadow: '3px 3px 0 #101828', cursor: 'pointer' }}>Reload page</button>
         </div>
       </div>
     );
