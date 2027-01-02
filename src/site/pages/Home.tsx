@@ -2,6 +2,7 @@ import { hasImage, imageUrl } from '../images';
 import { Link } from 'react-router-dom';
 import { Cta, Doodles, FlowSteps, NOTES, Obj, ProgramCards, SecHead } from '../ui';
 import type { ObjectName } from '../objects';
+import Testimonials from '../Testimonials';
 
 const FLOW: [string, string][] = [
   ['Enquire', 'Tell us about the learner.'],
@@ -82,6 +83,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <Testimonials />
 
       <Cta title="Every great journey begins with curiosity." primary={['Enquire now', '/contact']} secondary={['Explore programs', '/programs']} />
     </>
