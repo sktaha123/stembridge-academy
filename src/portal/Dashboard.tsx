@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { COUNTRIES } from '../lib/countries';
 import { Link, useOutletContext } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PROGRAM_NAMES, dateTime, day, money, type Announcement, type ClassSession, type Enquiry, type EnquiryMessage, type Material, type ProgressReport } from '../lib/db';
@@ -424,7 +425,7 @@ export function Profile() {
         <label className="p-field">Student's name<input name="sname" required maxLength={120} defaultValue={st?.full_name ?? ''} autoComplete="name" /></label>
         <label className="p-field">Class / grade<input name="sgrade" required maxLength={40} placeholder="e.g. Grade 6" defaultValue={st?.grade ?? ''} /></label>
         <label className="p-field">City<input name="city" maxLength={80} defaultValue={st?.city ?? ''} autoComplete="address-level2" /></label>
-        <label className="p-field">Country<input name="country" maxLength={80} defaultValue={st?.country ?? ''} autoComplete="country-name" /></label>
+        <label className="p-field">Country<select name="country" defaultValue={st?.country ?? ''} autoComplete="country-name"><option value="">Choose country…</option>{(st?.country && !COUNTRIES.includes(st.country) ? [st.country, ...COUNTRIES] : COUNTRIES).map((c) => <option key={c}>{c}</option>)}</select></label>
         <label className="p-field">Email<input value={profile?.email ?? session?.user.email ?? ''} disabled /></label>
         <label className="p-field">WhatsApp / phone number<input name="phone" type="tel" placeholder="+44 7700 900123" defaultValue={profile?.phone ?? ''} autoComplete="tel" /></label>
         <div className="full" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
+import { COUNTRIES } from '../lib/countries';
 
 export type EnquiryKind = 'contact' | 'message' | 'personalized' | 'homeschool' | 'competitive' | 'counselling' | 'program' | 'demo' | 'interest';
 
@@ -8,7 +9,7 @@ export type Field =
   | { name: string; label: string; type?: 'text' | 'email' | 'tel' | 'number'; required?: boolean; full?: boolean; placeholder?: string }
   | { name: string; label: string; type: 'textarea'; required?: boolean; full?: boolean; placeholder?: string }
   | { name: string; label: string; type: 'select'; options: string[]; required?: boolean; full?: boolean }
-  | { name: string; label: string; type: 'checks'; options: string[]; full?: boolean };
+  | { name: string; label: string; type: 'checks'; options: string[]; full?: boolean; required?: boolean };
 
 export type Group = { legend?: string; fields: Field[] };
 
@@ -59,6 +60,8 @@ export default function EnquiryForm({ kind, groups, submitLabel = 'Send enquiry'
       for (const f of g.fields) {
         values[f.name] = f.type === 'checks' ? (fd.getAll(f.name) as string[]) : String(fd.get(f.name) ?? '');
       }
+    const missing = groups.flatMap((g) => g.fields).find((f) => f.type === 'checks' && f.required && !(values[f.name] as string[]).length);
+    if (missing) { setError(`Please choose at least one option for "${missing.label}".`); return; }
     if (program && !values.program) values.program = program;
     setState('sending');
     setError('');
@@ -119,6 +122,18 @@ function FieldInput({ f, value }: { f: Field; value?: string }) {
         </div>
       </div>
     );
+  if (f.name === 'country' && (!f.type || f.type === 'text')) {
+    const opts = value && !COUNTRIES.includes(value) ? [value, ...COUNTRIES] : COUNTRIES;
+    return (
+      <label className={cls}>
+        {label}
+        <select name="country" required={req} defaultValue={value ?? ''} autoComplete="country-name">
+          <option value="" disabled>Choose country…</option>
+          {opts.map((o) => <option key={o}>{o}</option>)}
+        </select>
+      </label>
+    );
+  }
   if (f.type === 'select')
     return (
       <label className={cls}>

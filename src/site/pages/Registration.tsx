@@ -69,8 +69,8 @@ export default function Registration() {
               { name: 'country', label: 'Country', required: true },
               { name: 'grade', label: "Student's grade", required: true, placeholder: 'e.g. Grade 6, Std 10' },
               { name: 'program', label: 'Program of interest', type: 'select', options: PROGRAM_OPTIONS, required: true },
-              { name: 'subjects', label: 'Subject selection', type: 'checks', options: ['Mathematics', 'Science', 'Physics', 'Chemistry', 'Biology'], full: true },
-              { name: 'message', label: 'Additional questions', type: 'textarea' },
+              { name: 'subjects', label: 'Subject selection', type: 'checks', options: ['Mathematics', 'Science', 'Physics', 'Chemistry', 'Biology'], full: true, required: true },
+              { name: 'message', label: 'Additional questions', type: 'textarea', required: true },
             ] }]}
             success={<>Thank you for your interest in STEMbridge Academy! Our team will contact you shortly to discuss availability, batch commencement and scheduling.</>}
           />
