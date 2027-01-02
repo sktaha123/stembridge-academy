@@ -29,7 +29,7 @@ export default function Foundation() {
         eyebrow={<><span className="pill tag-dark" style={{ padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>Open</span>Winter Batch 2027</>}
         title={<>Foundation<br />Program</>}
         lead="Live online Science and Maths for Grades 4–7: strong concepts, structured problem-solving and the confidence for harder school work."
-        actions={[['Register now', '/checkout?program=foundation'], ['See syllabus', '#syllabus']]}
+        actions={[['Register now', '/registration?program=foundation'], ['See syllabus', '#syllabus']]}
         art={<Art image="program-foundation" bg="linear-gradient(150deg,#FFE9D1,#F5D0E0 55%,#D9CFF5)" objects={[
           { name: 'pencil', style: { left: '8%', top: '10%', width: '20%' }, r: -20 },
           { name: 'globe', style: { right: '10%', top: '8%', width: '24%' } },
@@ -68,7 +68,7 @@ export default function Foundation() {
           <h2 className="h2">One subject or both</h2>
           <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Enrol in Mathematics, Science, or both together at the combo price. Each subject includes 11 live classes a month. Pay for 1, 3 or 5 months at a time; the monthly fee stays the same.</p>
         </div>
-        <PriceCard slug="foundation" title="Monthly fees" action={['Choose subjects and register', '/checkout?program=foundation']} />
+        <PriceCard slug="foundation" title="Monthly fees" action={['Choose subjects and register', '/registration?program=foundation']} />
       </section>
 
       <section id="syllabus" className="wrap sec" style={{ scrollMarginTop: 16 }}>
@@ -111,7 +111,7 @@ export default function Foundation() {
 
 
 
-      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/checkout?program=foundation']} secondary={['Book a free demo', '/free-demo?program=foundation']} />
+      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/registration?program=foundation']} secondary={['Book a free demo', '/free-demo?program=foundation']} />
     </>
   );
 }

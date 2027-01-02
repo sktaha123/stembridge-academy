@@ -133,7 +133,7 @@ export function AdminToday() {
 }
 
 // ---------- Inbox ----------
-const KIND: Record<string, string> = { demo: 'Free demo', message: 'Message', contact: 'Program enquiry', personalized: '1:1 request', homeschool: 'Homeschool', competitive: 'Competitive exams', counselling: 'Counselling', program: 'Program' };
+const KIND: Record<string, string> = { demo: 'Free demo', interest: 'Interest (not enrolled)', message: 'Message', contact: 'Program enquiry', personalized: '1:1 request', homeschool: 'Homeschool', competitive: 'Competitive exams', counselling: 'Counselling', program: 'Program' };
 const STATUS = ['new', 'open', 'waiting', 'closed'] as const;
 const label = (k: string) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
@@ -141,7 +141,7 @@ export function AdminInbox() {
   const [params, setParams] = useSearchParams();
   const enq = useTable<Enquiry>('enquiries');
   const [msgs, setMsgs] = useState<EnquiryMessage[]>([]);
-  const [filter, setFilter] = useState<'active' | 'all' | 'demo' | (typeof STATUS)[number]>('active');
+  const [filter, setFilter] = useState<'active' | 'all' | 'demo' | 'interest' | (typeof STATUS)[number]>('active');
   const [err, setErr] = useState('');
   const openId = params.get('id');
 
@@ -151,7 +151,7 @@ export function AdminInbox() {
   }, []);
   useEffect(() => { void loadMsgs(); }, [loadMsgs]);
 
-  const shown = enq.rows.filter((r) => filter === 'all' || (filter === 'demo' ? r.kind === 'demo' : filter === 'active' ? r.status !== 'closed' : r.status === filter));
+  const shown = enq.rows.filter((r) => filter === 'all' || (filter === 'demo' ? r.kind === 'demo' : filter === 'interest' ? r.kind === 'interest' : filter === 'active' ? r.status !== 'closed' : r.status === filter));
   const open = enq.rows.find((r) => r.id === openId);
 
   async function update(id: string, patch: Partial<Pick<Enquiry, 'status' | 'admin_note'>>) {
@@ -183,6 +183,7 @@ export function AdminInbox() {
           <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
             <option value="active">Not closed</option>
             <option value="demo">Free demo requests</option>
+            <option value="interest">Interest submissions</option>
             {STATUS.map((s) => <option key={s} value={s}>{label(s === 'waiting' ? 'waiting on parent' : s)}</option>)}
             <option value="all">All</option>
           </select>

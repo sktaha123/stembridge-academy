@@ -23,7 +23,7 @@ export default function CompetitiveExams() {
         eyebrow={<><span className="pill" style={{ background: '#0E1B2E', color: '#fff', border: 0, padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>{india ? '● Now open' : 'Launching soon'}</span>{india ? 'NEET Revision Batch' : 'Competitive examinations'}</>}
         title={<>Competitive<br />Exam Prep</>}
         lead={india ? 'Competitive exams test reasoning, not memory. We build conceptual clarity, analytical thinking and exam practice, starting with a NEET Revision Batch in Biology and Chemistry.' : 'Competitive exams test reasoning, not memory. Our preparation programs are launching soon. Enquire now and we will keep you updated.'}
-        actions={india ? [['Register for NEET revision', '/checkout?program=competitive-exams'], ['Other exams', '#other']] : [['Enquire for updates', '#enquire'], ['Our approach', '#approach']]}
+        actions={india ? [['Register for NEET revision', '/registration?program=competitive-exams'], ['Other exams', '#other']] : [['Enquire for updates', '#enquire'], ['Our approach', '#approach']]}
         art={<Art image="program-competitive-exams" bg="linear-gradient(150deg,#E4E9EC,#C6D2D6)" objects={[
           { name: 'dna', style: { left: '10%', top: '10%', width: '18%' }, r: -10 },
           { name: 'flask', style: { right: '12%', top: '10%', width: '20%' }, r: 8 },
@@ -47,7 +47,7 @@ export default function CompetitiveExams() {
               <tr><th scope="row">Includes</th><td>Topic-wise revision, application questions, exam-style problem-solving, regular progress evaluation</td></tr>
             </tbody></table>
           </div>
-          <PriceCard slug="competitive-exams" title="Monthly fees" action={['Choose subjects and register', '/checkout?program=competitive-exams']} />
+          <PriceCard slug="competitive-exams" title="Monthly fees" action={['Choose subjects and register', '/registration?program=competitive-exams']} />
         </section>
       )}
 
@@ -134,7 +134,7 @@ export default function CompetitiveExams() {
         </div>
       </section>
 
-      <Cta title="Let your preparation begin with understanding." primary={india ? ['Register for NEET revision', '/checkout?program=competitive-exams'] : ['Enquire for updates', '#enquire']} secondary={['Send a message', '/contact']} />
+      <Cta title="Let your preparation begin with understanding." primary={india ? ['Register for NEET revision', '/registration?program=competitive-exams'] : ['Enquire for updates', '#enquire']} secondary={['Send a message', '/contact']} />
       <div className="wrap" style={{ padding: '14px 0 28px' }}><RegionNote /></div>
     </>
   );

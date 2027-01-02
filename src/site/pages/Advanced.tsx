@@ -26,7 +26,7 @@ export default function Advanced() {
         eyebrow={<><span className="pill tag-dark" style={{ padding: '4px 10px', marginRight: 8, letterSpacing: 0, textTransform: 'none', fontSize: 11 }}>Open</span>Winter Batch 2027</>}
         title={<>Advanced<br />Program</>}
         lead="Biology, Chemistry, Physics and Maths for Standards 8–12: from middle school to board and entrance-exam foundations."
-        actions={[['Register now', '/checkout?program=advanced'], ['See roadmap', '#roadmap']]}
+        actions={[['Register now', '/registration?program=advanced'], ['See roadmap', '#roadmap']]}
         art={<Art image="program-advanced" bg="linear-gradient(150deg,#E2E8F6,#C8BDF3)" objects={[
           { name: 'dna', style: { left: '8%', top: '10%', width: '18%' }, r: -12 },
           { name: 'flask', style: { right: '10%', top: '8%', width: '20%' }, r: 8 },
@@ -58,7 +58,7 @@ export default function Advanced() {
           <h2 className="h2">One to four subjects</h2>
           <p className="body" style={{ marginTop: 14, maxWidth: 440 }}>Pick any one or two of Mathematics, Physics, Chemistry and Biology for 5 months. For three or four subjects, follow a 10-month pathway: two subjects in the first 5 months and the rest in the next 5. Each subject has 11 classes a month. Pay for 1, 3 or 5 months at a time.</p>
         </div>
-        <PriceCard slug="advanced" title="Monthly fees" action={['Choose subjects and register', '/checkout?program=advanced']} />
+        <PriceCard slug="advanced" title="Monthly fees" action={['Choose subjects and register', '/registration?program=advanced']} />
       </section>
 
       <section id="roadmap" className="wrap sec" style={{ scrollMarginTop: 16 }}>
@@ -113,7 +113,7 @@ export default function Advanced() {
         </div>
       </section>
 
-      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/checkout?program=advanced']} secondary={['Book a free demo', '/free-demo?program=advanced']} />
+      <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/registration?program=advanced']} secondary={['Book a free demo', '/free-demo?program=advanced']} />
     </>
   );
 }

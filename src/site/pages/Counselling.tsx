@@ -35,7 +35,7 @@ export default function Counselling() {
         eyebrow="1:1 with the founder · Online"
         title={<>Academic<br />Counselling</>}
         lead="A private one-to-one online session with the founder, Maria Shaikh, to bring clarity to a student's learning journey: personalised guidance, informed decisions, clearer direction."
-        actions={[['Book a session', '#enquire'], ['Fees', '#fees']]}
+        actions={[['Register now', '/registration?program=academic-counselling'], ['Fees', '#fees']]}
         art={<Art image="program-academic-counselling" bg="counselling" objects={[
           { name: 'bulb', style: { left: '12%', top: '12%', width: '22%' } },
           { name: 'books', style: { right: '10%', top: '26%', width: '28%' } },

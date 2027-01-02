@@ -8,7 +8,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const KIND: Record<string, string> = {
-  demo: 'Free demo request', contact: 'Contact enquiry', message: 'Message', personalized: 'Personalised 1:1 enquiry',
+  demo: 'Free demo request', interest: 'New interest submission (not an enrolment)', contact: 'Contact enquiry', message: 'Message', personalized: 'Personalised 1:1 enquiry',
   homeschool: 'Homeschool enquiry', competitive: 'Competitive exams enquiry', counselling: 'Counselling enquiry', program: 'Program enquiry',
 };
 const LABEL: Record<string, string> = {

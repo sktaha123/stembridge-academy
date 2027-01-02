@@ -288,3 +288,18 @@
   .site .nb-hero h1, .site .hero h1 { line-height: 1.06; }
   .logo-tag { margin-top: 3px !important; }
 }
+
+/* Registration choice */
+.site .reg-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 32px); margin-top: clamp(24px, 3.5vw, 40px); align-items: stretch; }
+.site .reg-opt { position: relative; display: flex; flex-direction: column; gap: 12px; border: 2px solid #101828; border-radius: 20px; padding: clamp(22px, 3vw, 32px); box-shadow: 4px 4px 0 #101828; }
+.site .reg-opt .h2 { font-size: clamp(22px, 2.6vw, 30px); margin: 0; }
+.site .reg-opt .body { margin: 0; }
+.site .reg-opt-interest { background: #fff; }
+.site .reg-opt-direct { background: #FFF6CC; }
+.site .reg-num { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #101828; font-weight: 700; font-size: 15px; background: #7FD3FF; }
+.site .reg-opt-direct .reg-num { background: #FFD23F; }
+.site .reg-note { margin: 0; font-size: 13px; color: #475467; }
+.site .reg-btn { margin-top: auto; align-self: flex-start; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.site .reg-opt-interest .reg-btn { border: 2px solid #101828; background: #fff; }
+.site .reg-form { margin-top: clamp(24px, 3.5vw, 40px); scroll-margin-top: 90px; }
+@media (max-width: 760px) { .site .reg-choice { grid-template-columns: 1fr; } .site .reg-btn { align-self: stretch; } }

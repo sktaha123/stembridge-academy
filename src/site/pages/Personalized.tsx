@@ -13,7 +13,7 @@ export default function Personalised() {
         eyebrow="One-on-one · Live online"
         title={<>Personalised<br />1:1 Learning</>}
         lead="No fixed syllabus. You choose what to learn; we build the plan, the materials and the pace around you."
-        actions={[['Enquire now', '#enquire'], ['How it works', '#how']]}
+        actions={[['Register now', '/registration?program=personalized'], ['How it works', '#how']]}
         art={<Art image="program-personalized" bg="radial-gradient(circle at 50% 60%,#3A3350,#1F1D28)" objects={[
           { name: 'molecule', style: { left: '8%', top: '10%', width: '20%' } },
           { name: 'bulb', style: { right: '10%', top: '8%', width: '18%' }, r: 6 },
@@ -93,7 +93,7 @@ export default function Personalised() {
         </div>
       </section>
 
-      <Cta title="What are you curious about?" primary={['Enquire now', '#enquire']} secondary={['Send a message', '/contact']} />
+      <Cta title="What are you curious about?" primary={['Register now', '/registration?program=personalized']} secondary={['Send a message', '/contact']} />
     </>
   );
 }

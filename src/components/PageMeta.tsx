@@ -18,6 +18,7 @@ const PAGES: Record<string, [string, string?]> = {
   '/how-we-teach': ['How We Teach', 'Five principles behind every STEMbridge with Maria class: understanding the why, reasoning, practice and feedback.'],
   '/faq': ['FAQ', 'Answers about programs, classes, fees, payments, free demo classes and enrolment at STEMbridge with Maria.'],
   '/contact': ['Contact & Enrolment', 'Send an enquiry or message to STEMbridge with Maria. We reply within one working day.'],
+  '/registration': ['Registration', 'Submit your interest or register directly for a STEMbridge with Maria program.'],
   '/free-demo': ['Free Demo Class', 'Book a free demo class with STEMbridge with Maria and see how we teach before you enrol.'],
   '/policies': ['Policies', 'Terms, privacy, enrolment and payment, cancellation and refund, and service delivery policies of STEMbridge with Maria.'],
   '/checkout': ['Register'],
