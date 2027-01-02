@@ -128,7 +128,7 @@ function Receipt({ full }: { full: Full }) {
         <strong style={{ fontSize: 14 }}>Amount paid</strong>
         <strong style={{ fontSize: 22, letterSpacing: '-0.02em' }}>{money(pay.amount_inr, pay.currency)}</strong>
       </div>
-      <p className="p-muted" style={{ fontSize: 11, marginTop: 14 }}>STEMbridge Academy · bridgingstemwithmaria.com</p>
+      <p className="p-muted" style={{ fontSize: 11, marginTop: 14 }}>STEMbridge with Maria · bridgingstemwithmaria.com</p>
     </aside>
   );
 }

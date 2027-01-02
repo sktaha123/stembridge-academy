@@ -39,7 +39,7 @@ export function Art({ bg, objects, children, className = 'art', style, image }: 
   return (
     <div className={`${className} note`} aria-hidden="true" style={{ background: noteFor(image ?? bg), ...style }}>
       <span className="tape" />
-      {photo && <img className="photo" src={imageUrl(image!)} alt="" loading="lazy" decoding="async" />}
+      {photo && <img className="photo" src={imageUrl(image!)} alt="" loading="eager" fetchPriority="high" decoding="async" />}
       {!photo && objects.map((o, i) => <Obj key={i} name={o.name} style={o.style} r={o.r} delay={o.delay ?? i * 0.4} />)}
       {children}
     </div>
@@ -226,7 +226,7 @@ const SPANS: { name: string; to: string; from: number; end: number; note: string
   { name: 'Foundation', to: '/programs/foundation', from: 0, end: 3, note: 'Science · Maths', c: '#C9D5F2' },
   { name: 'Advanced', to: '/programs/advanced', from: 4, end: 8, note: 'Bio · Chem · Phy · Maths', c: '#93ABE6' },
   { name: 'NEET-UG', to: '/programs/competitive-exams', from: 7, end: 8, note: 'Bio · Chem', c: '#2A56F5' },
-  { name: 'Personalized 1:1', to: '/programs/personalized', from: 0, end: 9, note: 'Any STEM topic', c: '#0E1B2E' },
+  { name: 'Personalised 1:1', to: '/programs/personalized', from: 0, end: 9, note: 'Any STEM topic', c: '#0E1B2E' },
 ];
 export function LevelChart() {
   return (

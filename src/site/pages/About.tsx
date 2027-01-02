@@ -7,7 +7,7 @@ export default function About() {
         crumb={[['Home', '/'], ['About Maria']]}
         eyebrow="A little about me"
         title={<>Hi, I'm<br />Maria!</>}
-        lead="Founder of STEMbridge Academy and a postgraduate in Biochemistry, with 9+ years of teaching Mathematics and Science from Grade 4 to university level."
+        lead="Founder of STEMbridge with Maria and a postgraduate in Biochemistry, with 9+ years of teaching Mathematics and Science from Grade 4 to university level."
       />
 
 
@@ -23,7 +23,7 @@ export default function About() {
             <blockquote>Are we really teaching children to understand, or are we just teaching them to keep up?</blockquote>
             <p>That question stayed with me.</p>
             <p>I didn't want learning to be limited to finishing chapters, remembering definitions or preparing for the next examination. I wanted children to have the time and space to actually explore a concept, question it, connect it with something they already know and figure things out for themselves.</p>
-            <p>That's what eventually led me to start STEMbridge Academy.</p>
+            <p>That's what eventually led me to start STEMbridge with Maria.</p>
             <p>My postgraduate studies in Biochemistry have also shaped the way I look at learning. The more I explored science, the more I realised how beautifully Mathematics and Science connect with almost everything around us. And I wanted my students to experience that too.</p>
 
             <h3 className="h3">What am I trying to build here?</h3>

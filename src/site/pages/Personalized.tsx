@@ -5,13 +5,13 @@ import { Art, Cta, FlowSteps, KeyGrid, Obj, PageHero } from '../ui';
 
 const LEVELS = ['Gr 4', 'Gr 6', 'Gr 8', 'Gr 10', 'Gr 12', 'Uni'];
 
-export default function Personalized() {
+export default function Personalised() {
   return (
     <>
       <PageHero
-        crumb={[['Home', '/'], ['Programs', '/programs'], ['Personalized 1:1']]}
+        crumb={[['Home', '/'], ['Programs', '/programs'], ['Personalised 1:1']]}
         eyebrow="One-on-one · Live online"
-        title={<>Personalized<br />1:1 Learning</>}
+        title={<>Personalised<br />1:1 Learning</>}
         lead="No fixed syllabus. You choose what to learn; we build the plan, the materials and the pace around you."
         actions={[['Enquire now', '#enquire'], ['How it works', '#how']]}
         art={<Art image="program-personalized" bg="radial-gradient(circle at 50% 60%,#3A3350,#1F1D28)" objects={[
@@ -63,7 +63,7 @@ export default function Personalized() {
           <p className="small" style={{ margin: '8px 0 20px' }}>Classes are shaped around the student's academic level, learning needs, subjects and goals, so there is no fixed fee. Our team will review your enquiry and get back to you with personalised fee details.</p>
           <EnquiryForm
             kind="personalized"
-            program="Personalized 1:1 Learning"
+            program="Personalised 1:1 Learning"
             groups={[
               { legend: 'Student', fields: [
                 { name: 'student_name', label: "Student's name", required: true },

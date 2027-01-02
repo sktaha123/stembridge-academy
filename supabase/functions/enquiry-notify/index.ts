@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
   const key = Deno.env.get('RESEND_API_KEY');
   if (!key) return json({ error: 'Email is not switched on yet.', code: 'not_configured' }, 503);
   const to = Deno.env.get('ADMIN_EMAIL') ?? 'mariahsk240@gmail.com';
-  const from = Deno.env.get('NOTIFY_FROM') ?? 'STEMbridge Academy <onboarding@resend.dev>';
+  const from = Deno.env.get('NOTIFY_FROM') ?? 'STEMbridge with Maria <onboarding@resend.dev>';
 
   const title = KIND[e.kind] ?? 'New enquiry';
   const rows: [string, unknown][] = [
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     ['Message', e.message],
   ];
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#101828">
-<p style="font-size:13px;color:#667085;margin:0 0 12px">STEMbridge Academy · ${esc(title)}</p>
+<p style="font-size:13px;color:#667085;margin:0 0 12px">STEMbridge with Maria · ${esc(title)}</p>
 <h1 style="font-size:20px;margin:0 0 16px">${esc(title)} from ${esc(e.name)}</h1>
 <table style="width:100%;border-collapse:collapse;font-size:14px">${rows.filter(([, v]) => v != null && String(v).trim() !== '')
     .map(([k, v]) => `<tr><td style="padding:8px 10px;border-bottom:1px solid #EAECF0;color:#667085;width:38%;vertical-align:top">${esc(k)}</td><td style="padding:8px 10px;border-bottom:1px solid #EAECF0;white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table>

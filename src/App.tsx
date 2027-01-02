@@ -1,3 +1,4 @@
+import PageMeta from './components/PageMeta';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -10,7 +11,7 @@ const Home = lazy(() => import('./site/pages/Home'));
 const Programs = lazy(() => import('./site/pages/Programs'));
 const Foundation = lazy(() => import('./site/pages/Foundation'));
 const Advanced = lazy(() => import('./site/pages/Advanced'));
-const Personalized = lazy(() => import('./site/pages/Personalized'));
+const Personalised = lazy(() => import('./site/pages/Personalized'));
 const CompetitiveExams = lazy(() => import('./site/pages/CompetitiveExams'));
 const Counselling = lazy(() => import('./site/pages/Counselling'));
 const About = lazy(() => import('./site/pages/About'));
@@ -58,6 +59,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
       <RegionProvider>
+      <PageMeta />
         <RouteErrorBoundary>
         <Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F3EE' }} />}>
         <Routes>
@@ -66,7 +68,7 @@ export default function App() {
             <Route path="/programs" element={<Programs />} />
             <Route path="/programs/foundation" element={<Foundation />} />
             <Route path="/programs/advanced" element={<Advanced />} />
-            <Route path="/programs/personalized" element={<Personalized />} />
+            <Route path="/programs/personalized" element={<Personalised />} />
             <Route path="/programs/competitive-exams" element={<CompetitiveExams />} />
             <Route path="/programs/academic-counselling" element={<Counselling />} />
             <Route path="/about" element={<About />} />

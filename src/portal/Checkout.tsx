@@ -144,7 +144,7 @@ export default function Checkout() {
       order_id: data.order_id,
       amount: data.amount,
       currency: data.currency,
-      name: 'STEMbridge Academy',
+      name: 'STEMbridge with Maria',
       description: `${data.batch_name} · ${data.student_name}`,
       prefill: data.prefill,
       theme: { color: '#0E1B2E' },
@@ -361,7 +361,7 @@ export default function Checkout() {
               <p className="p-muted" style={{ fontSize: 13, marginTop: 10, textAlign: 'center' }}>Prefer a bank transfer? <Link to={bankHref}>Ask us for the details</Link></p>
             </>
           )}
-          <p className="p-muted" style={{ fontSize: 12, marginTop: 14 }}>🔒 Secure online payment by card, UPI, netbanking or wallet. See our <Link to="/policies#enrollment-payment">enrollment &amp; payment policy</Link>.</p>
+          <p className="p-muted" style={{ fontSize: 12, marginTop: 14 }}>🔒 Secure online payment by card, UPI, netbanking or wallet. See our <Link to="/policies#enrollment-payment">enrolment &amp; payment policy</Link>.</p>
         </aside>
       </div>
     </section>

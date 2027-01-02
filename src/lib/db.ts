@@ -69,7 +69,7 @@ export type EnquiryMessage = { id: string; enquiry_id: string; sender: 'admin' |
 export const PROGRAM_NAMES: Record<string, string> = {
   foundation: 'Foundation Program',
   advanced: 'Advanced Program',
-  personalized: 'Personalized 1:1',
+  personalized: 'Personalised 1:1',
   'competitive-exams': 'Competitive Exams',
   'academic-counselling': 'Academic Counselling',
 };

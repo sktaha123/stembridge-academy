@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /checkout
+Disallow: /payment
+Disallow: /account
+
+Sitemap: https://www.bridgingstemwithmaria.com/sitemap.xml

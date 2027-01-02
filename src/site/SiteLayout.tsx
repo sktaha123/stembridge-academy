@@ -15,20 +15,8 @@ import './notebook.css';
 export const THREADS = 'https://www.threads.net/@bridgingstemwith_maria';
 
 
-const TITLES: Record<string, string> = {
-  '/': 'STEMbridge Academy · Understand Deeply. Perform Naturally.',
-  '/programs': 'Programs', '/programs/foundation': 'Foundation Program (Grades 4–7)', '/programs/advanced': 'Advanced Program (Std 8–12)',
-  '/programs/personalized': 'Personalized 1:1 Learning', '/programs/competitive-exams': 'Competitive Exam Preparation (NEET-UG)',
-  '/programs/academic-counselling': 'Academic Counselling', '/about': 'About', '/how-we-teach': 'How We Teach', '/homeschooling': 'Homeschooling',
-  '/learning-experiences': 'Learning Experiences', '/faq': 'FAQ', '/contact': 'Contact & Enrolment', '/free-demo': 'Free Demo Class', '/policies': 'Policies', '/checkout': 'Register',
-};
-
 function ScrollManager() {
   const { pathname, hash } = useLocation();
-  useEffect(() => {
-    const t = TITLES[pathname];
-    document.title = pathname === '/' ? TITLES['/'] : `${t ?? 'Page not found'} · STEMbridge Academy`;
-  }, [pathname]);
   useEffect(() => {
     if (hash) {
       const el = document.getElementById(hash.slice(1));
@@ -162,7 +150,7 @@ function Footer() {
         <a href={THREADS} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><ThreadsIcon size={14} />@bridgingstemwith_maria</a>
         <Link to="/policies#privacy">Privacy</Link>
         <Link to="/policies#terms">Terms</Link>
-        <Link to="/policies#enrollment-payment">Enrollment &amp; payment</Link>
+        <Link to="/policies#enrollment-payment">Enrolment &amp; payment</Link>
         <Link to="/policies#refund">Refunds &amp; cancellation</Link>
       </div>
     </footer>

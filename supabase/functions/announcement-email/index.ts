@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
 
   const key = Deno.env.get('RESEND_API_KEY');
   if (!key) return json({ error: 'Email is not switched on yet.', code: 'not_configured' }, 503);
-  const from = Deno.env.get('ANNOUNCE_FROM') ?? 'STEMbridge Academy <hello@bridgingstemwithmaria.com>';
+  const from = Deno.env.get('ANNOUNCE_FROM') ?? 'STEMbridge with Maria <hello@bridgingstemwithmaria.com>';
 
   let id: string | undefined;
   try { ({ id } = await req.json()); } catch { /* fallthrough */ }
@@ -55,12 +55,12 @@ Deno.serve(async (req) => {
 
   const site = 'https://bridgingstemwithmaria.com';
   const html = (name: string) => `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0F1729">
-<p style="font-size:13px;color:#6A7284;margin:0 0 16px">STEMbridge Academy · Announcement</p>
+<p style="font-size:13px;color:#6A7284;margin:0 0 16px">STEMbridge with Maria · Announcement</p>
 <h1 style="font-size:22px;margin:0 0 14px">${esc(a.title)}</h1>
 <p style="margin:0 0 12px">Dear ${esc(name || 'parent')},</p>
 <p style="white-space:pre-wrap;line-height:1.6;margin:0 0 20px">${esc(a.body)}</p>
 <p style="margin:0 0 24px"><a href="${site}/dashboard/announcements" style="background:#0F1729;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Open your dashboard</a></p>
-<p style="font-size:12px;color:#6A7284">You receive this because you have an account with STEMbridge Academy.</p></div>`;
+<p style="font-size:12px;color:#6A7284">You receive this because you have an account with STEMbridge with Maria.</p></div>`;
 
   let sent = 0;
   for (let i = 0; i < list.length; i += 100) {

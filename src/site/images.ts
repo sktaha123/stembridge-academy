@@ -8,5 +8,5 @@ export const AVAILABLE_IMAGES = new Set<string>([
   // 'homeschooling', 'learning-experiences', 'cta',
 ]);
 
-export const imageUrl = (name: string) => `/images/${name}.jpg`;
+export const imageUrl = (name: string) => `/images/${name}.webp`;
 export const hasImage = (name?: string) => !!name && AVAILABLE_IMAGES.has(name);

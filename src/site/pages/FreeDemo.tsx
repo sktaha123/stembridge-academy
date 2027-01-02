@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import EnquiryForm from '../EnquiryForm';
 import { Crumb, Obj } from '../ui';
 
-const PROGRAMS = ['Foundation Program (Grades 4–7)', 'Advanced Program (Std 8–12)', 'Personalized 1:1 Learning', 'Competitive Exams (NEET-UG)', 'Not sure yet'];
+const PROGRAMS = ['Foundation Program (Grades 4–7)', 'Advanced Program (Std 8–12)', 'Personalised 1:1 Learning', 'Competitive Exams (NEET-UG)', 'Not sure yet'];
 const SLUG: Record<string, string> = { foundation: PROGRAMS[0], advanced: PROGRAMS[1], personalized: PROGRAMS[2], 'competitive-exams': PROGRAMS[3] };
 
 export default function FreeDemo() {

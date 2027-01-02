@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Crumb } from '../ui';
 
 // Contact and legal details used across the policies. Fill the two bracketed values before going live.
-const ACADEMY = 'STEMbridge Academy';
+const ACADEMY = 'STEMbridge with Maria';
 const EMAIL = 'hello@bridgingstemwithmaria.com';
 const ADDRESS = '[Registered business address to be added]';
 const JURISDICTION = '[City], India';
@@ -30,7 +30,7 @@ const SECTIONS: Section[] = [
       { list: [
         'Students should join on time, take part respectfully and follow the teacher\'s instructions.',
         'Class links and materials are for the enrolled student only. Do not share, record, copy or publish them. Class recordings are not shared.',
-        'We may remove a student from a class, or end an enrollment, for repeated disruption or behaviour that is unsafe or disrespectful to others. Refunds in that case follow the cancellation and refund policy below.',
+        'We may remove a student from a class, or end an enrolment, for repeated disruption or behaviour that is unsafe or disrespectful to others. Refunds in that case follow the cancellation and refund policy below.',
       ] },
       { h: 'Materials and content' },
       'Worksheets, notes, tests and other materials we provide are our work and are licensed to the enrolled student for personal study only. They may not be resold or shared outside the family.',
@@ -62,7 +62,7 @@ const SECTIONS: Section[] = [
       { list: [
         'To create and run your account, enrol the student and schedule classes.',
         'To take payments, issue receipts and keep financial records.',
-        'To reply to enquiries and send updates about classes, schedules and your enrollment.',
+        'To reply to enquiries and send updates about classes, schedules and your enrolment.',
         'To report progress to parents and improve our teaching.',
       ] },
       'We do not sell or rent your information, and we do not use it for advertising.',
@@ -80,9 +80,9 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'enrollment-payment',
-    title: 'Enrollment and payment policy',
+    title: 'Enrolment and payment policy',
     blocks: [
-      { h: 'How enrollment works' },
+      { h: 'How enrolment works' },
       { list: [
         'Create an account, add the student, choose a batch and subjects, pick how many months to pay for, and pay online.',
         'A seat is confirmed only when payment succeeds. Starting a payment or filling in the form does not reserve a seat.',
@@ -113,7 +113,7 @@ const SECTIONS: Section[] = [
         'After classes start: the fee for the current month is not refundable. If you paid for more than one month, any later months that have not started are refunded in full.',
         'Classes missed by the student are not refunded or carried forward, unless we have agreed otherwise in writing.',
         'Classes cancelled by us: we reschedule them. If we cannot reschedule within the same month, the fee for those classes is refunded or credited, as you prefer.',
-        'Removal for conduct: if we end an enrollment under the terms above, months that have not started are refunded.',
+        'Removal for conduct: if we end an enrolment under the terms above, months that have not started are refunded.',
         'Academic counselling: you can reschedule or cancel free of charge up to 24 hours before the session. Later cancellations and missed sessions are not refunded.',
       ] },
       { h: 'How to request a refund' },
@@ -126,10 +126,10 @@ const SECTIONS: Section[] = [
     blocks: [
       'All our services are delivered online. We do not ship any physical goods.',
       { list: [
-        'After a successful payment, the enrollment appears in your account straight away, along with the batch details.',
+        'After a successful payment, the enrolment appears in your account straight away, along with the batch details.',
         'Class timings, joining links and study materials are shared through your account and by email before classes begin.',
         'Personalised classes and counselling sessions are delivered live online at the times agreed with you.',
-        'If you have paid but do not see your enrollment or joining details, email us and we will resolve it within one working day.',
+        'If you have paid but do not see your enrolment or joining details, email us and we will resolve it within one working day.',
       ] },
     ],
   },

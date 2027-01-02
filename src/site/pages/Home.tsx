@@ -67,7 +67,7 @@ export default function Home() {
             <p className="eyebrow">A little about me</p>
             <h2 className="h2" style={{ fontSize: 'clamp(34px,4.4vw,58px)' }}>Hi, I'm Maria!</h2>
             <div className="pills" style={{ margin: '16px 0 18px' }}>
-              <span className="pill">Founder, STEMbridge Academy</span>
+              <span className="pill">Founder, STEMbridge with Maria</span>
               <span className="pill">Postgraduate in Biochemistry</span>
               <span className="pill">Maths &amp; Science, Grade 4 → University</span>
             </div>

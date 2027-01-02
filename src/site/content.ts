@@ -31,7 +31,7 @@ export const PROGRAMS: ProgramSummary[] = [
   },
   {
     slug: 'personalized',
-    name: 'Personalized 1:1',
+    name: 'Personalised 1:1',
     audience: 'Grade 4 to university',
     short: 'Your curiosity, your goals. Choose any STEM topic; we build the plan.',
     meta: 'One-on-one · flexible schedule',
@@ -61,7 +61,7 @@ export const PROGRAMS: ProgramSummary[] = [
 export const PROGRAM_OPTIONS = [
   'Foundation Program (Grades 4–7)',
   'Advanced Program (Std 8–12)',
-  'Personalized 1:1 Learning',
+  'Personalised 1:1 Learning',
   'Competitive Exams (NEET-UG)',
   'Academic Counselling',
   'Homeschooling support',
@@ -160,7 +160,7 @@ export const WHY = [
   ['Four core subjects', 'Biology, Chemistry, Physics and Maths in one connected programme.', 'books'],
 ] as const;
 
-// ---- Personalized 1:1 ----
+// ---- Personalised 1:1 ----
 export const P11_CHOOSE = [
   ['One subject or several', 'Focus on a single subject or combine a few.'],
   ['Specific chapters or topics', 'Pick exactly the concepts you need.'],
@@ -183,7 +183,7 @@ export const P11_FEATURES = [
 export const P11_STEPS = [
   ['Tell us what you want to learn', 'Share the subjects, topics or concepts you want to explore.'],
   ['Initial discussion', 'We understand your existing knowledge, learning preferences and academic expectations.'],
-  ['Personalized learning plan', 'We create an individual roadmap with proposed topics, learning objectives and session structure.'],
+  ['Personalised learning plan', 'We create an individual roadmap with proposed topics, learning objectives and session structure.'],
   ['Begin your learning journey', 'Attend interactive, live one-on-one online sessions.'],
   ['Track your progress', 'Receive regular feedback and progress evaluations. The plan adapts as your understanding and goals develop.'],
 ];
