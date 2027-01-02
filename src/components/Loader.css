@@ -1,0 +1,17 @@
+.sb-loader { display: grid; place-items: center; align-content: center; gap: 14px; width: 100%; min-height: var(--sb-loader-h, 60vh); color: #101828; }
+.sb-loader.full { min-height: 100vh; background: #FCF8EE; background-image: repeating-linear-gradient(transparent 0 31px, rgba(30,167,255,.12) 31px 32px); }
+.sb-loader .dots { display: flex; gap: 14px; align-items: flex-end; height: 56px; }
+.sb-loader .dots span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #101828; animation: sb-hop 1.1s ease-in-out infinite; }
+.sb-loader .dots span:nth-child(1) { background: #FFD23F; }
+.sb-loader .dots span:nth-child(2) { background: #FF4F8B; animation-delay: .15s; }
+.sb-loader .dots span:nth-child(3) { background: #1EA7FF; animation-delay: .3s; }
+.sb-loader .dots span:nth-child(4) { background: #12C98A; animation-delay: .45s; }
+.sb-loader .cap { font-family: 'Caveat', cursive; font-weight: 700; font-size: 24px; line-height: 1; }
+.sb-loader.small { --sb-loader-h: 160px; gap: 8px; }
+.sb-loader.small .dots { gap: 9px; height: 36px; }
+.sb-loader.small .dots span { width: 14px; height: 14px; }
+.sb-loader.small .cap { font-size: 20px; }
+@keyframes sb-hop { 0%, 60%, 100% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(-24px) scale(.95, 1.05); } 40% { transform: translateY(0) scale(1.15, .85); } }
+.sb-loader.small .dots span { animation-name: sb-hop-s; }
+@keyframes sb-hop-s { 0%, 60%, 100% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(-16px) scale(.95, 1.05); } 40% { transform: translateY(0) scale(1.15, .85); } }
+@media (prefers-reduced-motion: reduce) { .sb-loader .dots span { animation-duration: 3s; } }

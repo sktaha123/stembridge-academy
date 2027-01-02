@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import Loader from '../components/Loader';
 import { COUNTRIES } from '../lib/countries';
 import { Link, useOutletContext } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -113,7 +114,7 @@ export function Overview() {
   const news = f.news.filter((n) => !n.batch_id || f.batchIds.has(n.batch_id)).slice(0, 3);
   const hour = new Date().getHours();
 
-  if (f.loading) return <p className="p-muted">Loading…</p>;
+  if (f.loading) return <Loader small />;
   return (
     <>
       <PTop eyebrow={hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,'} title={profile?.full_name ?? ''} />

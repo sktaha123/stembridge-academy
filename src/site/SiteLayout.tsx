@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
+import Loader from '../components/Loader';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ObjectDefs } from './Obj';
 import { ThreadsIcon } from './ThreadsIcon';
@@ -164,7 +165,7 @@ export default function SiteLayout() {
       <ScrollManager />
       <Header />
       <main>
-        <Suspense fallback={<div style={{ minHeight: '70vh' }} />}>
+        <Suspense fallback={<Loader />}>
           <Outlet />
         </Suspense>
       </main>

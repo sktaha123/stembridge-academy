@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import Loader from '../components/Loader';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PROGRAM_NAMES, day, money, type Student } from '../lib/db';
@@ -158,7 +159,7 @@ export default function Checkout() {
     rzp.open();
   }
 
-  if (loading) return <section className="wrap" style={{ padding: '80px 40px' }}><p className="body">Loading…</p></section>;
+  if (loading) return <section className="wrap"><Loader /></section>;
 
   return (
     <section className="wrap nb-co" style={{ paddingBottom: 80 }}>

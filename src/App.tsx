@@ -1,4 +1,5 @@
 import PageMeta from './components/PageMeta';
+import Loader from './components/Loader';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -62,7 +63,7 @@ export default function App() {
       <RegionProvider>
       <PageMeta />
         <RouteErrorBoundary>
-        <Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F3EE' }} />}>
+        <Suspense fallback={<Loader full />}>
         <Routes>
           <Route element={<SiteLayout />}>
             <Route path="/" element={<Home />} />

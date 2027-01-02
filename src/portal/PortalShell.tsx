@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import Loader from '../components/Loader';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { ObjectDefs, Obj } from '../site/Obj';
@@ -60,7 +61,7 @@ export default function PortalShell({ nav, help, extra, outletContext }: { nav: 
             <span className="m-title">{current?.label}</span>
           </header>
           <main className="p-main">
-            <Suspense fallback={<p className="p-muted">Loading…</p>}><Outlet context={outletContext} /></Suspense>
+            <Suspense fallback={<Loader />}><Outlet context={outletContext} /></Suspense>
           </main>
         </div>
       </div>

@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
+import Loader from '../components/Loader';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 
 function Loading() {
   return (
-    <main className="auth">
-      <p className="auth__muted">Loading…</p>
-    </main>
+    <Loader full />
   );
 }
 

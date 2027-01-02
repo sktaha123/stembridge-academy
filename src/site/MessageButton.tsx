@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import Loader from '../components/Loader';
 import { useLocation } from 'react-router-dom';
 const EnquiryForm = lazy(() => import('./EnquiryForm'));
 import { PROGRAM_OPTIONS } from './content';
@@ -20,7 +21,7 @@ export function MessageButton() {
             </div>
             <button type="button" className="btn btn-light" style={{ padding: '8px 12px' }} onClick={() => setOpen(false)} aria-label="Close">✕</button>
           </div>
-          <Suspense fallback={<p className="small">Loading…</p>}>
+          <Suspense fallback={<Loader small />}>
           <EnquiryForm
             kind="message"
             submitLabel="Send message"
