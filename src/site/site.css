@@ -79,7 +79,13 @@
 .s-footer h4 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .s-footer a { display: block; color: var(--ink-2); text-decoration: none; padding: 3px 0; }
 .s-footer .brand { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); }
-@media (max-width: 760px) { .s-footer { grid-template-columns: 1fr 1fr; } .s-footer > :first-child { grid-column: 1 / -1; } }
+.s-footer .s-foot-brand a { display: flex; width: fit-content; }
+@media (max-width: 1000px) { .s-footer { grid-template-columns: repeat(3, 1fr); gap: 28px 24px; padding-bottom: 96px; } .s-footer > .s-foot-brand { grid-column: 1 / -1; } }
+@media (max-width: 640px) {
+  .s-footer { grid-template-columns: 1fr 1fr; gap: 28px 18px; padding-bottom: 96px; }
+  .s-footer > .s-foot-policies { grid-column: 1 / -1; }
+  .s-footer .s-foot-policies > div { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+}
 
 /* Layout */
 .wrap { max-width: 1200px; margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }

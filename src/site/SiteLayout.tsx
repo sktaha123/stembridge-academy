@@ -127,9 +127,11 @@ function Header() {
 function Footer() {
   return (
     <footer className="s-footer">
-      <div>
+      <div className="s-foot-brand">
         <p className="brand" style={{ margin: '0 0 10px' }}><Logo size={20} /></p>
-        <p style={{ margin: 0, lineHeight: 1.6 }}>Understand deeply. Perform naturally.</p>
+        <p style={{ margin: '0 0 12px', lineHeight: 1.6 }}>Understand deeply. Perform naturally.</p>
+        <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" style={{ display: 'flex', width: 'fit-content', alignItems: 'center', gap: 6 }}><WhatsAppIcon size={14} />WhatsApp</a>
+        <a href={THREADS} target="_blank" rel="noreferrer" style={{ display: 'flex', width: 'fit-content', alignItems: 'center', gap: 6 }}><ThreadsIcon size={14} />@bridgingstemwith_maria</a>
       </div>
       <div>
         <h4>Programs</h4>
@@ -140,17 +142,17 @@ function Footer() {
         <Link to="/about">About Maria</Link>
         <Link to="/how-we-teach">How we teach</Link>
         <Link to="/faq">FAQ</Link>
-      </div>
-      <div>
-        <h4>Contact</h4>
         <Link to="/free-demo">Book a free demo</Link>
         <Link to="/contact">Send a message</Link>
-        <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><WhatsAppIcon size={14} />WhatsApp</a>
-        <a href={THREADS} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><ThreadsIcon size={14} />@bridgingstemwith_maria</a>
-        <Link to="/policies#privacy">Privacy</Link>
-        <Link to="/policies#terms">Terms</Link>
-        <Link to="/policies#enrollment-payment">Enrolment &amp; payment</Link>
-        <Link to="/policies#refund">Refunds &amp; cancellation</Link>
+      </div>
+      <div className="s-foot-policies">
+        <h4>Policies</h4>
+        <div>
+          <Link to="/policies#privacy">Privacy</Link>
+          <Link to="/policies#terms">Terms</Link>
+          <Link to="/policies#enrollment-payment">Enrolment &amp; payment</Link>
+          <Link to="/policies#refund">Refunds &amp; cancellation</Link>
+        </div>
       </div>
     </footer>
   );
