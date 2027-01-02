@@ -64,7 +64,7 @@ export function DashboardLayout() {
         { to: '/dashboard/payments', label: 'Payments', tab: true, icon: 'card' },
         { to: '/dashboard/announcements', label: 'Announcements' },
         { to: '/dashboard/messages', label: 'Messages', badge: unread },
-        { to: '/dashboard/profile', label: 'Profile' },
+        { to: '/dashboard/profile', label: 'Student details' },
       ]}
       help={<><strong style={{ display: 'block', marginBottom: 4 }}>Need help?</strong><a href="/dashboard/messages">Message the academy</a></>}
       outletContext={ctx}
@@ -391,58 +391,48 @@ function NewMessage({ onSubmit }: { onSubmit: (e: FormEvent<HTMLFormElement>) =>
 export function Profile() {
   const { profile, session, refreshProfile } = useAuth();
   const f = useSelected();
-  const [msg, setMsg] = useState('');
-  const [smsg, setSmsg] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const st = f.student;
 
-  async function addStudent(e: FormEvent<HTMLFormElement>) {
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const uid = session?.user.id;
+    if (!uid) return;
     const fd = new FormData(e.currentTarget);
-    const { error } = await supabase.from('students').insert({ parent_id: session!.user.id, full_name: String(fd.get('sname')).trim(), grade: String(fd.get('sgrade')).trim() });
-    if (error) return setSmsg(`Could not save: ${error.message}`);
-    setSmsg('');
-    await f.reload();
+    const v = (k: string) => String(fd.get(k) ?? '').trim();
+    const phone = v('phone');
+    if (phone && !/^\+?[0-9 ()-]{7,20}$/.test(phone)) return setMsg({ ok: false, text: 'Enter the WhatsApp or phone number with country code, e.g. +44 7700 900123.' });
+    setBusy(true); setMsg(null);
+    const details = { full_name: v('sname'), grade: v('sgrade'), city: v('city') || null, country: v('country') || null };
+    const stRes = st
+      ? await supabase.from('students').update(details).eq('id', st.id)
+      : await supabase.from('students').insert({ parent_id: uid, ...details });
+    const loc = [details.city, details.country].filter(Boolean).join(', ') || null;
+    const prRes = await supabase.from('profiles').update({ phone: phone || null, location: loc }).eq('id', uid);
+    setBusy(false);
+    const err = stRes.error ?? prRes.error;
+    if (err) return setMsg({ ok: false, text: `Could not save: ${err.message}` });
+    setMsg({ ok: true, text: 'Saved.' });
+    await Promise.all([f.reload(), refreshProfile()]);
   }
-
-  async function saveProfile(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const { error } = await supabase.from('profiles').update({
-      full_name: String(fd.get('full_name')).trim(), phone: String(fd.get('phone')).trim() || null, location: String(fd.get('location')).trim() || null,
-    }).eq('id', profile!.id);
-    setMsg(error ? 'Could not save. Check the phone number format (e.g. +91 98765 43210).' : 'Saved.');
-    if (!error) await refreshProfile();
-  }
-
 
   return (
     <>
-      <PTop title="Profile" />
-      <div style={{ display: 'grid', gap: 16 }}>
-        <form className="p-card p-form" onSubmit={saveProfile} key={profile?.id}>
-          <h2 className="full" style={{ margin: 0 }}>Account details</h2>
-          <label className="p-field">Full name<input name="full_name" required maxLength={120} defaultValue={profile?.full_name} /></label>
-          <label className="p-field">Email<input value={profile?.email ?? ''} disabled /></label>
-          <label className="p-field">Phone<input name="phone" type="tel" defaultValue={profile?.phone ?? ''} /></label>
-          <label className="p-field">City and country<input name="location" maxLength={120} defaultValue={profile?.location ?? ''} /></label>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><button className="p-btn">Save</button>{msg && <span className="p-muted">{msg}</span>}</div>
-        </form>
-
-        <div className="p-card">
-          <h2 style={{ margin: 0 }}>Student</h2>
-          {f.student ? (
-            <p style={{ margin: '12px 0 0', fontSize: 16 }}><strong style={{ fontWeight: 600 }}>{f.student.full_name}</strong><span className="p-muted"> · {f.student.grade}{f.student.school_board ? ` · ${f.student.school_board}` : ''}</span></p>
-          ) : (
-            <form className="p-form" style={{ marginTop: 12 }} onSubmit={addStudent}>
-              <p className="p-muted full" style={{ margin: 0 }}>Add the student this account is for. It can be done once.</p>
-              <label className="p-field">Student's full name<input name="sname" required maxLength={120} /></label>
-              <label className="p-field">Grade or standard<input name="sgrade" required maxLength={40} placeholder="Grade 6" /></label>
-              <div><button className="p-btn">Save student</button></div>
-              {smsg && <span className="p-muted full">{smsg}</span>}
-            </form>
-          )}
-          {f.student && <p className="p-muted" style={{ margin: '10px 0 0', fontSize: 13 }}>Each account is for one student. To change these details, message the academy.</p>}
+      <PTop title="Student details" />
+      <form className="p-card p-form" onSubmit={save} key={`${st?.id ?? 'new'}-${profile?.id ?? ''}`}>
+        <label className="p-field">Student's name<input name="sname" required maxLength={120} defaultValue={st?.full_name ?? ''} autoComplete="name" /></label>
+        <label className="p-field">Class / grade<input name="sgrade" required maxLength={40} placeholder="e.g. Grade 6" defaultValue={st?.grade ?? ''} /></label>
+        <label className="p-field">City<input name="city" maxLength={80} defaultValue={st?.city ?? ''} autoComplete="address-level2" /></label>
+        <label className="p-field">Country<input name="country" maxLength={80} defaultValue={st?.country ?? ''} autoComplete="country-name" /></label>
+        <label className="p-field">Email<input value={profile?.email ?? session?.user.email ?? ''} disabled /></label>
+        <label className="p-field">WhatsApp / phone number<input name="phone" type="tel" placeholder="+44 7700 900123" defaultValue={profile?.phone ?? ''} autoComplete="tel" /></label>
+        <div className="full" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button className="p-btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+          {msg && <span className="p-muted" style={{ color: msg.ok ? '#0B8A5E' : '#C4304B' }}>{msg.text}</span>}
         </div>
-      </div>
+        <p className="p-muted full" style={{ margin: 0, fontSize: 13 }}>Your email is your login and can't be changed here. To change it, message the academy.</p>
+      </form>
     </>
   );
 }

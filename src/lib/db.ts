@@ -1,5 +1,5 @@
 // Row types for the portal tables (see supabase/migrations).
-export type Student = { id: string; parent_id: string; full_name: string; grade: string; school_board: string | null; created_at: string };
+export type Student = { id: string; parent_id: string; full_name: string; grade: string; school_board: string | null; city: string | null; country: string | null; created_at: string };
 export type Batch = {
   id: string;
   program_slug: string;
