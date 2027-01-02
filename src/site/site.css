@@ -75,11 +75,14 @@
 @media (max-width: 420px) { .s-actions .btn-dark { padding: 11px 16px; } .s-logo { font-size: 21px; } }
 
 /* Footer */
-.s-footer { max-width: 1200px; margin: var(--sec) auto 0; padding: 32px var(--pad) 40px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); gap: 24px; font-size: 13px; color: var(--ink-2); }
+.s-footer { max-width: 1200px; margin: var(--sec) auto 0; padding: 32px var(--pad) 96px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); gap: 24px; font-size: 13px; color: var(--ink-2); }
 .s-footer h4 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .s-footer a { display: block; color: var(--ink-2); text-decoration: none; padding: 3px 0; }
 .s-footer .brand { font-weight: 600; font-size: 20px; letter-spacing: -0.03em; color: var(--ink); }
 .s-footer .s-foot-brand a { display: flex; width: fit-content; }
+.s-footer .s-foot-bar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+.s-footer .s-foot-bar a { display: inline; padding: 0; color: var(--ink-3); }
+@media (max-width: 640px) { .s-footer .s-foot-bar { flex-direction: column; align-items: flex-start; } }
 @media (max-width: 1000px) { .s-footer { grid-template-columns: repeat(3, 1fr); gap: 28px 24px; padding-bottom: 96px; } .s-footer > .s-foot-brand { grid-column: 1 / -1; } }
 @media (max-width: 640px) {
   .s-footer { grid-template-columns: 1fr 1fr; gap: 28px 18px; padding-bottom: 96px; }
@@ -264,7 +267,7 @@
 .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* Let the browser skip painting off-screen footer */
-.s-footer { content-visibility: auto; contain-intrinsic-size: auto 260px; }
+.s-footer { content-visibility: auto; contain-intrinsic-size: auto 320px; }
 
 /* ---------- Premium motion & data visuals ---------- */
 /* sticky header */

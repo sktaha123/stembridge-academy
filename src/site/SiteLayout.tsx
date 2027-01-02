@@ -154,6 +154,10 @@ function Footer() {
           <Link to="/policies#refund">Refunds &amp; cancellation</Link>
         </div>
       </div>
+      <div className="s-foot-bar">
+        <span>© {new Date().getFullYear()} STEMbridge with Maria. All rights reserved.</span>
+        <a href="mailto:hello@bridgingstemwithmaria.com">hello@bridgingstemwithmaria.com</a>
+      </div>
     </footer>
   );
 }
