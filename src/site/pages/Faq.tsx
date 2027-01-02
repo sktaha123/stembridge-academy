@@ -5,6 +5,7 @@ const FAQ: { group: string; items: [string, string][] }[] = [
   { group: 'General', items: [
     ['What is STEMbridge with Maria?', 'An online STEM academy founded by Maria. We focus on conceptual understanding, logical reasoning, critical thinking and independent problem-solving in Mathematics and Science.'],
     ['Is STEMbridge an online academy?', 'Yes. All classes are live and interactive, held online.'],
+    ['What is the medium of instruction?', 'English. The medium of instruction is English for all students and all programs.'],
     ['Which countries can students join from?', 'Students can join from anywhere in the world. Sessions are online, and for one-on-one learning we ask for your time zone.'],
     ['Which grades or academic levels are supported?', 'Foundation covers Grades 4–7, Advanced covers Standards 8–12, and Personalised 1:1 runs from Grade 4 to university level, depending on the subject.'],
     ['Is STEMbridge suitable for homeschooling students?', 'Yes. Homeschooled and independent learners can join Foundation or Advanced batches, or learn one-on-one at their own pace. Send an enquiry with the learner\'s age, level and curriculum, and we\'ll suggest where to start.'],

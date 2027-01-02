@@ -108,9 +108,6 @@ export default function Advanced() {
         <Journey final="Final assessment" />
         <div style={{ height: 20 }} />
         <KeyGrid rows={ADV_DELIVERY.filter(([k]) => k !== 'Subjects' && k !== 'Duration')} />
-        <div style={{ marginTop: 14 }}>
-          <p className="note">Depth, examples and test difficulty adapt to each learner's board, standard and pace. Entrance-exam content is foundational and does not replace dedicated exam preparation.</p>
-        </div>
       </section>
 
       <Cta title="Reserve a seat for the winter batch." primary={['Register now', '/registration?program=advanced']} secondary={['Book a free demo', '/free-demo?program=advanced']} />

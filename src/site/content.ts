@@ -171,7 +171,7 @@ export const P11_CHOOSE = [
   ['Goals and exam needs', 'Specific objectives or exam-related requirements.'],
   ['Something else?', 'Just ask. If it is STEM, we will look at how to teach it.'],
 ];
-export const P11_EXAMPLES = ['Algebra', 'Molecular biology', 'Organic chemistry', 'Electromagnetism', 'Calculus', 'Genetics', 'Trigonometry', 'Chemical bonding', 'Quantum ideas', 'Statistics', 'Human physiology', 'Optics', 'Coordinate geometry', 'Thermodynamics', 'Biotechnology', 'Electrochemistry'];
+export const P11_EXAMPLES = ['Algebra', 'Molecular biology', 'Organic chemistry', 'Electromagnetism', 'Calculus', 'Genetics', 'Trigonometry', 'Chemical bonding', 'Quantum ideas', 'Statistics', 'Human physiology', 'Optics', 'Coordinate geometry', 'Thermodynamics', 'Biotechnology', 'Electrochemistry', 'Fractions and decimals', 'Plants and animals', 'Food chains', 'Light and shadows', 'Forces and motion', 'States of matter', 'Ratio and proportion', 'Water cycle', 'Basic geometry', 'Simple machines', 'Human body systems', 'Electricity basics'];
 export const P11_FEATURES = [
   ['Individual learning roadmap', "A plan built around the student's existing knowledge, interests and objectives."],
   ['One-on-one attention', 'Dedicated live sessions focused entirely on the individual learner.'],
@@ -233,6 +233,7 @@ export const EXAM_UPCOMING = [
     { group: 'Medical and life sciences', items: ['NEET-UG', 'CUET-UG science pathways', 'IISER Aptitude Test (IAT)', 'NEST'] },
     { group: 'Engineering and technology', items: ['JEE Main', 'JEE Advanced'] },
     { group: 'Science and maths Olympiads', items: ['NSEB', 'NSEC', 'NSEP', 'NSEJS', 'INBO', 'INChO', 'INPhO', 'IOQM', 'INMO'] },
+    { group: 'Other countries', items: ['SAT (USA)', 'ACT (USA)', 'MCAT (USA)', 'AMC 10/12 (USA)', 'UCAT (UK)', 'UKMT Maths Challenges (UK)', 'MDCAT (Pakistan)', 'YKS (Turkey)'] },
   ] },
   { part: 'B', title: 'International STEM competitions', groups: [
     { group: 'Olympiads', items: ['IMO · Maths', 'IPhO · Physics', 'IChO · Chemistry', 'IBO · Biology', 'IJSO · Integrated science', 'IOAA · Astronomy'] },

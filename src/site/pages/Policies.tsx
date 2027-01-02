@@ -5,8 +5,7 @@ import { Crumb } from '../ui';
 // Contact and legal details used across the policies. Fill the two bracketed values before going live.
 const ACADEMY = 'STEMbridge with Maria';
 const EMAIL = 'hello@bridgingstemwithmaria.com';
-const ADDRESS = '[Registered business address to be added]';
-const JURISDICTION = '[City], India';
+const THREADS_URL = 'https://www.threads.net/@bridgingstemwith_maria';
 const UPDATED = '2 January 2027';
 
 type Block = string | { list: ReactNode[] } | { h: string };
@@ -37,11 +36,11 @@ const SECTIONS: Section[] = [
       { h: 'Technology' },
       'You need a stable internet connection and a suitable device to join live classes. We are not responsible for classes missed because of problems with your own device, connection or power supply. If a class cannot go ahead because of a problem on our side, we will reschedule it or handle it as set out in the refund policy.',
       { h: 'Results' },
-      'We work hard to help every student understand and improve, but learning outcomes depend on many things, including the student\'s own practice. We do not guarantee particular marks, ranks or exam results.',
+      'We work hard to help every student understand and improve, but learning outcomes depend on many things, including the student\'s own practice.',
       { h: 'Limitation of liability' },
       'To the extent allowed by law, our total liability for any claim connected with our services is limited to the fees you paid for the period the claim relates to. We are not liable for indirect or consequential loss.',
       { h: 'Changes and governing law' },
-      `We may update these terms from time to time. The version on this page applies from the date shown. These terms are governed by the laws of India, and disputes are subject to the courts of ${JURISDICTION}.`,
+      `We may update these terms from time to time. The version on this page applies from the date shown.`,
     ],
   },
   {
@@ -148,7 +147,7 @@ const SECTIONS: Section[] = [
         `Academy: ${ACADEMY}`,
         <>Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></>,
         <>Messages: <Link to="/contact">send us a message</Link> or use WhatsApp from the contact page</>,
-        `Address: ${ADDRESS}`,
+        <>Threads: <a href={THREADS_URL} target="_blank" rel="noreferrer">@bridgingstemwith_maria</a></>,
       ] },
       'We aim to reply to every message within one working day.',
     ],
